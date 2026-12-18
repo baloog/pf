@@ -27,10 +27,42 @@ It is written for beginners and includes exact file locations.
 
 ## 2. How to edit the About section
 
-1. Open `index.html`.
-2. Find the section with `id="about"`.
-3. Update the two paragraphs inside the `.about-card` elements.
-4. Keep the text concise and professional.
+### Edit the front or back
+
+In [index.html](index.html), find the section with `id="about"` and the heading **Professional summary**. Each `.about-card` button contains both sides of one card. Search for a title or detail ID from the table to locate its text.
+
+| Card | Front title ID | Back text ID |
+| --- | --- | --- |
+| Education & skills | `about-skills-title` | `about-skills-details` |
+| Work experience | `about-work-title` | `about-work-details` |
+| My coding journey | `about-journey-title` | `about-journey-details` |
+
+1. Change the text inside `.about-card__title` or `.about-card__back`. Leave the IDs in place when editing the wording.
+2. To change the illustration, edit the inline `<svg class="about-card__art">` inside the same button. Keep `aria-hidden="true"` on decorative artwork.
+3. If you copy a card, give its title and details unique IDs. Set the button's `aria-labelledby` to the title ID and `aria-describedby` to the details ID. Start with `aria-expanded="false"` to show the front.
+
+### Adjust the appearance and motion
+
+Open [style.css](style.css) and search for the selector you need.
+
+| Change | Where to edit |
+| --- | --- |
+| Flip speed | Change `600ms` in the `.about-card__inner` transition. A smaller value makes the flip faster. |
+| Illustration size and color | Change `width` on `.about-card__art`. Set `--art-color` on `.about-card` and `body.light-mode .about-card`. This color also controls the keyboard focus outline. |
+| Interaction hints | Edit the `content` values for `.about-card__hint::after` in the default, hover, and keyboard focus rules. |
+| Layout | `.about-grid` uses three columns above `960px` and one column at or below it. Both faces share a grid cell so the card grows with longer text. |
+
+The scroll animation runs on the outer button. Keep the flip on `.about-card__inner` so the animations can run independently. See [how the flip works](DOCUMENTATION.md#about-flip-cards) for the JavaScript and CSS details.
+
+### Check your edits
+
+Open the [local preview](#14-how-to-test-locally) and select **About**.
+
+- Move the mouse from one card to another. The first should return to its illustration as the second reveals its text.
+- On a touchscreen, tap once to read the details and tap again to return to the front.
+- With a keyboard, use Tab to focus a card, Enter or Space to flip it, and Escape to show the front.
+- Check both themes and a narrow window. The longest paragraph should fit without clipping or moving the next section during a flip.
+- With reduced motion enabled, the content should switch immediately.
 
 ## 3. How to update Education
 
@@ -43,8 +75,9 @@ It is written for beginners and includes exact file locations.
 
 1. Open `index.html`.
 2. Find the section with `id="experience"`.
-3. Add, remove, or update `<article class="experience-card">` entries.
-4. Use the same heading, timeline, and bullet list structure.
+3. Edit the `.timeline-item` blocks in reverse chronological order. The first visible entry is **AI Research Assistant (Volunteer)** at Quinnipiac University, August 2024 – June 2026. The last is **Java IoT Developer** at Infogro Technologies, Chennai, March 2018 – April 2020.
+4. Keep the dates in `.timeline-meta`, the role in `<h3>`, the organization in `.timeline-company`, and the research or work details in the list below.
+5. Update the `experience` answer in [chatbot.js](chatbot.js) when the role summary changes. See the [timeline and logo guide](#experience-timeline-and-logo-editing-guide) for badge placement.
 
 ## 5. How to add/edit Projects
 
@@ -69,7 +102,6 @@ It is written for beginners and includes exact file locations.
    - `animal-logging-map.png`
 3. The project cards on the main page are now:
    - Chest X-ray AI Pipeline
-   - TB vs Normal Chest X-ray Classifier
    - Longitudinal Thoracic Disease Progression Analysis
    - Heart Disease Prediction System
    - Project4Lonely
@@ -82,9 +114,9 @@ It is written for beginners and includes exact file locations.
 5. Recommended banner size is around 1600x900 pixels for good quality and fast loading.
 6. Project cards are in the `#projects` section of `index.html`.
    - Each card includes a banner, title, category label, summary, tech stack, highlights, and two links.
+   - The TB vs Normal Chest X-ray Classifier is archived. To restore it, uncomment its card in `index.html` and its FAQ in `chatbot.js`, then update the chatbot’s project count and overview.
 7. Each clickable banner opens a detail page in the `projects/` folder.
-8. The `Click here` link currently uses `href="#"` as a placeholder.
-   - Replace `#` with the actual GitHub or project page URL later.
+8. The first project's GitHub link points to the [chest X-ray repository](https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo). Keep it in sync with the article's references and footer.
 9. Detail pages are stored in `projects/`.
    - Use `../assets/banner/<file>.png` for banner images inside detail pages.
    - Use `../style.css` and `../script.js` for correct styling and theme support.
@@ -104,16 +136,52 @@ It is written for beginners and includes exact file locations.
    - Update the `<p class="project-card__summary">`, `<p class="project-card__tech">`, and `<ul class="project-card__highlights">` entries.
    - Update the matching detail page paragraphs and bullets in `projects/<page>.html`.
 12. How to add GitHub links:
-   - Replace the placeholder `href="#"` on the `Click here` link.
+   - Replace any remaining `href="#"` on the project card and the corresponding detail page.
    - Keep the link text and `aria-label` consistent.
-13. Project theme bug fix:
-   - The Projects section now follows the current selected theme using CSS variables.
-   - A hardcoded light-mode background override was removed for `#projects`.
-   - Project detail pages now load the saved theme from `localStorage` even when no theme toggle button is present.
+13. Project themes
+   - Keep the hero section directly inside `<main id="project-main">` and load `../script.js` once with `defer`. The script adds the [Dark mode switch](#lightdark-mode-editing-guide) below the banner automatically.
 14. How to keep projects synchronized:
    - Match project titles, banner paths, and detail page file names between `index.html` and `projects/<page>.html`.
    - Use the same project banner file name in both main page cards and detail page hero images.
    - Update both the summary and detail page content when you change a project description.
+
+### Editing the chest X-ray article
+
+The first project card opens [the article](projects/chest-xray-pipeline.html#article). The separate file `projects/chest-xray.html` covers a different project. The page uses the existing full-height banner, title, summary and project card frame.
+
+1. Edit the article title, subtitle and byline in `.story-header`. Update the document title, description and author in `<head>` at the same time.
+2. Edit paragraphs and headings in `.story-copy`. Each chapter has an ID and a matching link in `.story-nav ol`. Keep both lists in reading order. Use an `h3` for a chapter and an `h4` for a subsection.
+3. Edit the three HTML tables in `#data`, `#training` and `#results`. Keep the image counts consistent with their totals. Dataset bars use `--share` as a percentage of the largest class. Bars in `.story-scores` use the displayed example probabilities directly. Keep the example separate from the validation results and the Figure 1 sample.
+4. Keep Python indentation inside `<pre><code>`. Escape HTML characters such as `&lt;` and `&gt;`. Edit the four MathML expressions and their spoken `aria-label` descriptions together.
+5. Figure 1 uses the [original input](assets/images/COVID-95.png) twice and the [existing Grad-CAM banner](assets/banner/chest-xray-pipeline.png) as the upper layer on the right. If the banner changes, preserve the original overlay under its own path and update `#cam-overlay` first. Only pair images of the same scan with matching alignment. Update the dimensions, alt text and caption if the example changes.
+6. Edit the diagram in `.story-flow`. The model feeds the class prediction and the Grad-CAM explanation into the final output. The diagram uses HTML and CSS and needs no Mermaid runtime.
+7. Keep the technologies, repository, dataset, clinical disclaimer and return links in `.story-footer`. Use [the browser checklist](DOCUMENTATION.md#checking-the-article-and-theme-switch) after edits.
+
+Both X-ray articles load [shared article styles](projects/project-article.css) and [chapter navigation](projects/project-article.js). Edit `.xray-story` and `.light-mode .xray-story` for the two palettes. The four-class article also loads [figure styles](projects/chest-xray-pipeline.css) and [the opacity slider script](projects/chest-xray-pipeline.js). Keep the shared and page-specific files alongside the HTML when deploying.
+
+### Editing the longitudinal thoracic article
+
+The second visible project opens [What Changed Between Two X-Rays?](projects/thoracic-progression.html#article). The existing banner is `assets/banner/thoracic-progression.png`. Keep the hero above the article and leave the shared theme switch in `script.js`.
+
+1. Edit the text in [thoracic-progression.html](projects/thoracic-progression.html). Keep the byline, author metadata and page description in sync. Each link in `.story-nav ol` points to an ID in `.story-copy`. Keep the links and sections in the same order.
+2. Keep numeric values in the tables. In the model score, AUROC and case tables, each `--share` value is the bar length on a 0–100% scale. A score of 0.915 uses 91.5%. If the number of measurement columns changes in a compact table, update `--measurements` too.
+3. In [Scores over time](projects/thoracic-progression.html#time), the slider reads the hypothetical scores from the table. If those scores change, update the five point labels, positions and SVG coordinates above the table. For a score of 0.92, the point sits 92% above the bottom and the SVG y coordinate is 8. The example equations use the first and last scores.
+4. In [Progression](projects/thoracic-progression.html#trajectories), the checkbox hides or reveals the middle two study columns. If you change the example labels, check the colors and both explanatory messages in [the page script](projects/thoracic-progression.js).
+5. Each `.study-flow` figure contains HTML labels and SVG connectors. Edit the `.study-node` text in place. If a branch changes, update the paths and the matching columns. Check both themes and a 320px screen using [the page styles](projects/thoracic-progression.css).
+6. Keep the recorded study results separate from hypothetical examples. Retain the research disclaimer, dataset and GitHub references. Update the `proj-thoracic` answer in [chatbot.js](chatbot.js) if the reported results change.
+
+See the [source and testing notes](DOCUMENTATION.md#longitudinal-thoracic-article) for the data checks and which values came from the manuscript.
+
+### Editing the heart disease article
+
+The third visible project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Its banner remains at `assets/banner/heart-disease.png`. The title, article, tables, Python, MathML, diagram labels and default control values live in [heart-disease.html](projects/heart-disease.html). The [page stylesheet](projects/heart-disease.css) and [page script](projects/heart-disease.js) extend the shared article layout and navigation.
+
+1. The header and reading card use the same layout and [theme colors](projects/project-article.css) as the two X-ray articles. Keep the 19 chapter links in reading order, each with a matching section ID. Below 921px, the contents menu stays at the top while reading. Escape closes it.
+2. The comparison below the introduction reads the two rows in `#boosting` in button order. The sample size is defined in the script. Keep the default comparison numbers, the other results tables, the homepage card and the chatbot answer `proj-heart` in sync. Keep the tuned result's overlap warning directly below its table.
+3. The feature filter uses the last column of `.feature-table`. The one-hot selector reads `.encoding-table`. If the categories or feature types change, update the control labels and row order too.
+4. Change the four example probabilities on the tree sliders. The mean updates automatically. The cross-validation control reads the five rows in `.fold-table`. Its presets and range limit reflect the manuscript's search space.
+5. The threshold example uses the fixed `examples` array in the script. Each pair contains a score in hundredths and an observed binary label. If you change the number of examples, update the caption and cell count. The calibration example uses a separate hypothetical group of 100.
+6. After editing, run the [article checks](DOCUMENTATION.md#heart-disease-article). Keep the GitHub and UCI references and the clinical disclaimer intact. No build command or Flask server is required for the portfolio.
 
 ## 6. How to edit Skills
 
@@ -219,13 +287,14 @@ python -m http.server 8000
 
 1. Where the theme toggle is located
 
-- The theme toggle button is inside the navigation bar (`<nav class="navbar">`) near the menu controls.
+- The homepage switch is in the navigation bar near the menu controls.
+- All project pages use a right-aligned **Dark mode** switch immediately below the banner. Edit the shared markup in `script.js` and the `.project-tools` rules in `style.css`. The switch uses the existing top padding and leaves the banner in place.
 
 2. How the toggle works
 
 - Clicking the toggle adds or removes the `light-mode` class on the `<body>`.
 - CSS variables defined in `style.css` change the page colors automatically.
-- The toggle updates its icon and `aria-pressed` state for accessibility.
+- The homepage button updates its icon and `aria-pressed` state. The project switch uses `role="switch"` and `aria-checked="true"` when dark mode is on. Both accept clicks, Enter and Space.
 
 3. Where dark mode colors are defined
 
@@ -254,7 +323,7 @@ python -m http.server 8000
 7. How localStorage remembers the theme
 
 - The JavaScript code in `script.js` stores the selected theme under the key `theme`.
-- When the page loads again, the saved value is read and the theme is restored.
+- The saved value is `dark` or `light`. Dark is the default. Pages on the same origin share the choice across navigation, reloads and open tabs. If storage is blocked, the switch still works for the current page.
 
 8. How to reset theme preference
 
@@ -356,7 +425,7 @@ python -m http.server 8000
 
 6. Where the theme toggle is located
 
-- The toggle is in the navbar on the right side of the menu links.
+- The homepage toggle is in the navbar on the right side of the menu links. For project pages, see the [shared switch instructions](#lightdark-mode-editing-guide).
 - In `index.html`, it sits inside the `.navbar__actions` element.
 - That keeps it visible on desktop and mobile.
 
@@ -383,6 +452,7 @@ This section explains where timeline logos live, how to replace them, and how to
 
 2. Required company logo file names
 
+- `assets/logos/quinnipiac.png` (QU placeholder)
 - `assets/logos/goaira.png`
 - `assets/logos/amazon.png`
 - `assets/logos/ijona.png`
@@ -411,16 +481,18 @@ This section explains where timeline logos live, how to replace them, and how to
 
 - Each entry uses a wrapper with either `timeline-item--left` or `timeline-item--right` which controls whether the content appears on the left or right side of the center line.
 - The central badge column (company logo) is always in the middle column.
-- To change an entry's side, switch the class between `timeline-item--left` and `timeline-item--right`.
+- For right-side entries, place `.timeline-badge` before `.timeline-content`. For left-side entries, place the content first. This keeps each badge in the same grid row as its card.
 
 7. How the mobile timeline layout works
 
-- At narrow widths the timeline becomes a single column. The center line hides and badges stack above each card.
+- At narrow widths the timeline becomes a single column. The center line hides and the badge and card stack in their HTML order.
 - The layout is controlled by a media query in `style.css` targeting `max-width: 1100px`.
 
 8. How fallback initials / text work if logo files are missing
 
-- Each badge contains an `<img>` and a `.logo-fallback` element.
+- Replace `assets/logos/quinnipiac.png` to change the Quinnipiac University placeholder. The badge shows `QU` if the image fails to load.
+- Infogro Technologies uses `IG` directly inside `.timeline-badge`. To add a logo later, replace the `<strong>` element with an image and fallback initials using the Amazon badge as a template.
+- Image badges contain an `<img>` and a `.logo-fallback` element.
 - If the image fails to load the inline `onerror` handler hides the image and shows the fallback initials so the layout remains intact.
 
 9. Where social / contact logos are stored
@@ -692,7 +764,7 @@ This section explains how to place and customize the header logo and footer GIF.
 - Individual cards inside sections (`.about-card`, `.project-card`, `.skill-card`, etc.) animate separately.
 - Each card gets a staggered delay of `index * 0.12s` for a layered reveal effect.
 - The `card-reveal` animation uses `translate3d(0, 80px, 0)` for hardware acceleration.
-- Stagger creates a professional cascade effect as the user scrolls.
+- The [About flip cards](#2-how-to-edit-the-about-section) use this delay only when entering the viewport. Each flip starts as soon as the visitor interacts with a card.
 
 4. Alternating timeline animations
 

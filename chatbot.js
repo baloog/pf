@@ -33,9 +33,9 @@
     {
       id: 'experience',
       label: 'Tell me about your experience',
-      keywords: ['experience', 'work', 'job', 'career', 'roles', 'company'],
+      keywords: ['experience', 'work', 'job', 'career', 'roles', 'company', 'research assistant', 'ai research', 'infogro', 'iot', 'raspberry pi', 'arduino', 'robotic'],
       answer:
-        "Full Stack Developer at Goaira Technologies (~25% system performance improvement, ~30% fewer defects), Machine Learning Data Associate at Amazon (voice-interaction anomaly detection), and two roles as a Full-Stack WordPress Developer at Ijona Technologies (migrated 15+ sites, built client chatbots). <a href=\"#experience\">See the full experience timeline &rarr;</a>",
+        "From August 2024 to June 2026, I volunteered as an AI Research Assistant at Quinnipiac University, working with professors on medical imaging and disease progression. Before that, I worked in full-stack development at Goaira Technologies, machine learning data analysis at Amazon, and WordPress development at Ijona Technologies. I started as a Java IoT Developer at Infogro Technologies in Chennai, where I used Raspberry Pi and Arduino for sensor data collection and motor control in robotics. <a href=\"#experience\">See the full experience timeline &rarr;</a>",
       related: ['projects', 'skills'],
       verified: true
     },
@@ -48,9 +48,10 @@
       keywords: ['chest x-ray', 'chest xray', 'covid classifier', 'lung opacity', 'x-ray pipeline'],
       answer:
         "The chest X-ray pipeline fine-tunes a ResNet18 on 4 classes — COVID-19, Normal, Lung Opacity, Viral Pneumonia — after multiplying each image by its lung segmentation mask, so the model can't cheat off scanner artifacts or background instead of the lungs. Trained 15 epochs (Adam, 1e-4, batch 16). On a held-out 20% split (4,234 images) it hit <strong>94% overall accuracy</strong>; Lung Opacity was the hardest class since it visually overlaps COVID and pneumonia. Grad-CAM overlays show what the model is actually attending to. <a href=\"projects/chest-xray-pipeline.html\">Full project page &rarr;</a>",
-      related: ['proj-tb', 'proj-thoracic'],
+      related: ['proj-thoracic', 'proj-heart'],
       verified: true
     },
+    /* Archived with the TB classifier card in index.html.
     {
       id: 'proj-tb',
       label: 'TB classifier — how, and what accuracy?',
@@ -60,23 +61,24 @@
       related: ['proj-chestxray', 'proj-thoracic'],
       verified: false
     },
+    */
     {
       id: 'proj-thoracic',
-      label: 'Longitudinal thoracic progression — how, and what accuracy?',
-      keywords: ['thoracic progression', 'longitudinal', 'disease progression', 'mimic-cxr', 'mimic cxr'],
+      label: 'How well did the model track changes between X-rays?',
+      keywords: ['thoracic progression', 'longitudinal', 'disease progression', 'mimic-cxr', 'mimic cxr', 'changes between x-rays', 'what changed between two x-rays'],
       answer:
-        "Tracks whether a patient's disease is improving, worsening, or fluctuating across repeat scans, not just labelling one image. I started with a narrower binary pneumonia-vs-normal version (ResNet-18, ~98.7% validation accuracy) to prove the trajectory-classification idea worked, then generalized to 8 pathologies on MIMIC-CXR (effusion, atelectasis, opacity, edema, cardiomegaly, pneumonia, consolidation, pneumothorax) across 2,201 patients and ~56k scans, using a multi-label ResNet-18 checkpointed on macro-AUROC (<strong>~0.79</strong>). The model is intentionally conservative — high precision, lower recall — since it isn't trained on explicit temporal supervision yet. <a href=\"projects/thoracic-progression.html\">Full project page &rarr;</a>",
-      related: ['proj-chestxray', 'proj-tb'],
-      verified: false
+        "I trained ResNet-18 to identify eight findings in chest X-rays. It achieved a <strong>test macro AUROC of 0.7944</strong>. Tracking changes was harder. Across 2,201 test patients, the best F1-score for detecting when a finding resolved was <strong>0.404 for pleural effusion</strong>, using report labels as the reference. <a href=\"projects/thoracic-progression.html#article\">Read the project article &rarr;</a>",
+      related: ['proj-chestxray', 'proj-heart'],
+      verified: true
     },
     {
       id: 'proj-heart',
-      label: 'Heart disease prediction — how, and what accuracy?',
-      keywords: ['heart disease', 'cardiac', 'heart prediction'],
+      label: 'How did the heart disease models compare?',
+      keywords: ['heart disease', 'cardiac', 'heart prediction', 'cleveland dataset', 'heart classifier'],
       answer:
-        "Predicts heart disease severity on the Cleveland dataset, comparing Random Forest and XGBoost with SMOTE to correct class imbalance on the moderate/severe cases. A baseline Random Forest ran around 91% accuracy; after RandomizedSearchCV hyperparameter tuning it moved to <strong>98%+ accuracy</strong>, wrapped in a small Flask app for live inference. <a href=\"projects/heart-disease.html\">Full project page &rarr;</a>",
+        "I compared two binary classifiers on the Cleveland heart disease dataset and built a local Flask app. Random Forest reached <strong>88.52% accuracy</strong> and XGBoost reached <strong>86.89%</strong> on 61 test records. That’s one correct prediction apart. The tuned model’s 98.36% score included records used during fitting, so it can’t tell us how well the model generalizes. <a href=\"projects/heart-disease.html#article\">Explore the interactive case study &rarr;</a>",
       related: ['proj-lonely', 'skills'],
-      verified: false
+      verified: true
     },
     {
       id: 'proj-lonely',
@@ -137,7 +139,7 @@
       label: 'What projects have you built?',
       keywords: ['project', 'projects', 'built', 'portfolio', 'work'],
       answer:
-        "Ten featured projects, mostly healthcare ML — chest X-ray classification, TB detection, longitudinal disease progression, and heart disease prediction — plus a loneliness/mental-health model, an LLM time-series benchmark, a screen-time coaching app, a voice-driven email tool, and a wildlife-logging map. Ask me about any one by name for the metrics, or <a href=\"#projects\">browse them all &rarr;</a>",
+        "I’ve built nine featured projects. Five focus on healthcare ML, covering chest X-ray classification, disease progression, heart disease prediction, loneliness prediction, and multi-task mental health modeling. The others include an LLM time-series benchmark, a screen-time coaching app, a voice-driven email tool, and a wildlife-logging map. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
       related: ['proj-chestxray', 'proj-lonely', 'skills'],
       verified: true
     },
@@ -183,6 +185,7 @@
   var byId = {};
   FAQ.forEach(function (item) { byId[item.id] = item; });
   var STARTER = ['about', 'projects', 'experience', 'contact'];
+  var GUIDED_QUESTIONS = ['projects', 'skills', 'experience', 'contact'];
 
   var unverified = FAQ.filter(function (item) { return item.verified === false; });
   if (unverified.length) {
@@ -193,18 +196,33 @@
     );
   }
 
+  function greetingReply(text) {
+    // Treat "How's it going?" and "how’s it going" alike.
+    var words = text.replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    if (/\b(?:how (?:are|r) (?:you|u)|hows it going|whats up|how do you do)\b/.test(words)) {
+      return "I'm doing well, thanks! What would you like to know about Vignesh?";
+    }
+    if (/^(?:hi+|hello+|hey+|hiya|howdy|greetings|yo|good (?:morning|afternoon|evening))\b/.test(words) || text.startsWith('👋')) {
+      return "Hi! Pick a question below or ask about a specific project, like “How does Talk Mail work?”";
+    }
+    return null;
+  }
+
   function findAnswer(text) {
     // Score by matched-keyword length, not match count, so a specific phrase
     // like "chest x-ray" outweighs an incidental generic word like "about"
     // picked up from ordinary phrasing ("tell me about the chest x-ray project").
-    var q = text.toLowerCase();
+    var q = text.toLowerCase().replace(/\s+/g, ' ').trim();
     var best = null, bestScore = 0;
     FAQ.forEach(function (item) {
       var score = 0;
       item.keywords.forEach(function (kw) { if (q.indexOf(kw) !== -1) score += kw.length; });
       if (score > bestScore) { bestScore = score; best = item; }
     });
-    return bestScore > 0 ? best : null;
+    // A greeting can introduce a specific question, e.g. "Hi, what are your skills?"
+    if (best) return best;
+    var reply = greetingReply(q);
+    return reply ? { answer: reply, related: GUIDED_QUESTIONS } : null;
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -222,7 +240,7 @@
     panel.hidden = true;
     panel.innerHTML =
       '<div class="faqbot-head">' +
-        '<div class="faqbot-head__title"><strong>Ask about Vignesh</strong><span>static &middot; no api</span></div>' +
+        '<strong class="faqbot-head__title">Ask about Vignesh</strong>' +
         '<button type="button" class="faqbot-close" aria-label="Close chat">&times;</button>' +
       '</div>' +
       '<div class="faqbot-thread" id="faqbotThread"></div>' +
@@ -244,10 +262,11 @@
     var input = panel.querySelector('#faqbotInput');
     var opened = false;
 
-    function addBubble(html, from) {
+    function addBubble(content, from) {
       var b = document.createElement('div');
       b.className = 'faqbot-bubble faqbot-bubble--' + from;
-      b.innerHTML = html;
+      if (from === 'user') b.textContent = content;
+      else b.innerHTML = content;
       thread.appendChild(b);
       thread.scrollTop = thread.scrollHeight;
     }
@@ -273,8 +292,8 @@
           addBubble(item.answer, 'bot');
           showChips(item.related && item.related.length ? item.related : STARTER);
         } else {
-          addBubble("I don't have a canned answer for that yet &mdash; try one of these instead:", 'bot');
-          showChips(STARTER);
+          addBubble("I can help with Vignesh's projects, skills, work experience, or contact details. Try one of the questions below.", 'bot');
+          showChips(GUIDED_QUESTIONS);
         }
       }, 280);
     }
@@ -286,7 +305,7 @@
       launcher.setAttribute('aria-expanded', 'true');
       if (thread.children.length === 0) {
         window.setTimeout(function () {
-          addBubble("Hey there! I'm Vignesh's little sidekick around here, ready to gossip about his background, projects, and experience &mdash; or point you toward the fastest way to reach him. Ask away, I promise to be more helpful than small talk at a networking event.", 'bot');
+          addBubble("Hi! I'm Vignesh's portfolio assistant. What would you like to know about him?", 'bot');
           showChips(STARTER);
         }, 120);
       }

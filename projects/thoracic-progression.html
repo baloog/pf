@@ -3,10 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Longitudinal Thoracic Disease Progression Analysis | Portfolio</title>
-    <meta name="description" content="Project detail page for Longitudinal Thoracic Disease Progression Analysis." />
+    <title>What Changed Between Two X-Rays? Building an AI System to Track Disease Progression Over Time | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="How I combined natural language processing, deep learning, and explainable AI to study the progression of eight thoracic conditions across thousands of patients." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="thoracic-progression.css" />
     <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="thoracic-progression.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#project-main">Skip to project content</a>
@@ -23,40 +28,948 @@
           <p class="hero__headline">A chest X-ray analysis system for multi-label disease detection and patient-level progression tracking.</p>
         </div>
       </section>
-      <section class="section section--soft reveal-on-scroll">
-        <div class="section__header">
-          <span class="section__eyebrow">Project</span>
-          <h2>Project overview</h2>
-        </div>
-        <article class="project-card">
-          <div class="project-card__meta">Medical AI / Longitudinal Analysis</div>
-          <p class="project-card__summary">Built a longitudinal chest X-ray analysis system for multi-label thoracic disease detection and patient-level disease progression tracking.</p>
-          <p class="project-card__tech">Python • PyTorch • ResNet-18 • OpenCV • NumPy • Grad-CAM</p>
-          <h3>Highlights</h3>
-          <ul class="project-card__highlights">
-            <li>Detected 8 thoracic diseases using a ResNet-18 based multi-label classifier.</li>
-            <li>Performed scan-level and patient-level prediction analysis.</li>
-            <li>Tracked disease trends as improved, worsened, or stable.</li>
-            <li>Integrated report mining and longitudinal progression analysis.</li>
-            <li>Achieved approximately 0.79 macro AUROC.</li>
-            <li>Generated Grad-CAM visualizations and bounding boxes for explainability.</li>
-          </ul>
-          <h3>Problem Statement</h3>
-          <p>This project addresses the need for longitudinal monitoring of thoracic disease progression across repeated chest X-ray scans.</p>
-          <h3>Methodology</h3>
-          <p>Use multi-label classification, patient-level aggregation, report-based trend analysis, and explainability output.</p>
-          <h3>Results</h3>
-          <p>Placeholder for predictive accuracy, progression summaries, and trend interpretation.</p>
-          <h3>Visuals</h3>
-          <p>Placeholder for sample disease heatmaps, progression charts, and bounding box outputs.</p>
-          <h3>GitHub / Demo Link</h3>
-          <p>Placeholder for the repository or live demo URL.</p>
-          <div class="project-card__actions">
-            <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
-            <a class="btn btn--outline" href="#">GitHub / Demo Link</a>
+      <article class="section section--soft xray-story longitudinal" id="article" aria-labelledby="article-title">
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Medical AI / Longitudinal Analysis</span>
+          <h2 id="article-title">What Changed Between Two X-Rays? <span>Building an AI System to Track Disease Progression Over Time</span></h2>
+          <p class="story-deck">How I combined natural language processing, deep learning, and explainable AI to study the progression of eight thoracic conditions across thousands of patients.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article</summary>
+              <ol>
+                <li><a href="#question">The question</a></li>
+                <li><a href="#visits">Imaging history</a></li>
+                <li><a href="#cohort">MIMIC-CXR</a></li>
+                <li><a href="#report-mining">Report mining</a></li>
+                <li><a href="#mentions">Report findings</a></li>
+                <li><a href="#studies">Patient records</a></li>
+                <li><a href="#splitting">Data leakage</a></li>
+                <li><a href="#multilabel">Eight findings</a></li>
+                <li><a href="#resnet">ResNet-18</a></li>
+                <li><a href="#evaluation">Test AUROC</a></li>
+                <li><a href="#time">Scores over time</a></li>
+                <li><a href="#trajectories">Progression</a></li>
+                <li><a href="#comparison">Two pipelines</a></li>
+                <li><a href="#cohort-results">Cohort results</a></li>
+                <li><a href="#resolution">Resolution metrics</a></li>
+                <li><a href="#grad-cam">Grad-CAM</a></li>
+                <li><a href="#case">Case study</a></li>
+                <li><a href="#workflow">Full workflow</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#next">Next steps</a></li>
+                <li><a href="#conclusion">Final thoughts</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+
+          <div class="story-copy">
+            <div id="question">
+              <p>A few months ago, I worked on <a href="chest-xray-pipeline.html#article">a deep learning project</a> that classified chest X-rays into four categories and used Grad-CAM to visualize the regions influencing the model's predictions.</p>
+              <p>Towards the end of that project, I started thinking about something.</p>
+              <p>Suppose a patient visits a hospital today, gets a chest X-ray, and is diagnosed with pneumonia. Two weeks later, the same patient returns for another X-ray.</p>
+              <p>My previous model could independently classify both images. It could even highlight the regions that contributed to each prediction.</p>
+              <p>But what if I wanted to ask a slightly different question?</p>
+              <p class="story-question">Has the patient's condition improved, worsened, or remained the same since their previous visit?</p>
+              <p>That question became the starting point for this research project.</p>
+              <p>I wanted to build a system that could take a patient's imaging history, analyze multiple chest X-rays collected over time, identify changes in thoracic conditions, and visually investigate those changes.</p>
+              <p>What initially sounded like a straightforward extension of my previous project eventually turned into a much larger engineering and research problem involving natural language processing, medical image classification, longitudinal data analysis, and explainable AI.</p>
+            </div>
+
+            <section id="visits">
+              <h3>Moving beyond individual predictions</h3>
+              <p>Most introductory medical image classification projects follow a fairly familiar workflow.</p>
+              <p>You collect a dataset, preprocess the images, train a convolutional neural network, evaluate its performance, and generate predictions on unseen images.</p>
+              <p>That's essentially what I had done in my previous project.</p>
+              <p>However, once you introduce time into the equation, the structure of the problem changes considerably.</p>
+              <p>Imagine a patient with the following imaging history.</p>
+              <div class="story-table study-matrix" style="--measurements: 3">
+                <table aria-label="Illustrative patient history across four visits">
+                  <thead><tr><th scope="col">Hospital visit</th><th scope="col">Pleural effusion</th><th scope="col">Pneumonia</th><th scope="col">Edema</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Visit 1</th><td class="is-present">Present</td><td class="is-present">Present</td><td>Absent</td></tr>
+                    <tr><th scope="row">Visit 2</th><td class="is-present">Present</td><td>Absent</td><td class="is-present">Present</td></tr>
+                    <tr><th scope="row">Visit 3</th><td>Absent</td><td>Absent</td><td class="is-present">Present</td></tr>
+                    <tr><th scope="row">Visit 4</th><td>Absent</td><td>Absent</td><td>Absent</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note"><em>An illustrative example of a patient's imaging history.</em></p>
+              <p>Looking at the final X-ray alone, we might conclude that none of these three conditions are present.</p>
+              <p>But looking at the complete history tells us something much more interesting.</p>
+              <p>Pneumonia disappeared after the first visit. Pleural effusion persisted for two visits before disappearing. Edema developed during the observation period and subsequently resolved.</p>
+              <p>All three conditions followed different trajectories within the same patient.</p>
+              <p>This was the kind of information I wanted my system to capture.</p>
+            </section>
+
+            <section id="cohort">
+              <h3>Finding a dataset that could answer my question</h3>
+              <p>The dataset I used in my previous chest X-ray classification project wasn't particularly suited for longitudinal analysis. I needed a dataset that would allow me to connect multiple images to the same patient and arrange those images chronologically.</p>
+              <p>That led me to <strong>MIMIC-CXR</strong>, a large, publicly accessible, credentialed medical imaging database developed from clinical data collected at Beth Israel Deaconess Medical Center.</p>
+              <p>What made this dataset particularly useful for my research was the relationship between three different types of information.</p>
+              <ul>
+                <li>Chest X-ray images.</li>
+                <li>Corresponding radiology reports.</li>
+                <li>Patient and study-level metadata.</li>
+              </ul>
+              <p>Each of these components contributed something different to the project.</p>
+              <p>The images provided visual information. The reports provided descriptions of the findings. The metadata allowed me to connect everything and reconstruct individual patient histories.</p>
+              <p>For this project, I worked with the following raw cohort.</p>
+              <div class="story-table">
+                <table aria-label="Raw cohort from MIMIC-CXR">
+                  <thead><tr><th scope="col">Dataset component</th><th scope="col">Count</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Chest X-ray images</th><td>86,565</td></tr>
+                    <tr><th scope="row">Unique patients</th><td>15,000</td></tr>
+                    <tr><th scope="row">Unique imaging studies</th><td>52,434</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>After preprocessing, filtering, and constructing the labeled dataset, I had <strong>55,976 chest X-ray images</strong> available for model development and evaluation. <a class="story-ref" href="https://github.com/baloog/Thorasic_longitudinal">GitHub</a></p>
+              <p>Having access to this much data was exciting. Getting it into a usable format was an entirely different experience.</p>
+            </section>
+
+            <section id="report-mining">
+              <h3>My first challenge had nothing to do with deep learning</h3>
+              <p>When I started working with the dataset, one of the first things I had to figure out was how to generate meaningful labels from radiology reports.</p>
+              <p>Unlike a conventional image classification dataset, where images are neatly organized into folders representing different classes, clinical data contains a considerable amount of information written in natural language.</p>
+              <p>For example, a radiology report might contain a sentence like this.</p>
+              <blockquote>Small bilateral pleural effusions are present. No evidence of pneumothorax. Developing pneumonia cannot be excluded.</blockquote>
+              <p>As humans, we can identify several pieces of information from that sentence.</p>
+              <div class="story-table">
+                <table aria-label="Example labels extracted from a report">
+                  <thead><tr><th scope="col">Condition</th><th scope="col" class="text-cell">Interpretation</th><th scope="col">Encoded label</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural effusion</th><td class="text-cell">Present</td><td>1</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td class="text-cell">Absent</td><td>0</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td class="text-cell">Uncertain</td><td>-1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>A simple keyword search would identify all three disease names and potentially classify all of them as present.</p>
+              <p>That would introduce incorrect labels before the model had even seen its first image.</p>
+              <p>I needed a way to understand the context surrounding each disease mention.</p>
+              <h4>Building a rule-based NLP pipeline</h4>
+              <p>I developed a report-mining pipeline that processed the <code>FINDINGS</code> and <code>IMPRESSION</code> sections of radiology reports.</p>
+              <p>The objective was to extract structured disease information from unstructured clinical text.</p>
+              <p>The pipeline involved several operations.</p>
+              <ul>
+                <li>Identifying disease names and related medical terminology.</li>
+                <li>Detecting negation phrases.</li>
+                <li>Identifying expressions of clinical uncertainty.</li>
+                <li>Converting extracted information into numerical labels.</li>
+                <li>Resolving uncertain labels according to disease-specific configurations.</li>
+                <li>Constructing a structured study-level dataset.</li>
+              </ul>
+              <p>For example, consider how differently these sentences should be interpreted.</p>
+              <div class="story-table">
+                <table aria-label="Report wording and classification">
+                  <thead><tr><th scope="col">Radiology report statement</th><th scope="col" class="text-cell">Classification</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural effusion is present</th><td class="text-cell">Positive</td></tr>
+                    <tr><th scope="row">No evidence of pleural effusion</th><td class="text-cell">Negative</td></tr>
+                    <tr><th scope="row">Possible small pleural effusion</th><td class="text-cell">Uncertain</td></tr>
+                    <tr><th scope="row">Cannot exclude pleural effusion</th><td class="text-cell">Uncertain</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This was an interesting application of natural language processing because the problem wasn't particularly dependent on generating or summarizing text.</p>
+              <p>What mattered was preserving the meaning of a clinical statement while converting it into a format that a machine learning model could consume.</p>
+              <figure class="study-flow">
+                <figcaption>How the pipeline labels clinical reports</figcaption>
+                <div class="study-row">
+                  <div class="study-node">Raw radiology reports</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Extract Findings and Impression</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Identify disease terminology</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">Analyze surrounding context</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V11H100V24 M300 0V24 M300 0V11H500V24" /></svg>
+                <div class="study-row study-trio">
+                  <div class="study-node study-in">Present</div>
+                  <div class="study-node study-in">Absent</div>
+                  <div class="study-node study-in">Uncertain</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M100 0V24 M300 0V24 M500 0V24" /></svg>
+                <div class="study-row study-trio">
+                  <span class="study-wire" aria-hidden="true"></span>
+                  <span class="study-wire" aria-hidden="true"></span>
+                  <div class="study-node study-in">Uncertainty handling</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M100 0V11H300V24 M300 0V24 M500 0V11H300V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">Structured study labels</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">Master dataset</div>
+                </div>
+              </figure>
+              <p>One thing I became increasingly aware of during this stage was how much the quality of a computer vision model could depend on the quality of an NLP pipeline.</p>
+              <p>Every incorrectly extracted label had the potential to influence both model training and the subsequent progression analysis.</p>
+            </section>
+
+            <section id="mentions">
+              <h3>What did the radiology reports reveal?</h3>
+              <p>After running the report-mining pipeline, I analyzed how frequently different conditions appeared in the clinical reports.</p>
+              <div class="story-table study-matrix mentions" style="--measurements: 4">
+                <table aria-label="Report mentions by finding">
+                  <thead><tr><th scope="col">Condition</th><th scope="col">Mentions</th><th scope="col">Present</th><th scope="col">Absent</th><th scope="col">Uncertain</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural Effusion</th><td>19,897</td><td>10,565</td><td>8,294</td><td>1,038</td></tr>
+                    <tr><th scope="row">Atelectasis</th><td>12,629</td><td>9,025</td><td>1,836</td><td>1,768</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td>9,288</td><td>7,241</td><td>1,852</td><td>195</td></tr>
+                    <tr><th scope="row">Edema</th><td>10,942</td><td>5,782</td><td>4,664</td><td>496</td></tr>
+                    <tr><th scope="row">Cardiomegaly</th><td>5,909</td><td>4,339</td><td>1,426</td><td>144</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td>11,243</td><td>4,057</td><td>6,212</td><td>974</td></tr>
+                    <tr><th scope="row">Consolidation</th><td>5,277</td><td>2,607</td><td>2,444</td><td>226</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td>12,089</td><td>2,141</td><td>9,848</td><td>100</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note"><em>Results from the rule-based report-mining pipeline.</em> <a class="story-ref" href="https://github.com/baloog/Thorasic_longitudinal">GitHub</a></p>
+              <p>Pneumothorax was one of the most interesting examples.</p>
+              <p>The condition was mentioned in 12,089 studies, but only 2,141 mentions were classified as positive. Almost 10,000 were explicitly negative.</p>
+              <p>Had I relied entirely on keyword matching, I would have introduced thousands of potentially incorrect positive labels into the dataset.</p>
+              <p>Atelectasis presented another challenge, with 1,768 uncertain observations.</p>
+              <p>These numbers helped me understand why uncertainty handling deserves its own place in medical machine learning pipelines.</p>
+              <p>Even the data used to teach a model can contain ambiguity.</p>
+            </section>
+
+            <section id="studies">
+              <h3>Understanding the relationship between patients, studies, and images</h3>
+              <p>Another challenge I encountered was understanding the hierarchy of medical imaging data.</p>
+              <p>A patient can have multiple hospital visits. Each imaging study can contain multiple X-rays, and those X-rays can be captured from different orientations.</p>
+              <p>The relationship looks something like this.</p>
+              <figure class="study-flow">
+                <figcaption>One patient, three studies and five X-rays</figcaption>
+                <div class="study-row">
+                  <div class="study-node study-key">Patient</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V11H100V24 M300 0V24 M300 0V11H500V24" /></svg>
+                <div class="study-row study-trio">
+                  <div class="study-node study-key study-in">Study 1</div>
+                  <div class="study-node study-key study-in">Study 2</div>
+                  <div class="study-node study-key study-in">Study 3</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M100 0V24 M300 0V24 M500 0V24" /></svg>
+                <div class="study-row study-trio">
+                  <div class="study-node study-in">Frontal X-ray<hr />Lateral X-ray</div>
+                  <div class="study-node study-in">Portable AP X-ray</div>
+                  <div class="study-node study-in">Frontal X-ray<hr />Lateral X-ray</div>
+                </div>
+              </figure>
+              <p>This distinction becomes particularly important when constructing a longitudinal dataset.</p>
+              <p>An image represents an individual acquisition. A study represents an imaging examination. A patient connects multiple studies across time.</p>
+              <p>I built a master index that connected patient identifiers, study identifiers, image paths, acquisition information, and the disease labels extracted from the reports.</p>
+              <p>This master index became the foundation of the entire project.</p>
+              <p>It allowed me to move between image-level classification, study-level interpretation, and patient-level progression analysis without losing the relationship between the underlying records.</p>
+            </section>
+
+            <section id="splitting">
+              <h3>Preventing one of the most common problems in medical machine learning</h3>
+              <p>Imagine randomly splitting 55,976 chest X-rays into training and testing datasets.</p>
+              <p>Under normal circumstances, this might seem like a reasonable approach.</p>
+              <p>However, what happens if an X-ray from a patient appears in the training dataset while another X-ray from that same patient appears in the testing dataset?</p>
+              <p>The model may have already encountered highly similar anatomical features, imaging characteristics, or persistent abnormalities during training.</p>
+              <p>This introduces the possibility of <strong>patient-level data leakage</strong>.</p>
+              <p>It could make the model appear more capable of generalizing than it actually is.</p>
+              <p>To address this, I performed the dataset split at the patient level using a 70/15/15 distribution.</p>
+              <p>All images belonging to an individual patient were assigned to the same partition.</p>
+              <div class="story-table">
+                <table aria-label="Patient-level dataset partitions">
+                  <thead><tr><th scope="col">Dataset split</th><th scope="col">Images</th><th scope="col" class="text-cell">Purpose</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Training</th><td>39,000</td><td class="text-cell">Learning visual features</td></tr>
+                    <tr><th scope="row">Validation</th><td>8,518</td><td class="text-cell">Model selection</td></tr>
+                    <tr><th scope="row">Testing</th><td>8,458</td><td class="text-cell">Final evaluation</td></tr>
+                  </tbody>
+                  <tfoot><tr><th scope="row"><strong>Total</strong></th><td><strong>55,976</strong></td><td class="text-cell"></td></tr></tfoot>
+                </table>
+              </div>
+              <p>The final testing dataset contained <strong>2,201 patients and 6,976 imaging studies</strong>. <a class="story-ref" href="https://github.com/baloog/Thorasic_longitudinal">GitHub</a></p>
+              <p>This gave me a much more meaningful foundation for evaluating the model on previously unseen patients.</p>
+            </section>
+
+            <section id="multilabel">
+              <h3>Why I moved from multiclass to multilabel classification</h3>
+              <p>In my previous chest X-ray project, I trained a model to select one category from four possible classes.</p>
+              <p>That approach worked for the way that particular dataset was structured.</p>
+              <p>Clinical imaging data is considerably more complicated.</p>
+              <p>A patient can simultaneously have cardiomegaly, pulmonary edema, and pleural effusion. Another patient might have pneumonia accompanied by consolidation.</p>
+              <p>Forcing the model to choose a single condition would discard useful information.</p>
+              <p>I therefore redesigned the classification problem as a <strong>multilabel learning task</strong>.</p>
+              <p>The model was trained to independently evaluate eight thoracic findings.</p>
+              <div class="story-table">
+                <table aria-label="Eight target findings">
+                  <thead><tr><th scope="col">Condition</th><th scope="col" class="text-cell">Simplified description</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural Effusion</th><td class="text-cell">Fluid accumulation around the lungs</td></tr>
+                    <tr><th scope="row">Atelectasis</th><td class="text-cell">Partial collapse of lung tissue</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td class="text-cell">Increased density within the lung field</td></tr>
+                    <tr><th scope="row">Edema</th><td class="text-cell">Fluid accumulation within lung tissue</td></tr>
+                    <tr><th scope="row">Cardiomegaly</th><td class="text-cell">Enlargement of the cardiac silhouette</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td class="text-cell">Infection affecting lung tissue</td></tr>
+                    <tr><th scope="row">Consolidation</th><td class="text-cell">Increased lung density from filled airspaces</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td class="text-cell">Air accumulation within the pleural space</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Instead of generating a single classification, the model produced eight individual probability scores.</p>
+              <p>An illustrative prediction could look like this.</p>
+              <div class="story-table score-table">
+                <table aria-label="Illustrative multilabel scores">
+                  <thead><tr><th scope="col">Condition</th><th scope="col">Model score</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural Effusion</th><td><span class="data-bar" aria-hidden="true" style="--share: 91.5%"></span>91.5%</td></tr>
+                    <tr><th scope="row">Atelectasis</th><td><span class="data-bar" aria-hidden="true" style="--share: 63.2%"></span>63.2%</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td><span class="data-bar" aria-hidden="true" style="--share: 78.4%"></span>78.4%</td></tr>
+                    <tr><th scope="row">Edema</th><td><span class="data-bar" aria-hidden="true" style="--share: 82.1%"></span>82.1%</td></tr>
+                    <tr><th scope="row">Cardiomegaly</th><td><span class="data-bar" aria-hidden="true" style="--share: 71.9%"></span>71.9%</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td><span class="data-bar" aria-hidden="true" style="--share: 14.7%"></span>14.7%</td></tr>
+                    <tr><th scope="row">Consolidation</th><td><span class="data-bar" aria-hidden="true" style="--share: 23.5%"></span>23.5%</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td><span class="data-bar" aria-hidden="true" style="--share: 3.2%"></span>3.2%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Multiple findings can receive high scores simultaneously, making the output considerably more useful for studying complex imaging histories.</p>
+            </section>
+
+            <section id="resnet">
+              <h3>Building the deep learning architecture</h3>
+              <p>I decided to continue working with ResNet-18.</p>
+              <p>Having already experimented with this architecture in my previous project, I was familiar with its behavior, computational requirements, and integration with Grad-CAM.</p>
+              <p>I also wanted to establish a relatively lightweight baseline before experimenting with more complex temporal architectures.</p>
+              <p>The primary architectural modification involved replacing the final classification layer with eight output neurons.</p>
+              <p>A simplified implementation looks like this.</p>
+              <figure class="story-code">
+                <pre tabindex="0" aria-label="Illustrative PyTorch multilabel classifier"><code><b>import</b> torch
+<b>import</b> torch.nn <b>as</b> nn
+<b>from</b> torchvision <b>import</b> models
+
+<span># Initialize the ResNet-18 architecture</span>
+model = models.resnet18(
+    weights=models.ResNet18_Weights.DEFAULT
+)
+
+<span># Retrieve the original number of input features</span>
+in_features = model.fc.in_features
+
+<span># Generate eight independent disease scores</span>
+model.fc = nn.Linear(in_features, 8)
+
+<span># Multilabel classification loss</span>
+criterion = nn.BCEWithLogitsLoss()
+
+<span># Configure the optimizer</span>
+optimizer = torch.optim.AdamW(
+    model.parameters(),
+    lr=1e-4
+)</code></pre>
+                <figcaption>Illustrative PyTorch setup for eight independent outputs.</figcaption>
+              </figure>
+              <p>The particularly important change here was the loss function.</p>
+              <h4>Why I used Binary Cross-Entropy</h4>
+              <p>In conventional multiclass classification, Softmax produces a probability distribution across mutually exclusive categories.</p>
+              <p>For this project, each disease required an independent prediction.</p>
+              <p>I used <code>BCEWithLogitsLoss</code>, which combines sigmoid activation and binary cross-entropy in a numerically stable implementation.</p>
+              <p>The sigmoid function converts each individual output into a score between zero and one.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Sigmoid of z equals one divided by one plus e raised to negative z">
+                  <mrow><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac>
+                </math>
+              </div>
+              <p>The multilabel loss can be represented as:</p>
+              <div class="story-equation loss-equation" tabindex="0">
+                <math display="block" aria-label="Binary cross-entropy equals minus one over C times the sum over all C conditions of y i times log p i plus one minus y i times log of one minus p i">
+                  <mi>L</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>C</mi></mfrac>
+                  <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover>
+                  <mrow><mo>[</mo><msub><mi>y</mi><mi>i</mi></msub><mi>log</mi><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>)</mo>
+                  <mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo><mi>log</mi><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><mo>)</mo><mo>]</mo></mrow>
+                </math>
+              </div>
+              <p>Where <var>C</var> represents the eight target conditions, <var>y<sub>i</sub></var> represents the corresponding training label, and <var>p<sub>i</sub></var> represents the predicted probability.</p>
+              <p>This allowed the model to learn multiple disease patterns from the same image during a single forward pass.</p>
+              <h4>Training configuration</h4>
+              <div class="story-table">
+                <table aria-label="Training configuration">
+                  <thead><tr><th scope="col">Parameter</th><th scope="col" class="text-cell">Configuration</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Deep learning framework</th><td class="text-cell">PyTorch</td></tr>
+                    <tr><th scope="row">Architecture</th><td class="text-cell">ResNet-18</td></tr>
+                    <tr><th scope="row">Classification type</th><td class="text-cell">Multilabel</td></tr>
+                    <tr><th scope="row">Target conditions</th><td class="text-cell">8</td></tr>
+                    <tr><th scope="row">Training images</th><td class="text-cell">39,000</td></tr>
+                    <tr><th scope="row">Optimizer</th><td class="text-cell">AdamW</td></tr>
+                    <tr><th scope="row">Learning rate</th><td class="text-cell">0.0001</td></tr>
+                    <tr><th scope="row">Loss function</th><td class="text-cell">BCEWithLogitsLoss</td></tr>
+                    <tr><th scope="row">Training epochs</th><td class="text-cell">5</td></tr>
+                    <tr><th scope="row">Model selection</th><td class="text-cell">Validation macro AUROC</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The best-performing checkpoint was selected using validation macro AUROC. <a class="story-ref" href="https://github.com/baloog/Thorasic_longitudinal">GitHub</a></p>
+            </section>
+
+            <section id="evaluation">
+              <h3>Evaluating the classifier</h3>
+              <p>Accuracy can be a particularly misleading metric when working with imbalanced medical datasets.</p>
+              <p>Consider a condition that appears in only 5% of the available images. A model that predicts its absence for every image would achieve 95% accuracy while failing to identify a single positive case.</p>
+              <p>For this reason, I used the Area Under the Receiver Operating Characteristic Curve, commonly referred to as AUROC, as my primary classification metric.</p>
+              <p>AUROC measures how effectively a model ranks positive examples above negative examples across different classification thresholds.</p>
+              <p>After evaluating the trained model on the testing dataset, I obtained the following results.</p>
+              <div class="story-table score-table">
+                <table aria-label="Classification performance on the test set">
+                  <thead><tr><th scope="col">Thoracic condition</th><th scope="col">Test AUROC</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural Effusion</th><td><span class="data-bar" aria-hidden="true" style="--share: 87.71%"></span>0.8771</td></tr>
+                    <tr><th scope="row">Edema</th><td><span class="data-bar" aria-hidden="true" style="--share: 85.84%"></span>0.8584</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td><span class="data-bar" aria-hidden="true" style="--share: 81.65%"></span>0.8165</td></tr>
+                    <tr><th scope="row">Cardiomegaly</th><td><span class="data-bar" aria-hidden="true" style="--share: 80.57%"></span>0.8057</td></tr>
+                    <tr><th scope="row">Atelectasis</th><td><span class="data-bar" aria-hidden="true" style="--share: 78.43%"></span>0.7843</td></tr>
+                    <tr><th scope="row">Consolidation</th><td><span class="data-bar" aria-hidden="true" style="--share: 77.97%"></span>0.7797</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td><span class="data-bar" aria-hidden="true" style="--share: 72.31%"></span>0.7231</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td><span class="data-bar" aria-hidden="true" style="--share: 71.04%"></span>0.7104</td></tr>
+                  </tbody>
+                  <tfoot><tr><th scope="row"><strong>Macro AUROC</strong></th><td><strong>0.7944</strong></td></tr></tfoot>
+                </table>
+              </div>
+              <p class="story-note"><em>Results from my recorded model evaluation.</em></p>
+              <p>Pleural effusion and edema achieved the strongest discrimination, while pneumonia and lung opacity were more challenging.</p>
+              <p>One possible explanation is that the visual appearance of pneumonia and lung opacity can overlap with several other findings. Differences in report terminology and label uncertainty may also contribute to the variation in performance.</p>
+              <p>At this stage, I had a functioning multilabel chest X-ray classifier.</p>
+              <p>But I was only halfway through the problem I originally set out to solve.</p>
+            </section>
+
+            <section id="time">
+              <h3>Introducing time into the pipeline</h3>
+              <p>Once the model was trained, I generated individual disease probability scores for every image in the testing dataset.</p>
+              <p>I then organized those predictions according to patient identifiers and chronological study information.</p>
+              <p>This allowed me to construct a sequence of observations for each patient and condition.</p>
+              <p>For example, consider the following hypothetical sequence of pleural effusion predictions.</p>
+              <figure class="time-plot">
+                <figcaption>Illustrative pleural effusion scores</figcaption>
+                <div class="plot-area" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <polygon points="0,100 0,8 25,19 50,37 75,63 100,82 100,100" />
+                    <polyline points="0,8 25,19 50,37 75,63 100,82" />
+                  </svg>
+                  <span class="plot-point" style="left: 0%; bottom: 92%"><b>0.92</b></span><small style="left: 0%">Study 1</small>
+                  <span class="plot-point" style="left: 25%; bottom: 81%"><b>0.81</b></span><small style="left: 25%">Study 2</small>
+                  <span class="plot-point" style="left: 50%; bottom: 63%"><b>0.63</b></span><small style="left: 50%">Study 3</small>
+                  <span class="plot-point" style="left: 75%; bottom: 37%"><b>0.37</b></span><small style="left: 75%">Study 4</small>
+                  <span class="plot-point" style="left: 100%; bottom: 18%"><b>0.18</b></span><small style="left: 100%">Study 5</small>
+                </div>
+                <div class="time-control" hidden>
+                  <label for="study-number">Compare Study 1 with</label>
+                  <input id="study-number" type="range" min="2" max="5" step="1" value="5" />
+                  <output for="study-number"></output>
+                </div>
+              </figure>
+              <div class="story-table">
+                <table aria-label="Hypothetical pleural effusion predictions">
+                  <thead><tr><th scope="col">Study</th><th scope="col">Model score</th><th scope="col" class="text-cell">Report label</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Study 1</th><td>0.92</td><td class="text-cell">Present</td></tr>
+                    <tr><th scope="row">Study 2</th><td>0.81</td><td class="text-cell">Present</td></tr>
+                    <tr><th scope="row">Study 3</th><td>0.63</td><td class="text-cell">Present</td></tr>
+                    <tr><th scope="row">Study 4</th><td>0.37</td><td class="text-cell">Absent</td></tr>
+                    <tr><th scope="row">Study 5</th><td>0.18</td><td class="text-cell">Absent</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Individually, these values represent the model's response to five different imaging studies.</p>
+              <p>Together, they reveal a downward trend in the model's confidence that pleural effusion is present.</p>
+              <p>I calculated the difference between the first and last observation using a simple delta calculation.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Delta P equals the last probability minus the first probability">
+                  <mi>Δ</mi><mi>P</mi><mo>=</mo><msub><mi>P</mi><mtext>last</mtext></msub><mo>−</mo><msub><mi>P</mi><mtext>first</mtext></msub>
+                </math>
+              </div>
+              <p>For this example:</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Delta P equals 0.18 minus 0.92, or negative 0.74">
+                  <mi>Δ</mi><mi>P</mi><mo>=</mo><mn>0.18</mn><mo>−</mo><mn>0.92</mn><mo>=</mo><mo>−</mo><mn>0.74</mn>
+                </math>
+              </div>
+              <p>A negative change indicates that the model assigned a lower probability to the condition at the final observation.</p>
+              <p>However, I had to be careful about how I interpreted this value.</p>
+              <p>A reduction in prediction probability doesn't automatically establish a corresponding reduction in disease severity. Changes in positioning, image quality, acquisition technique, and model uncertainty can all influence the output.</p>
+              <p>This distinction became particularly important as I started evaluating progression.</p>
+            </section>
+
+            <section id="trajectories">
+              <h3>Defining what progression actually means</h3>
+              <p>Initially, comparing the first and last X-rays seemed sufficient.</p>
+              <p>If a condition was present during the first study and absent during the last study, I could classify it as resolved according to the extracted labels.</p>
+              <p>The problem became more interesting when I started considering intermediate observations.</p>
+              <p>Imagine three different patients with the following disease histories.</p>
+              <div class="history-control" hidden>
+                <label><input type="checkbox" id="show-middle" aria-controls="history-table" checked /> Show studies 2 and 3</label>
+                <span role="status"></span>
+              </div>
+              <div class="story-table study-matrix histories" style="--measurements: 4">
+                <table aria-label="Illustrative patient histories with binary labels" id="history-table">
+                  <thead><tr><th scope="col">Patient</th><th scope="col">Study 1</th><th scope="col">Study 2</th><th scope="col">Study 3</th><th scope="col">Study 4</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Patient A</th><td class="is-present">1</td><td class="is-present">1</td><td class="is-absent">0</td><td class="is-absent">0</td></tr>
+                    <tr><th scope="row">Patient B</th><td class="is-absent">0</td><td class="is-absent">0</td><td class="is-present">1</td><td class="is-present">1</td></tr>
+                    <tr><th scope="row">Patient C</th><td class="is-present">1</td><td class="is-absent">0</td><td class="is-present">1</td><td class="is-absent">0</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">1 = present &nbsp;·&nbsp; 0 = absent</p>
+              <p>Patient A and Patient C have identical starting and ending labels.</p>
+              <p>If I compared only their first and last observations, both would appear to follow the same trajectory.</p>
+              <p>However, Patient C experienced an intermediate recurrence in the extracted labels.</p>
+              <p>That information would disappear entirely in a simple endpoint comparison.</p>
+              <p>To capture these differences, I incorporated multiple progression categories.</p>
+              <div class="story-table">
+                <table aria-label="Definitions used to describe progression">
+                  <thead><tr><th scope="col">Progression category</th><th scope="col" class="text-cell">Interpretation</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Disease → Normal</th><td class="text-cell">Finding present initially and absent at the final observation</td></tr>
+                    <tr><th scope="row">Normal → Disease</th><td class="text-cell">Finding absent initially and present at the final observation</td></tr>
+                    <tr><th scope="row">Stable</th><td class="text-cell">Finding remains unchanged</td></tr>
+                    <tr><th scope="row">Fluctuating</th><td class="text-cell">Finding alternates across multiple observations</td></tr>
+                    <tr><th scope="row">Improved</th><td class="text-cell">Consistently decreasing model scores</td></tr>
+                    <tr><th scope="row">Worsened</th><td class="text-cell">Consistently increasing model scores</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Here, normal refers to the absence of the individual finding being analyzed. A patient could still have other abnormalities.</p>
+              <p>The improved and worsened categories describe model-score trends and require additional clinical validation before being interpreted as changes in severity.</p>
+            </section>
+
+            <section id="comparison">
+              <h3>Building two independent progression pipelines</h3>
+              <p>One of the most important design decisions I made was to calculate progression using two different sources of information.</p>
+              <p>The first pipeline used disease labels extracted from radiology reports.</p>
+              <p>The second pipeline used predictions generated by the trained ResNet-18 model.</p>
+              <p>This allowed me to investigate whether changes identified through medical imaging were consistent with changes documented in radiology reports.</p>
+              <figure class="study-flow">
+                <figcaption>Comparing report labels with model scores</figcaption>
+                <div class="study-row">
+                  <div class="study-node study-key">MIMIC-CXR Dataset</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V11H150V24 M300 0V11H450V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Radiology Reports</div>
+                  <div class="study-node study-in">Chest X-ray Images</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Rule-based NLP</div>
+                  <div class="study-node study-in">ResNet-18</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Study-level Disease Labels</div>
+                  <div class="study-node study-in">Disease Probability Scores</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Report-based Progression</div>
+                  <div class="study-node study-in">Model-based Progression</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V11H300V24 M450 0V11H300V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">Progression Comparison</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V11H150V24 M300 0V11H450V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Agreement Metrics</div>
+                  <div class="study-node study-in">Grad-CAM Analysis</div>
+                </div>
+              </figure>
+              <p>The reports served as a reference for evaluating the model's progression predictions.</p>
+              <p>They also supplied the training labels for the classifier, so this comparison was still dependent on the quality of the report-mining process. An independently annotated evaluation dataset would provide stronger evidence.</p>
+              <p>Nevertheless, the comparison gave me an opportunity to investigate a particularly interesting question.</p>
+              <p class="story-question">Can a model trained to recognize individual diseases also recognize how those diseases change over time?</p>
+            </section>
+
+            <section id="cohort-results">
+              <h3>What I discovered across 2,201 patients</h3>
+              <p>After reconstructing the testing cohort's imaging histories, I analyzed the progression patterns derived from the radiology reports.</p>
+              <p>The results were considerably more interesting than the individual classification metrics.</p>
+              <div class="story-table">
+                <table aria-label="Report-derived patient-condition trajectories">
+                  <thead><tr><th scope="col">Thoracic condition</th><th scope="col">Resolved</th><th scope="col">Newly observed</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural Effusion</th><td>68</td><td>98</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td>54</td><td>52</td></tr>
+                    <tr><th scope="row">Edema</th><td>52</td><td>55</td></tr>
+                    <tr><th scope="row">Cardiomegaly</th><td>34</td><td>20</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td>34</td><td>43</td></tr>
+                    <tr><th scope="row">Atelectasis</th><td>27</td><td>45</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td>24</td><td>8</td></tr>
+                    <tr><th scope="row">Consolidation</th><td>12</td><td>31</td></tr>
+                  </tbody>
+                  <tfoot><tr><th scope="row"><strong>Total</strong></th><td><strong>305</strong></td><td><strong>352</strong></td></tr></tfoot>
+                </table>
+              </div>
+              <p>Additionally, the progression pipeline identified <strong>759 fluctuating trajectories</strong> across the testing cohort. <a class="story-ref" href="https://github.com/baloog/Thorasic_longitudinal">GitHub</a></p>
+              <p>These counts represent patient-condition trajectories, meaning a single patient could contribute multiple observations across different conditions.</p>
+              <p>Pleural effusion accounted for the largest number of both newly observed and resolved findings.</p>
+              <p>Pneumothorax showed a different pattern, with 24 resolved cases compared with eight newly observed cases.</p>
+              <p>What interested me most, however, was the number of fluctuating trajectories.</p>
+              <p>There were more fluctuating cases than either of the endpoint transition categories individually.</p>
+              <p>It reinforced one of the reasons I wanted to pursue this project in the first place. A patient's first and last images can leave out a considerable amount of information about what happened in between.</p>
+            </section>
+
+            <section id="resolution">
+              <h3>Where the model struggled</h3>
+              <p>This was probably the most valuable part of the entire experiment.</p>
+              <p>The classifier achieved a macro AUROC of approximately 0.79, which was an encouraging starting point for a relatively lightweight architecture trained for five epochs.</p>
+              <p>I wanted to see how effectively that classification performance translated into identifying disease resolution.</p>
+              <p>When I compared the model-generated progression results against the report-derived trajectories, the results exposed a significant limitation.</p>
+              <div class="story-table study-matrix" style="--measurements: 3">
+                <table aria-label="Resolution metrics against report-derived labels">
+                  <thead><tr><th scope="col">Condition</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-score</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural Effusion</th><td>0.645</td><td>0.294</td><td>0.404</td></tr>
+                    <tr><th scope="row">Edema</th><td>0.667</td><td>0.231</td><td>0.343</td></tr>
+                    <tr><th scope="row">Cardiomegaly</th><td>0.600</td><td>0.176</td><td>0.273</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td>0.750</td><td>0.125</td><td>0.214</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td>0.625</td><td>0.093</td><td>0.161</td></tr>
+                    <tr><th scope="row">Consolidation</th><td>1.000</td><td>0.083</td><td>0.154</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td>0.500</td><td>0.088</td><td>0.150</td></tr>
+                    <tr><th scope="row">Atelectasis</th><td>0.222</td><td>0.074</td><td>0.111</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note"><em>Model-based resolution predictions evaluated against report-derived resolution labels.</em> <a class="story-ref" href="https://github.com/baloog/Thorasic_longitudinal">GitHub</a></p>
+              <p>Pleural effusion achieved the highest progression F1-score of 0.404, followed by edema at 0.343.</p>
+              <p>The recall values were particularly revealing.</p>
+              <p>For pleural effusion, the model identified approximately 29% of the resolution events identified through the reports.</p>
+              <p>For pneumonia, that figure dropped below 10%.</p>
+              <p>Consolidation achieved perfect precision, which initially looks impressive, but its recall was only 8.3%. The model identified very few resolution events, making that precision value considerably less reassuring.</p>
+              <p>These results made me reconsider how I had formulated the learning problem.</p>
+              <p>I had trained a neural network to answer one question.</p>
+              <p><em>Does this image contain evidence of a particular condition?</em></p>
+              <p>I was then using its outputs to answer a considerably more complicated question.</p>
+              <p><em>How has this condition changed compared with the patient's previous examination?</em></p>
+              <p>The network had never explicitly been trained to compare two examinations.</p>
+              <p>It processed each image independently, and the temporal relationship was introduced later through the progression analysis pipeline.</p>
+              <p>That architectural limitation became one of the most important findings of the project.</p>
+            </section>
+
+            <section id="grad-cam">
+              <h3>Making disease progression visually interpretable</h3>
+              <p>In my previous project, I used Grad-CAM to investigate which regions of a chest X-ray influenced a classification decision.</p>
+              <p>For this project, I wanted to extend that idea across time.</p>
+              <p>What would happen if I generated Grad-CAM visualizations for the same patient, targeting the same disease, at two different points in their imaging history?</p>
+              <p>Would the regions influencing the model's predictions change?</p>
+              <p>Would a reduction in prediction probability correspond to a visible change in the activation pattern?</p>
+              <p>To investigate this, I developed a visualization pipeline that selected cases with substantial changes in model probability.</p>
+              <p>For each selected case, the system generated three outputs at both the initial and final timepoints.</p>
+              <ul>
+                <li>The original chest X-ray.</li>
+                <li>A Grad-CAM activation heatmap.</li>
+                <li>A magnified view of the highly activated region.</li>
+              </ul>
+              <p>The visualization pipeline retained the original DICOM image resolution for displaying the results and selected 25 cases based on changes in model scores, using a minimum probability difference of 0.15. <a class="story-ref" href="https://github.com/baloog/Thorasic_longitudinal">GitHub</a></p>
+              <figure class="study-flow">
+                <figcaption>Comparing two examinations for the same finding</figcaption>
+                <div class="study-row">
+                  <div class="study-node study-key">Patient Imaging History</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V11H150V24 M300 0V11H450V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">First Examination</div>
+                  <div class="study-node study-in">Final Examination</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Initial Disease Score</div>
+                  <div class="study-node study-in">Final Disease Score</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Initial Grad-CAM</div>
+                  <div class="study-node study-in">Final Grad-CAM</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Highlighted Region</div>
+                  <div class="study-node study-in">Highlighted Region</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V11H300V24 M450 0V11H300V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">Visual Comparison</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Progression Interpretation</div>
+                </div>
+              </figure>
+              <h4>Revisiting Grad-CAM</h4>
+              <p>Grad-CAM uses the gradients of a selected class score to estimate the importance of convolutional feature maps.</p>
+              <p>For a target condition <var>c</var>, the importance of each feature map can be calculated as:</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Alpha k for class c equals one over Z times the sum over i and j of the partial derivative of the class score with respect to activation A i j k">
+                  <msubsup><mi>α</mi><mi>k</mi><mi>c</mi></msubsup><mo>=</mo>
+                  <mfrac><mn>1</mn><mi>Z</mi></mfrac>
+                  <munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>j</mi></munder>
+                  <mfrac>
+                    <mrow><mo>∂</mo><msup><mi>y</mi><mi>c</mi></msup></mrow>
+                    <mrow><mo>∂</mo><msubsup><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>k</mi></msubsup></mrow>
+                  </mfrac>
+                </math>
+              </div>
+              <p>These importance weights are then used to generate a class-specific activation map.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Grad-CAM for class c equals ReLU of the sum over k of alpha k for class c times feature map A k">
+                  <msubsup><mi>L</mi><mtext>Grad-CAM</mtext><mi>c</mi></msubsup><mo>=</mo>
+                  <mi>ReLU</mi><mo>(</mo><munder><mo>∑</mo><mi>k</mi></munder>
+                  <msubsup><mi>α</mi><mi>k</mi><mi>c</mi></msubsup><msup><mi>A</mi><mi>k</mi></msup><mo>)</mo>
+                </math>
+              </div>
+              <p>What made this implementation particularly interesting was the ability to target an individual disease within a multilabel prediction.</p>
+              <p>The same X-ray could produce one activation pattern for pleural effusion and another for cardiomegaly.</p>
+              <p>This allowed me to investigate individual findings independently, even when several conditions were predicted within the same image.</p>
+            </section>
+
+            <section id="case">
+              <h3>A case that captured my attention</h3>
+              <p>One of the progression examples documented in the project involved pleural effusion.</p>
+              <p>The model produced the following scores across the patient's initial and final examinations.</p>
+              <div class="story-table score-table">
+                <table aria-label="Pleural effusion case scores">
+                  <thead><tr><th scope="col">Observation</th><th scope="col">Pleural effusion score</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Initial examination</th><td><span class="data-bar" aria-hidden="true" style="--share: 91.5%"></span>0.915</td></tr>
+                    <tr><th scope="row">Final examination</th><td><span class="data-bar" aria-hidden="true" style="--share: 23.9%"></span>0.239</td></tr>
+                  </tbody>
+                  <tfoot><tr><th scope="row"><strong>Probability change</strong></th><td><strong>−0.676</strong></td></tr></tfoot>
+                </table>
+              </div>
+              <p>The model's score decreased from 91.5% to 23.9%, representing a <strong>67.6 percentage-point reduction</strong>. <a class="story-ref" href="https://github.com/baloog/Thorasic_longitudinal">GitHub</a></p>
+              <p>This was exactly the type of case I wanted to investigate when I started the project.</p>
+              <p>I could take the numerical change, examine the corresponding radiology report labels, and compare the regions influencing the model's predictions at both timepoints.</p>
+              <p>Having these three sources of information available together made individual predictions considerably easier to investigate.</p>
+              <p>It also raised several additional questions.</p>
+              <p>What if the probability decreased while the activation remained concentrated in the same anatomical region?</p>
+              <p>What if the activation moved from one lung to another?</p>
+              <p>What if the difference was primarily caused by the patient's positioning or a change from a portable AP image to a PA image?</p>
+              <p>These are questions that classification metrics alone cannot answer.</p>
+              <p>One important limitation is that independently generated Grad-CAM heatmaps aren't directly calibrated measurements of disease severity. Differences in heatmap intensity should therefore be interpreted cautiously, particularly when each visualization is normalized independently.</p>
+            </section>
+
+            <section id="workflow">
+              <h3>Bringing the entire system together</h3>
+              <p>By the time I completed the project, I had built a modular pipeline covering several areas of machine learning and data engineering.</p>
+              <p>The complete workflow looked like this.</p>
+              <figure class="study-flow">
+                <figcaption>From the master index to progression analysis</figcaption>
+                <div class="study-row">
+                  <div class="study-node study-key">MIMIC-CXR</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V11H150V24 M300 0V11H450V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Clinical Report Mining</div>
+                  <div class="study-node study-in">Image Metadata</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Structured Disease Labels</div>
+                  <div class="study-node study-in">Image Path Resolution</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24 M150 0V11H450V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Report Trajectories</div>
+                  <div class="study-node study-key study-in">Master Index</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <span class="study-wire" aria-hidden="true"></span>
+                  <div class="study-node study-in">Patient-level Data Splitting</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <span class="study-wire" aria-hidden="true"></span>
+                  <div class="study-node study-key study-in">Multilabel ResNet-18 Training</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <span class="study-wire" aria-hidden="true"></span>
+                  <div class="study-node study-in">Model Evaluation</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <span class="study-wire" aria-hidden="true"></span>
+                  <div class="study-node study-in">Image-level Inference</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <span class="study-wire" aria-hidden="true"></span>
+                  <div class="study-node study-in">Chronological Patient Histories</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V24 M450 0V24" /></svg>
+                <div class="study-row">
+                  <span class="study-wire" aria-hidden="true"></span>
+                  <div class="study-node study-in">Model Trajectories</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M150 0V11H300V24 M450 0V11H300V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">Progression Comparison</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V11H150V24 M300 0V11H450V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Agreement Evaluation</div>
+                  <div class="study-node study-in">Case Selection</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M450 0V24" /></svg>
+                <div class="study-row">
+                  <span aria-hidden="true"></span>
+                  <div class="study-node study-key study-in">Longitudinal Grad-CAM</div>
+                </div>
+              </figure>
+              <p>Each stage produced structured outputs that could be reused independently.</p>
+              <p>This became particularly useful during experimentation. If I wanted to modify the progression logic, I could reuse the existing prediction files without retraining the neural network.</p>
+              <p>Similarly, changes to the visualization pipeline could be evaluated using previously generated progression results.</p>
+              <p>Given the size of the dataset, separating these computational stages saved considerable time during development.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I learned from this research</h3>
+              <p>Looking back, I think the most valuable lessons came from the parts of the project where the results were weaker than I had anticipated.</p>
+              <h4>1. Classification performance doesn't guarantee progression performance</h4>
+              <p>A model can perform reasonably well at identifying abnormalities in individual images and still struggle to recognize changes between examinations.</p>
+              <p>Temporal understanding introduces an additional learning problem.</p>
+              <h4>2. Medical imaging research involves a considerable amount of data engineering</h4>
+              <p>A significant portion of this project involved connecting reports, resolving file paths, handling missing information, constructing patient histories, and maintaining consistency across datasets.</p>
+              <p>The neural network was one component within a much larger system.</p>
+              <h4>3. Uncertainty exists throughout the pipeline</h4>
+              <p>Radiology reports contain uncertainty. Images vary in quality. Extracted labels can contain errors. Model predictions have their own limitations.</p>
+              <p>When these components are combined, uncertainty can propagate through multiple stages of analysis.</p>
+              <p>Understanding where that uncertainty originates is an important part of interpreting the final results.</p>
+              <h4>4. Explainability becomes more interesting when time is involved</h4>
+              <p>Visualizing a single prediction helps investigate what influenced the model.</p>
+              <p>Visualizing multiple predictions from the same patient introduces an opportunity to study how those influential regions evolve across examinations.</p>
+              <p>That is an area I would particularly like to explore further.</p>
+            </section>
+
+            <section id="next">
+              <h3>Where I want to take this research next</h3>
+              <p>The current implementation provides a baseline for longitudinal analysis using independently generated image predictions.</p>
+              <p>The next logical step is to introduce temporal relationships directly into the learning architecture.</p>
+              <h4>Exploring CNN-LSTM architectures</h4>
+              <p>One approach I would like to investigate is using a convolutional neural network as a feature extractor and feeding the resulting feature vectors into an LSTM.</p>
+              <figure class="study-flow">
+                <figcaption>Proposed CNN-LSTM architecture</figcaption>
+                <div class="study-row study-trio">
+                  <div class="study-node">X-ray at Visit 1</div>
+                  <div class="study-node">X-ray at Visit 2</div>
+                  <div class="study-node">X-ray at Visit 3</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M100 0V24 M300 0V24 M500 0V24" /></svg>
+                <div class="study-row study-trio">
+                  <div class="study-node study-in">ResNet-18</div>
+                  <div class="study-node study-in">ResNet-18</div>
+                  <div class="study-node study-in">ResNet-18</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M100 0V11H300V24 M300 0V24 M500 0V11H300V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">Feature Sequence</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">LSTM</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-in">Temporal Representation</div>
+                </div>
+                <svg class="study-wires" aria-hidden="true" viewBox="0 0 600 24" preserveAspectRatio="none"><path d="M300 0V24" /></svg>
+                <div class="study-row">
+                  <div class="study-node study-key study-in">Progression Prediction</div>
+                </div>
+              </figure>
+              <p>This would allow the model to learn relationships between consecutive examinations using the patient's imaging sequence.</p>
+              <h4>Investigating Siamese neural networks</h4>
+              <p>Another interesting direction would be to build a Siamese architecture that processes two chest X-rays through a shared feature extractor.</p>
+              <p>The extracted representations could then be compared to learn visual differences associated with improvement, deterioration, or stability.</p>
+              <p>This approach would be particularly useful for patients with only two available imaging studies.</p>
+              <h4>Introducing temporal Transformers</h4>
+              <p>For patients with longer imaging histories, a temporal Transformer could potentially learn which previous examinations are most informative when interpreting the current image.</p>
+              <p>I would also like to incorporate the actual time elapsed between examinations.</p>
+              <p>A change occurring over 24 hours may carry a different interpretation from a similar change occurring over six months.</p>
+              <h4>Moving towards multimodal learning</h4>
+              <p>The most ambitious extension would involve jointly learning from the chest X-ray images and their corresponding radiology reports.</p>
+              <p>For example, a report containing the phrase <em>interval improvement in bilateral pulmonary edema</em> provides explicit temporal information.</p>
+              <p>My current pipeline primarily extracts individual disease states and derives their changes afterward.</p>
+              <p>A future model could learn directly from comparative clinical language, using report descriptions as supervision for visual progression.</p>
+              <p>Evaluating that approach would require carefully designed temporal labels, independent expert review, and safeguards against introducing information unavailable at prediction time.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Final thoughts</h3>
+              <p>When I started my first chest X-ray classification project, I was primarily interested in whether a convolutional neural network could recognize disease patterns and visually explain its predictions.</p>
+              <p>This project made me think about medical imaging from an entirely different perspective.</p>
+              <p>A chest X-ray captures a patient at a particular moment. Their imaging history provides context for understanding what has happened since previous examinations.</p>
+              <p>Working with more than 55,000 images, thousands of radiology reports, and over 2,000 testing patients gave me an opportunity to explore how these different sources of information could be connected.</p>
+              <p>I built a system that could extract disease labels from clinical text, recognize eight thoracic findings, reconstruct patient histories, identify progression patterns, and generate visual explanations across multiple examinations.</p>
+              <p>I also discovered that some of the most difficult problems remained unsolved.</p>
+              <p>The gap between achieving a macro AUROC of 0.7944 for disease classification and an F1-score of 0.404 for the strongest resolution category became one of the most interesting outcomes of the research. These metrics measure different tasks, and the progression results showed how much room remained for explicit temporal learning.</p>
+              <p>It gave me a clearer direction for the next stage of my work.</p>
+              <p class="story-question">I started by teaching a model to recognize what was present in an X-ray. Now I'm interested in teaching it to understand what has changed.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a glance</h3>
+              <div class="story-table">
+                <table aria-label="Project at a glance">
+                  <thead><tr><th scope="col">Component</th><th scope="col" class="text-cell">Details</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Research area</th><td class="text-cell">Longitudinal Medical Image Analysis</td></tr>
+                    <tr><th scope="row">Dataset</th><td class="text-cell">MIMIC-CXR</td></tr>
+                    <tr><th scope="row">Raw imaging cohort</th><td class="text-cell">86,565 images</td></tr>
+                    <tr><th scope="row">Processed dataset</th><td class="text-cell">55,976 images</td></tr>
+                    <tr><th scope="row">Training images</th><td class="text-cell">39,000</td></tr>
+                    <tr><th scope="row">Testing patients</th><td class="text-cell">2,201</td></tr>
+                    <tr><th scope="row">Testing studies</th><td class="text-cell">6,976</td></tr>
+                    <tr><th scope="row">Target conditions</th><td class="text-cell">8</td></tr>
+                    <tr><th scope="row">Architecture</th><td class="text-cell">ResNet-18</td></tr>
+                    <tr><th scope="row">Classification macro AUROC</th><td class="text-cell">0.7944</td></tr>
+                    <tr><th scope="row">Resolved trajectories</th><td class="text-cell">305</td></tr>
+                    <tr><th scope="row">Newly observed trajectories</th><td class="text-cell">352</td></tr>
+                    <tr><th scope="row">Fluctuating trajectories</th><td class="text-cell">759</td></tr>
+                    <tr><th scope="row">Explainability</th><td class="text-cell">Longitudinal Grad-CAM</td></tr>
+                    <tr><th scope="row">Visualized progression cases</th><td class="text-cell">25</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer">
+              <p><strong>Technologies used:</strong> Python, PyTorch, Torchvision, Pandas, NumPy, Scikit-learn, OpenCV, Matplotlib, ResNet-18, Rule-Based NLP, Grad-CAM, DICOM Processing, Multilabel Classification, Longitudinal Analysis.</p>
+              <p><strong>GitHub:</strong> <a href="https://github.com/baloog/Thorasic_longitudinal">Thoracic Longitudinal Disease Progression Analysis</a></p>
+              <p><strong>Dataset:</strong> <a href="https://physionet.org/content/mimic-cxr/">MIMIC-CXR — PhysioNet</a></p>
+              <p><strong>Previous project:</strong> <a href="https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo">Chest X-Ray Classification and Explainability</a></p>
+              <p class="story-disclaimer">This project was developed for research and educational purposes. Its predictions and progression estimates have not been clinically validated.</p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/Thorasic_longitudinal">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
           </div>
-        </article>
-      </section>
+        </div>
+      </article>
     </main>
   </body>
 </html>

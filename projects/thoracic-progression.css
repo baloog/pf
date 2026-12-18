@@ -1,0 +1,248 @@
+/* The portfolio's two X-ray articles share the reading layout in project-article.css. */
+.longitudinal .story-nav summary {
+  cursor: pointer;
+  padding: 0.45rem 0.25rem;
+  margin-bottom: 0.45rem;
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.longitudinal .story-nav summary:focus-visible { outline-offset: -2px; }
+.longitudinal .story-nav a { padding-block: 0.37rem; }
+.longitudinal blockquote {
+  background: var(--tint);
+  border-left: 3px solid var(--accent);
+  margin: 1.5rem 0;
+  padding: 1.2rem 1.4rem;
+  font: italic 1.13em/1.6 Georgia, serif;
+}
+
+.longitudinal .text-cell { text-align: left; }
+.longitudinal td, .longitudinal th { overflow-wrap: anywhere; }
+.longitudinal .is-present {
+  color: var(--signal);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--signal) 9%, transparent);
+}
+.longitudinal .is-absent { color: var(--text-muted); }
+.longitudinal .score-table td { position: relative; width: 57%; }
+.score-table .data-bar {
+  position: absolute;
+  left: 1rem;
+  right: 5.4rem;
+  top: calc(50% - 0.23rem);
+}
+
+.longitudinal .histories :is(td, th:not(:first-child)) { text-align: center; }
+#history-table.endpoints { --measurements: 2; }
+#history-table.endpoints :is(th, td):is(:nth-child(3), :nth-child(4)) { display: none; }
+.history-control:not([hidden]) {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: -0.9rem;
+  font-size: 0.95rem;
+}
+.history-control label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.history-control input {
+  accent-color: var(--accent);
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0 0 0 0.25rem;
+}
+.history-control [role="status"] { color: var(--text-muted); line-height: 1.5; }
+
+/* Diagrams use selectable text, with SVG connectors between rows of equal-width tracks. */
+.study-flow, .time-plot {
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.longitudinal :is(.study-flow, .time-plot) figcaption {
+  margin: 0 0 1.4rem;
+  text-align: center;
+  font-size: 0.94rem;
+  color: var(--text);
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.study-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.study-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0.65rem 0.55rem;
+  width: min(18rem, calc(100% - 0.85rem));
+  justify-self: center;
+  font-size: 0.9rem;
+  font-weight: 550;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--panel);
+}
+
+.study-key {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+
+.study-node hr {
+  width: 80%;
+  margin: 0.5rem auto;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.study-wires { display: block; width: 100%; height: 24px; }
+.study-wires path {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.study-in::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-inline: 4px solid transparent;
+  border-top: 6px solid var(--text-muted);
+}
+
+.study-wire { background: linear-gradient(var(--text-muted), var(--text-muted)) center / 1px 100% no-repeat; }
+
+/* The five scores and axis labels stay readable without the optional comparison slider. */
+.time-plot { font-variant-numeric: tabular-nums; }
+.plot-area {
+  position: relative;
+  height: clamp(9rem, 24vw, 12rem);
+  margin: 2.15rem 1.55rem 2.85rem;
+  background: repeating-linear-gradient(to bottom, var(--rule) 0 1px, transparent 1px 25%);
+  border-bottom: 1px solid var(--rule);
+}
+.plot-area svg { position: absolute; width: 100%; height: 100%; }
+.plot-area polygon { fill: var(--signal); opacity: 0.09; }
+.plot-area polyline {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.plot-point {
+  position: absolute;
+  height: 0.75rem;
+  width: 0.75rem;
+  transform: translate(-50%, 50%);
+  border: 2px solid var(--signal);
+  border-radius: 50%;
+  background: var(--panel);
+}
+.plot-point.selected { background: var(--signal); box-shadow: 0 0 0 4px var(--rule); }
+.plot-point b, .plot-area small {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.plot-point b { bottom: 1rem; left: 50%; color: var(--text); }
+.plot-area small { top: calc(100% + 0.65rem); color: var(--text-muted); }
+
+.time-control:not([hidden]) {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.time-control input { flex: 1; height: 44px; min-width: 0; accent-color: var(--accent); cursor: pointer; }
+.time-control output { font-weight: 650; color: var(--signal); }
+
+@media (max-width: 920px) {
+  .longitudinal .story-nav summary { padding: 0.7rem 0; margin: 0; }
+  .longitudinal .story-nav a { padding-block: 0.65rem; }
+  .longitudinal .story-nav { border-bottom: 1px solid var(--rule); padding-bottom: 0.6rem; }
+  .longitudinal .story-layout { gap: 1.5rem; }
+}
+
+@media (max-width: 680px) {
+  .longitudinal .score-table .data-bar { left: 0.25rem; right: 4rem; }
+  .longitudinal .loss-equation { font-size: clamp(0.72rem, 3.15vw, 1.05rem); }
+  .longitudinal .study-flow { padding: 1.1rem 0.35rem; }
+  .study-node { font-size: 0.8rem; padding: 0.55rem 0.35rem; width: calc(100% - 0.5rem); }
+  .study-trio .study-node { font-size: clamp(0.72rem, 3.25vw, 0.8rem); padding-inline: 0.1rem; }
+  .time-control:not([hidden]) { display: grid; grid-template-columns: 1fr auto; gap: 0; }
+  .time-control input { width: 100%; grid-column: 1 / -1; grid-row: 2; }
+  .longitudinal .time-plot { padding-inline: 0.65rem; }
+  .plot-area { margin-inline: 1.2rem; }
+  .plot-point b, .plot-area small { font-size: clamp(0.68rem, 3vw, 0.82rem); }
+}
+
+@media (max-width: 580px) {
+  /* Give the row heading its own line instead of cutting off later measurements. */
+  .study-matrix :is(table, thead, tbody) { display: block; }
+  .study-matrix tr {
+    display: grid;
+    grid-template-columns: repeat(var(--measurements), minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .study-matrix thead th:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .study-matrix tbody th {
+    grid-column: 1 / -1;
+    padding: 0.6rem 0.5rem 0.35rem;
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .study-matrix tr :is(th:not(:first-child), td) {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 0.55rem 0.1rem;
+  }
+  .study-matrix thead th { font-size: clamp(0.71rem, 3.15vw, 0.8rem); }
+  .study-matrix td { font-size: 0.85rem; }
+}
+
+@media (max-width: 420px) {
+  .time-control:not([hidden]) { display: flex; flex-direction: column; gap: 0.1rem; }
+  .time-control input { flex: auto; }
+  .story-table:not(.study-matrix) :is(td, th) { padding-inline: 0.4rem; }
+}
+
+@media (max-width: 350px) {
+  .longitudinal .loss-equation { font-size: 0.69rem; padding-inline: 0.15rem; }
+}

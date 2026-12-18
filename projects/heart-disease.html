@@ -3,10 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Heart Disease Prediction System | Portfolio</title>
-    <meta name="description" content="Project detail page for Heart Disease Prediction System." />
+    <title>Can Machine Learning Predict Heart Disease? Building an End-to-End Prediction System | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="How I experimented with Random Forest, XGBoost, hyperparameter optimization, and Flask to turn clinical data into an interactive machine learning application." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="heart-disease.css" />
     <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="heart-disease.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#project-main">Skip to project content</a>
@@ -20,43 +25,870 @@
         <div class="hero__content">
           <p class="eyebrow">Project Detail</p>
           <h1 class="hero__title">Heart Disease Prediction System</h1>
-          <p class="hero__headline">Created a 3-class clinical prediction system for heart disease severity using machine learning, class balancing, clustering analysis, and evaluation workflows.</p>
+          <p class="hero__headline">How I compared Random Forest and XGBoost on 303 Cleveland records, built a Flask app and uncovered a problem with my highest score.</p>
         </div>
       </section>
-      <section class="section section--soft reveal-on-scroll">
-        <div class="section__header">
-          <span class="section__eyebrow">Project</span>
-          <h2>Project overview</h2>
-        </div>
-        <article class="project-card">
-          <div class="project-card__meta">Healthcare ML / Classical Machine Learning</div>
-          <p class="project-card__summary">Created a 3-class clinical prediction system for heart disease severity using machine learning, class balancing, clustering analysis, and evaluation workflows.</p>
-          <p class="project-card__tech">Python • Scikit-learn • Pandas • NumPy • Random Forest • SMOTE</p>
-          <h3>Highlights</h3>
-          <ul class="project-card__highlights">
-            <li>Predicted no disease, mild disease, and moderate/severe disease classes.</li>
-            <li>Used SMOTE to reduce class imbalance impact.</li>
-            <li>Built a Random Forest-based classification pipeline.</li>
-            <li>Included confusion matrix and metric analysis.</li>
-            <li>Added clustering workflow explanations using KMeans, GMM, DBSCAN, and Agglomerative Clustering.</li>
-            <li>Designed the project for clinical-style model interpretation and reporting.</li>
-          </ul>
-          <h3>Problem Statement</h3>
-          <p>This project aims to classify heart disease severity in a way that supports patient-level clinical decision making.</p>
-          <h3>Methodology</h3>
-          <p>Use feature engineering, class balancing, Random Forest modeling, and clustering to explain data structure and model behavior.</p>
-          <h3>Results</h3>
-          <p>Placeholder for performance metrics, class-specific results, and comparative model analysis.</p>
-          <h3>Visuals</h3>
-          <p>Placeholder for confusion matrices, cluster plots, and metric dashboards.</p>
-          <h3>GitHub / Demo Link</h3>
-          <p>Placeholder for the repository or live demo URL.</p>
-          <div class="project-card__actions">
-            <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
-            <a class="btn btn--outline" href="https://github.com/baloog/Heart_Disease_Prediction">GitHub / Demo Link</a>
+      <article class="section section--soft heart-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Healthcare ML / Classical Machine Learning</span>
+          <h2 id="article-title">Can Machine Learning Predict Heart Disease? <span>Building an End-to-End Prediction System</span></h2>
+          <p class="story-deck">How I experimented with Random Forest, XGBoost, hyperparameter optimization, and Flask to turn clinical data into an interactive machine learning application.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#question">The question</a></li>
+                <li><a href="#dataset">Cleveland dataset</a></li>
+                <li><a href="#features">Reading the features</a></li>
+                <li><a href="#preprocessing">Preprocessing</a></li>
+                <li><a href="#forest">Random Forest</a></li>
+                <li><a href="#baseline">Baseline training</a></li>
+                <li><a href="#boosting">XGBoost</a></li>
+                <li><a href="#tuning">Search space</a></li>
+                <li><a href="#validation">Cross-validation</a></li>
+                <li><a href="#leakage">The 98% result</a></li>
+                <li><a href="#metrics">Beyond accuracy</a></li>
+                <li><a href="#application">Flask application</a></li>
+                <li><a href="#calibration">Probability gauge</a></li>
+                <li><a href="#explanations">Explaining scores</a></li>
+                <li><a href="#structure">Project structure</a></li>
+                <li><a href="#next">Future work</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#conclusion">Final thoughts</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+          <div class="story-copy">
+            <div id="question">
+              <p>One of the things that originally attracted me to machine learning was the idea that a computer could identify relationships between variables that might be difficult to recognize by looking at them individually.</p>
+              <p>Healthcare seemed like an interesting place to explore that idea.</p>
+              <p>Consider two patients who are the same age and have similar cholesterol levels. One experiences chest pain during physical activity, while the other has an abnormal electrocardiogram and a significantly lower maximum heart rate.</p>
+              <p>How would a machine learning model interpret these differences? Which combinations of features would influence its predictions? Would a relatively simple machine learning algorithm be capable of recognizing meaningful patterns from structured clinical data?</p>
+              <p>These were some of the questions that motivated me to build my Heart Disease Prediction project.</p>
+              <p>I also wanted to take the project a step further than my usual machine learning experiments.</p>
+              <p>Once I had a trained model, I wanted to build an application around it, create an interface where someone could enter clinical measurements, process those inputs through the same machine learning pipeline, and visualize the resulting prediction.</p>
+              <p>That meant working across several areas of software development, from data preprocessing and statistical evaluation to backend development and frontend design.</p>
+
+              <figure class="model-card" id="model-comparison">
+                <figcaption>Baseline comparison</figcaption>
+                <div class="model-selector">
+                  <div class="choices" role="group" aria-label="Model to display" data-group="models" hidden>
+                    <button type="button" aria-pressed="true">Random Forest</button>
+                    <button type="button" aria-pressed="false">XGBoost</button>
+                  </div>
+                  <div class="model-score" aria-live="polite">
+                    <strong>88.52%</strong>
+                    <span>Accuracy</span>
+                    <small>Random Forest · ROC-AUC 0.9453</small>
+                  </div>
+                </div>
+                <div class="model-results">
+                  <div class="record-grid" aria-hidden="true"></div>
+                  <div class="record-legend" aria-live="polite"><span>54 correct</span><span>7 incorrect</span></div>
+                  <p>Just one correct prediction separated the two models on this 61-record test split.</p>
+                </div>
+                <a href="#leakage">Why the 98% result needs a closer look <span aria-hidden="true">↓</span></a>
+              </figure>
+              <nav class="experiment-links" aria-label="Jump to interactive examples" hidden>
+                <a href="#ensemble"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v4M4 16v-5h16v5M12 11v5"/><circle cx="12" cy="4" r="2.5"/><circle cx="4" cy="19" r="2.5"/><circle cx="12" cy="19" r="2.5"/><circle cx="20" cy="19" r="2.5"/></svg>Build a forest</a>
+                <a href="#folds"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M12 4v16M17 4v16"/></svg>Explore five folds</a>
+                <a href="#split-demo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></svg>Spot leakage</a>
+                <a href="#threshold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/><path d="M8 2v6M16 9v6M10 16v6" stroke-width="3"/></svg>Adjust the threshold</a>
+              </nav>
+            </div>
+
+            <section id="dataset">
+              <h3>Starting with the Cleveland Heart Disease dataset</h3>
+              <p>For this project, I used the Cleveland Heart Disease dataset, available through the UCI Machine Learning Repository.</p>
+              <p>The original Cleveland dataset contains 303 observations and is commonly studied using 13 input features and a target variable representing the presence or absence of heart disease.</p>
+              <p>Although relatively small by modern machine learning standards, the dataset provided an interesting opportunity to experiment with traditional machine learning algorithms and investigate how they respond to different combinations of clinical measurements. <a class="story-ref" href="https://archive.ics.uci.edu/dataset/45/heart+disease">archive.ics.uci.edu</a></p>
+              <p>The features included in my project were the following.</p>
+              <div class="feature-filters choices" role="group" aria-label="Filter input features" data-group="features" hidden>
+                <button type="button" aria-pressed="true">All 13</button>
+                <button type="button" aria-pressed="false">Numerical · 6</button>
+                <button type="button" aria-pressed="false">Categorical · 7</button>
+              </div>
+              <div class="story-table feature-table" tabindex="0" role="region" aria-label="The 13 input features">
+                <table aria-label="The 13 input features">
+                  <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Description</th><th scope="col">Feature type in my pipeline</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>age</code></th><td>Patient's age</td><td>Numerical</td></tr>
+                    <tr><th scope="row"><code>sex</code></th><td>Sex</td><td>Categorical</td></tr>
+                    <tr><th scope="row"><code>cp</code></th><td>Chest pain type</td><td>Categorical</td></tr>
+                    <tr><th scope="row"><code>trestbps</code></th><td>Resting blood pressure</td><td>Numerical</td></tr>
+                    <tr><th scope="row"><code>chol</code></th><td>Serum cholesterol</td><td>Numerical</td></tr>
+                    <tr><th scope="row"><code>fbs</code></th><td>Fasting blood sugar indicator</td><td>Categorical</td></tr>
+                    <tr><th scope="row"><code>restecg</code></th><td>Resting electrocardiogram results</td><td>Categorical</td></tr>
+                    <tr><th scope="row"><code>thalach</code></th><td>Maximum heart rate achieved</td><td>Numerical</td></tr>
+                    <tr><th scope="row"><code>exang</code></th><td>Exercise-induced angina</td><td>Categorical</td></tr>
+                    <tr><th scope="row"><code>oldpeak</code></th><td>Exercise-induced ST depression</td><td>Numerical</td></tr>
+                    <tr><th scope="row"><code>slope</code></th><td>Slope of the peak exercise ST segment</td><td>Categorical</td></tr>
+                    <tr><th scope="row"><code>ca</code></th><td>Number of major vessels identified through fluoroscopy</td><td>Numerical</td></tr>
+                    <tr><th scope="row"><code>thal</code></th><td>Thallium stress test category</td><td>Categorical</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I approached the problem as a binary classification task.</p>
+              <p>The model would receive these 13 features and generate a prediction corresponding to one of two possible classes.</p>
+              <ul>
+                <li>0 — Heart disease absent</li>
+                <li>1 — Heart disease present</li>
+              </ul>
+              <p class="definition">One important distinction is that the dataset describes the presence of disease at the time of evaluation. Predicting whether someone will develop heart disease several years into the future would require a different dataset containing longitudinal outcomes.</p>
+            </section>
+
+            <section id="features">
+              <h3>Understanding what the numbers actually represent</h3>
+              <p>When working with structured datasets, it's tempting to load a CSV file into Pandas, separate the features from the target, and immediately start training models.</p>
+              <p>However, one of the first things I wanted to understand was how the individual features were represented.</p>
+              <p>Consider the following simplified example.</p>
+              <div class="story-table sample-table" tabindex="0" role="region" aria-label="Three simplified example records">
+                <table aria-label="Three simplified example records">
+                  <thead>
+                    <tr><th scope="col">Patient</th><th scope="col">Age</th><th scope="col">Cholesterol</th><th scope="col">Chest pain type</th><th scope="col">Maximum heart rate</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">A</th><td>45</td><td>230</td><td>0</td><td>165</td></tr>
+                    <tr><th scope="row">B</th><td>58</td><td>245</td><td>2</td><td>140</td></tr>
+                    <tr><th scope="row">C</th><td>63</td><td>280</td><td>3</td><td>125</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Age, cholesterol, and maximum heart rate have meaningful numerical relationships.</p>
+              <p>A cholesterol measurement of 280 is numerically greater than 230.</p>
+              <p>Chest pain type, however, is represented using numerical category codes. A value of three doesn't necessarily indicate three times the severity of a value of one.</p>
+              <p>Treating every column as a continuous numerical measurement could introduce relationships that don't accurately represent the underlying data.</p>
+              <p>This became the starting point for designing my preprocessing pipeline.</p>
+            </section>
+
+            <section id="preprocessing">
+              <h3>Building a reusable preprocessing pipeline</h3>
+              <p>I separated the input variables into six numerical features and seven categorical features.</p>
+              <p>This allowed me to apply different transformations depending on the nature of each variable.</p>
+              <h4>Handling missing values</h4>
+              <p>Clinical datasets can contain incomplete observations, and removing every row containing a missing measurement can become problematic when working with a relatively small dataset.</p>
+              <p>I implemented a cleaning strategy that used:</p>
+              <ul>
+                <li>Median imputation for numerical features.</li>
+                <li>Mode imputation for categorical features.</li>
+              </ul>
+              <p>The median provides a straightforward way to replace missing numerical values while reducing sensitivity to extreme observations.</p>
+              <p>For categorical features, the mode provides an existing category that occurs frequently within the dataset.</p>
+              <p>Ideally, these replacement values should be learned exclusively from the training portion of each evaluation split, an improvement I identified when reviewing the pipeline.</p>
+              <h4>Transforming numerical features</h4>
+              <p>I incorporated <code>StandardScaler</code> to standardize numerical measurements.</p>
+              <p>The transformation is defined as:</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Standardized value equals x minus the mean, divided by the standard deviation"><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></math>
+              </div>
+              <p>Where:</p>
+              <ul>
+                <li><var>x</var> represents the original feature value.</li>
+                <li><var>μ</var> represents the feature mean.</li>
+                <li><var>σ</var> represents its standard deviation.</li>
+              </ul>
+              <p>Tree-based algorithms generally don't require feature scaling. However, incorporating this transformation into a reusable preprocessing pipeline also made it easier to experiment with other algorithms that are sensitive to feature magnitude.</p>
+              <h4>Encoding categorical features</h4>
+              <p>For categorical variables, I used one-hot encoding.</p>
+              <p>Consider a simplified chest pain category containing four possible values.</p>
+              <div class="lab encoding" hidden>
+                <div class="lab-title"><span>Try it</span><b>One-hot encoding</b></div>
+                <div class="encoding-demo">
+                  <label for="category">Chest pain category
+                    <select id="category"><option>0</option><option>1</option><option selected>2</option><option>3</option></select>
+                  </label>
+                  <span aria-hidden="true">→</span>
+                  <output for="category" id="vector"></output>
+                </div>
+              </div>
+              <div class="story-table encoding-table" tabindex="0" role="region" aria-label="One-hot encoding of chest pain category">
+                <table aria-label="One-hot encoding of chest pain category">
+                  <thead>
+                    <tr><th scope="col">Original category</th><th scope="col">CP_0</th><th scope="col">CP_1</th><th scope="col">CP_2</th><th scope="col">CP_3</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">0</th><td class="marked">1</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><th scope="row">1</th><td>0</td><td class="marked">1</td><td>0</td><td>0</td></tr>
+                    <tr><th scope="row">2</th><td>0</td><td>0</td><td class="marked">1</td><td>0</td></tr>
+                    <tr><th scope="row">3</th><td>0</td><td>0</td><td>0</td><td class="marked">1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This representation allows the model to consider individual categories without imposing an arbitrary numerical hierarchy.</p>
+              <p>I combined both transformations using Scikit-learn's <code>ColumnTransformer</code>.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>from</b> sklearn.compose <b>import</b> ColumnTransformer
+<b>from</b> sklearn.preprocessing <b>import</b> StandardScaler, OneHotEncoder
+
+preprocessor = ColumnTransformer([
+    (
+        <i>"num"</i>,
+        StandardScaler(),
+        NUMERIC_FEATURES
+    ),
+    (
+        <i>"cat"</i>,
+        OneHotEncoder(handle_unknown=<i>"ignore"</i>),
+        CATEGORICAL_FEATURES
+    )
+])</code></pre>
+              </div>
+              <p>One of the reasons I particularly liked this implementation was that it allowed me to keep preprocessing and model training together.</p>
+              <p>When the application eventually received new patient information, I could reuse the fitted transformations without manually reconstructing them inside the Flask backend.</p>
+              <figure class="lab flow-figure">
+                <figcaption>From raw records to model inputs</figcaption>
+                <div class="flow-chain">
+                  <span class="flow-node">Clinical dataset</span>
+                  <span class="flow-node">Data cleaning</span>
+                  <div class="flow-lanes"><div><span class="flow-node">Numerical features</span><span class="flow-node">Standard scaling</span></div><div><span class="flow-node">Categorical features</span><span class="flow-node">One-hot encoding</span></div></div>
+                  <span class="flow-node">ColumnTransformer</span>
+                  <span class="flow-node">Transformed feature matrix</span>
+                  <span class="flow-node">Machine learning model</span>
+                </div>
+              </figure>
+            </section>
+
+            <section id="forest">
+              <h3>Why I chose Random Forest</h3>
+              <p>I wanted to establish a baseline using an algorithm that could capture nonlinear relationships without requiring a large amount of training data.</p>
+              <p>Random Forest seemed like a reasonable starting point.</p>
+              <p>A single decision tree makes predictions by repeatedly dividing observations according to feature values.</p>
+              <p>For example, a simplified decision tree might look at age, followed by maximum heart rate, and then examine whether exercise-induced angina is present.</p>
+              <p>The exact sequence depends on the relationships learned from the training data.</p>
+              <figure class="lab flow-figure">
+                <figcaption>Inside one decision tree</figcaption>
+                <div class="flow-chain">
+                  <span class="flow-node">Clinical features</span>
+                  <span class="flow-node">Feature split</span>
+                  <div class="flow-lanes"><div><span class="flow-node">Patient group A</span><span class="flow-node">Further feature split</span><span class="flow-node"><span class="leaf-nodes"><span>Class probability</span><span>Class probability</span></span></span></div><div><span class="flow-node">Patient group B</span><span class="flow-node">Further feature split</span><span class="flow-node"><span class="leaf-nodes"><span>Class probability</span><span>Class probability</span></span></span></div></div>
+                </div>
+              </figure>
+              <p class="story-note">Illustrative representation of a decision tree.</p>
+              <p>The problem with relying on a single decision tree is that it can become highly sensitive to the training dataset.</p>
+              <p>A sufficiently deep tree may learn very specific combinations of measurements that happen to occur in the training records.</p>
+              <p>Random Forest addresses this by constructing multiple decision trees, introducing randomness into the training observations and feature selection process, and combining the individual predictions.</p>
+              <figure class="lab flow-figure" id="ensemble">
+                <figcaption>How a forest combines its trees</figcaption>
+                <div class="flow-chain forest-path">
+                  <span class="flow-node">Training dataset</span>
+                  <div class="flow-lanes">
+                    <div><div class="flow-node"><label for="tree-0">Decision tree 1</label><span class="tree-input" hidden><output for="tree-0">60%</output><input id="tree-0" type="range" min="0" max="100" value="60" /></span></div></div>
+                    <div><div class="flow-node"><label for="tree-1">Decision tree 2</label><span class="tree-input" hidden><output for="tree-1">30%</output><input id="tree-1" type="range" min="0" max="100" value="30" /></span></div></div>
+                    <div><div class="flow-node"><label for="tree-2">Decision tree 3</label><span class="tree-input" hidden><output for="tree-2">75%</output><input id="tree-2" type="range" min="0" max="100" value="75" /></span></div></div>
+                    <div><div class="flow-node"><label for="tree-3">Decision tree N</label><span class="tree-input" hidden><output for="tree-3">55%</output><input id="tree-3" type="range" min="0" max="100" value="55" /></span></div></div>
+                  </div>
+                  <span class="flow-node">Average class probabilities</span>
+                  <span class="flow-node">Final prediction <output class="tree-result" for="tree-0 tree-1 tree-2 tree-3" hidden></output></span>
+                </div>
+                <div class="lab-reset" hidden><span>Adjust the four example probabilities to change their mean.</span><button type="button">Reset</button></div>
+              </figure>
+              <p>For a classification problem, the resulting probability can be represented as the average of the individual tree probabilities.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="The forest probability equals the average positive-class probability over T trees"><mi>P</mi><mrow><mo>(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>P</mi><mi>t</mi></msub><mrow><mo>(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>x</mi><mo>)</mo></mrow></math>
+              </div>
+              <p>Where <var>T</var> represents the number of decision trees.</p>
+              <p>I was particularly interested in how this ensemble approach would perform on a dataset containing a mixture of continuous measurements and categorical clinical information.</p>
+            </section>
+
+            <section id="baseline">
+              <h3>Training my first model</h3>
+              <p>I configured the project to use an 80/20 training and testing split with stratification and a random seed of 42.</p>
+              <p>Stratification helped preserve the proportion of positive and negative observations across the two partitions.</p>
+              <p>I then connected the preprocessing component to the Random Forest classifier using Scikit-learn's <code>Pipeline</code>.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>from</b> sklearn.pipeline <b>import</b> Pipeline
+<b>from</b> sklearn.ensemble <b>import</b> RandomForestClassifier
+
+model = Pipeline([
+    (<i>"preprocess"</i>, preprocessor),
+    (<i>"clf"</i>, RandomForestClassifier(
+        random_state=42
+    ))
+])
+
+model.fit(X_train, y_train)</code></pre>
+              </div>
+              <p class="story-note">Simplified representation of the training pipeline.</p>
+              <p>After training the baseline model, I evaluated its predictions using accuracy and ROC-AUC.</p>
+              <p>The initial results were encouraging.</p>
+              <div class="story-table">
+                <table aria-label="Baseline Random Forest results">
+                  <thead>
+                    <tr><th scope="col">Evaluation metric</th><th scope="col">Random Forest</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Accuracy</th><td>88.52%</td></tr>
+                    <tr><th scope="row">ROC-AUC</th><td>0.9453</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The model demonstrated strong discrimination between the two classes on that experimental split.</p>
+              <p>Before attempting to optimize it further, I wanted to understand whether another tree-based learning algorithm would perform better.</p>
+            </section>
+
+            <section id="boosting">
+              <h3>Introducing XGBoost</h3>
+              <p>XGBoost was an interesting candidate because it approaches ensemble learning differently from Random Forest.</p>
+              <p>Random Forest constructs multiple trees that can be trained independently.</p>
+              <p>XGBoost builds an ensemble sequentially, with each additional tree learning to improve the predictions made by the existing ensemble.</p>
+              <p>This process is known as gradient boosting.</p>
+              <p>At each iteration, the model introduces a new function that attempts to reduce the current prediction error.</p>
+              <p>A simplified mathematical representation is:</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Updated prediction equals the existing model plus the learning rate times the new tree"><msub><mi>F</mi><mi>m</mi></msub><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi>η</mi><msub><mi>h</mi><mi>m</mi></msub><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>
+              </div>
+              <p>Where:</p>
+              <ul>
+                <li><var>F<sub>m−1</sub>(x)</var> represents the existing model.</li>
+                <li><var>h<sub>m</sub>(x)</var> represents the newly introduced tree.</li>
+                <li><var>η</var> represents the learning rate.</li>
+              </ul>
+              <figure class="lab flow-figure">
+                <figcaption>How boosting updates the prediction</figcaption>
+                <div class="flow-chain">
+                  <span class="flow-node">Initial predictions</span>
+                  <div class="boost-loop">
+                    <span class="flow-node">Calculate loss gradients</span>
+                    <span class="flow-node">Train new decision tree</span>
+                    <span class="flow-node">Update predictions</span>
+                    <span class="flow-node">Evaluate remaining error</span>
+                    <span class="flow-node">Continue training?</span>
+                    <span class="loop-return"><b>Yes</b></span>
+                  </div>
+                  <span class="flow-node"><b>No</b> · Final boosted model</span>
+                </div>
+              </figure>
+              <p>I trained an XGBoost classifier and compared its results against the original Random Forest model.</p>
+              <div class="story-table">
+                <table aria-label="Baseline model performance">
+                  <thead>
+                    <tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">ROC-AUC</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Random Forest</th><td>88.52%</td><td>0.9453</td></tr>
+                    <tr><th scope="row">XGBoost</th><td>86.89%</td><td>0.9394</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">Results from my recorded training experiments.</p>
+              <p>Interestingly, Random Forest performed slightly better on both metrics.</p>
+              <p>The difference in accuracy was only 1.63 percentage points. With a testing partition of 61 observations, that difference corresponds to a single additional correct classification.</p>
+              <p>That put the comparison into perspective.</p>
+              <p>Although Random Forest produced the stronger result in this experiment, the dataset was too small to confidently establish that it would consistently outperform XGBoost across different populations and training splits.</p>
+              <p>I decided to investigate how much further I could improve the Random Forest model through hyperparameter optimization.</p>
+            </section>
+
+            <section id="tuning">
+              <h3>How much difference can hyperparameter tuning make?</h3>
+              <p>Most machine learning algorithms come with default configurations that provide reasonable starting points.</p>
+              <p>However, these defaults aren't optimized for every dataset.</p>
+              <p>For Random Forest, several parameters influence how individual trees are constructed, how complex they become, and how much variation exists between them.</p>
+              <p>I wanted to investigate how these choices affected the model's ability to distinguish between the two classes.</p>
+              <p>I configured the following hyperparameter search space in my tuning script.</p>
+              <div class="story-table">
+                <table aria-label="Random Forest search space">
+                  <thead>
+                    <tr><th scope="col">Hyperparameter</th><th scope="col">Values explored</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Number of trees</th><td>200, 300, 500, 800, 1000</td></tr>
+                    <tr><th scope="row">Maximum tree depth</th><td>None, 3, 5, 7, 10</td></tr>
+                    <tr><th scope="row">Minimum samples to split</th><td>2, 4, 6, 10</td></tr>
+                    <tr><th scope="row">Minimum samples per leaf</th><td>1, 2, 3, 4</td></tr>
+                    <tr><th scope="row">Maximum features</th><td>sqrt, log2</td></tr>
+                    <tr><th scope="row">Bootstrap sampling</th><td>True, False</td></tr>
+                    <tr><th scope="row">Class weighting</th><td>Balanced, None</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These seven parameters together create 3,200 possible configurations.</p>
+              <p>Evaluating every combination using five-fold cross-validation would require 16,000 model fits.</p>
+              <p>Instead, I used <code>RandomizedSearchCV</code> to sample 40 configurations from the available parameter space.</p>
+              <p>Each configuration was evaluated using five-fold stratified cross-validation, resulting in 200 cross-validation model fits before the final refit.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>from</b> sklearn.model_selection <b>import</b> (
+    RandomizedSearchCV,
+    StratifiedKFold
+)
+
+cv = StratifiedKFold(
+    n_splits=5,
+    shuffle=<b>True</b>,
+    random_state=42
+)
+
+search = RandomizedSearchCV(
+    estimator=pipeline,
+    param_distributions=param_grid,
+    n_iter=40,
+    scoring=<i>"roc_auc"</i>,
+    cv=cv,
+    n_jobs=-1,
+    random_state=42
+)</code></pre>
+              </div>
+              <p>I selected ROC-AUC as the optimization metric because I wanted to evaluate how effectively the model separated positive and negative observations across different classification thresholds.</p>
+            </section>
+
+            <section id="validation">
+              <h3>Understanding cross-validation</h3>
+              <p>One of the disadvantages of working with a single training and testing split is that performance can depend heavily on which observations happen to fall into each partition.</p>
+              <p>Cross-validation provides a way to evaluate a model across multiple partitions.</p>
+              <p>With five-fold cross-validation, the available data is divided into five groups. During each iteration, four groups are used for training and the remaining group is used for validation.</p>
+              <section class="lab folds" id="folds" aria-label="Cross-validation experiment" hidden>
+                <div class="lab-title"><span>Experiment</span><b>Five-fold cross-validation</b></div>
+                <div class="fold-ctrl"><label for="configs">Configurations</label><output for="configs">40</output></div>
+                <input type="range" id="configs" min="1" max="3200" value="40" />
+                <div class="presets"><button type="button" data-value="40">Use my 40</button><button type="button" data-value="3200">Try all 3,200</button></div>
+                <div class="fit-total" aria-live="polite"><strong>200</strong> model fits <span>before refitting</span></div>
+                <div class="fold-ctrl"><b id="fold-title">Iteration 1 of 5</b><div class="fold-actions">
+                  <button type="button" aria-label="Previous iteration">←</button><button type="button" aria-label="Next iteration">→</button>
+                </div></div>
+                <div class="fold-strip" aria-live="polite"></div>
+                <p class="lab-note">Step through the iterations. Each fold takes one turn as the validation set.</p>
+              </section>
+              <div class="story-table fold-table" tabindex="0" role="region" aria-label="Five-fold cross-validation schedule">
+                <table aria-label="Five-fold cross-validation schedule">
+                  <thead>
+                    <tr><th scope="col">Iteration</th><th scope="col">Fold 1</th><th scope="col">Fold 2</th><th scope="col">Fold 3</th><th scope="col">Fold 4</th><th scope="col">Fold 5</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">1</th><td class="marked">Validate</td><td>Train</td><td>Train</td><td>Train</td><td>Train</td></tr>
+                    <tr><th scope="row">2</th><td>Train</td><td class="marked">Validate</td><td>Train</td><td>Train</td><td>Train</td></tr>
+                    <tr><th scope="row">3</th><td>Train</td><td>Train</td><td class="marked">Validate</td><td>Train</td><td>Train</td></tr>
+                    <tr><th scope="row">4</th><td>Train</td><td>Train</td><td>Train</td><td class="marked">Validate</td><td>Train</td></tr>
+                    <tr><th scope="row">5</th><td>Train</td><td>Train</td><td>Train</td><td>Train</td><td class="marked">Validate</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The resulting validation scores are averaged to estimate the performance of each configuration.</p>
+              <p>This allowed me to compare multiple versions of the same algorithm under different training conditions.</p>
+            </section>
+
+            <section id="leakage">
+              <h3>The 98% accuracy result and what it taught me</h3>
+              <p>After tuning the Random Forest model, I obtained the following experimental results.</p>
+              <div class="story-table recorded-table">
+                <table aria-label="Recorded results with a separate, overlapping evaluation for the tuned model">
+                  <thead>
+                    <tr><th scope="col">Model</th><th scope="col">Recorded accuracy</th><th scope="col">Recorded ROC-AUC</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Random Forest</th><td>88.52%</td><td>0.9453</td></tr>
+                    <tr><th scope="row">XGBoost</th><td>86.89%</td><td>0.9394</td></tr>
+                    <tr><th scope="row">Tuned Random Forest*</th><td>98.36%</td><td>0.9957</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="leakage-warning">*The tuned model's evaluation included records used during fitting. Its results cannot be directly compared with independent test performance.</p>
+              <p>At first glance, the improvement looked substantial.</p>
+              <p>The accuracy had increased by nearly ten percentage points, and the ROC-AUC was approaching a perfect score.</p>
+              <p>But reviewing how the tuning and evaluation scripts interacted revealed an important issue.</p>
+              <p>The hyperparameter search was performed using the complete dataset.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>search.fit(X, y)</code></pre>
+              </div>
+              <p>By default, <code>RandomizedSearchCV</code> refits the selected estimator using all the observations supplied to the search.</p>
+              <p>My evaluation script subsequently loaded that saved model and created a testing partition from the same underlying dataset.</p>
+              <p>This meant that the final fitted model had already encountered the evaluation records.</p>
+              <p>The cross-validation process still provided information for comparing configurations, but the subsequent 98.36% evaluation couldn't establish performance on previously unseen patients.</p>
+              <p>This is a particularly important example of data leakage during model evaluation.</p>
+              <section class="lab split-lab" id="split-demo" aria-label="Compare evaluation methods" hidden>
+                <div class="lab-title"><span>Experiment</span><b>Which records did the model see?</b></div>
+                <div class="choices" role="group" aria-label="Evaluation method" data-group="split">
+                  <button type="button" aria-pressed="true">Original tuning</button>
+                  <button type="button" aria-pressed="false">Hold out first</button>
+                </div>
+                <div class="split-display" aria-live="polite">
+                  <div class="split-row"><span>Refit (303)</span><div><b>242</b><i>61</i></div></div>
+                  <div class="split-row"><span>Evaluation</span><div><b>242 unused</b><i>61</i></div></div>
+                  <p><strong>61 of 61</strong> evaluation records seen during fitting</p>
+                  <div class="split-caption">The estimator was refitted on every record. The 98.36% result includes data the model had already seen.</div>
+                </div>
+              </section>
+              <h4>How I would correct the evaluation</h4>
+              <p>The appropriate workflow would be to reserve the testing partition before performing hyperparameter optimization.</p>
+              <p>The optimization process should then operate exclusively on the training partition.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><span># Reserve an independent testing partition</span>
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    stratify=y,
+    random_state=42
+)
+
+<span># Tune exclusively on training observations</span>
+search.fit(X_train, y_train)
+
+<span># Retrieve the optimized pipeline</span>
+best_model = search.best_estimator_
+
+<span># Evaluate previously unseen observations</span>
+y_pred = best_model.predict(X_test)
+y_prob = best_model.predict_proba(X_test)[:, 1]
+
+<span># Calculate evaluation metrics</span>
+accuracy = accuracy_score(y_test, y_pred)
+roc_auc = roc_auc_score(y_test, y_prob)</code></pre>
+              </div>
+              <p>This corrected approach would also require moving missing-value imputation into the fitted preprocessing pipeline so that validation and testing observations do not influence the calculated replacement values.</p>
+              <figure class="lab flow-figure">
+                <figcaption>Keeping evaluation records separate</figcaption>
+                <div class="flow-chain">
+                  <span class="flow-node">Original dataset</span>
+                  <span class="flow-node">Stratified split</span>
+                  <div class="flow-lanes"><div><span class="flow-node">80% training data</span><span class="flow-node">Preprocessing pipeline</span><span class="flow-node">Five-fold cross-validation</span><span class="flow-node">Hyperparameter optimization</span><span class="flow-node">Best model</span></div><div><span class="flow-node">20% untouched testing data</span></div></div>
+                  <span class="flow-node">Independent evaluation</span>
+                  <span class="flow-node">Final performance metrics</span>
+                </div>
+              </figure>
+              <p class="story-note">Proposed corrected evaluation architecture.</p>
+              <p>This became one of the most valuable technical lessons from the project.</p>
+              <p>It's relatively easy to focus on improving a performance metric. Establishing whether that metric accurately represents the model's ability to generalize requires considerably more attention.</p>
+            </section>
+
+            <section id="metrics">
+              <h3>Looking beyond accuracy</h3>
+              <p>There was another reason I wanted to explore multiple evaluation metrics.</p>
+              <p>In healthcare-related classification problems, different types of errors can have very different consequences.</p>
+              <p>Consider a binary classification confusion matrix.</p>
+              <div class="story-table terms-table">
+                <table aria-label="Confusion matrix terminology">
+                  <thead>
+                    <tr><th scope="col">Actual class</th><th scope="col">Predicted absent</th><th scope="col">Predicted present</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Actually absent</th><td>True Negative</td><td>False Positive</td></tr>
+                    <tr><th scope="row">Actually present</th><td>False Negative</td><td>True Positive</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>A false positive occurs when the model predicts the presence of disease for a negative observation.</p>
+              <p>A false negative occurs when the model fails to identify a positive observation.</p>
+              <p>Accuracy treats both errors equally.</p>
+              <p>Depending on the intended application, it may be important to investigate these errors separately.</p>
+              <h4>Precision</h4>
+              <p>Precision measures how many predicted positive observations were actually positive.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Precision equals true positives divided by predicted positives"><mtext>Precision</mtext><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi></mrow></mfrac></math>
+              </div>
+              <h4>Recall</h4>
+              <p>Recall measures how many actual positive observations the model successfully identified.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Recall equals true positives divided by actual positives"><mtext>Recall</mtext><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac></math>
+              </div>
+              <h4>F1-score</h4>
+              <p>The F1-score combines precision and recall through their harmonic mean.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="F1 equals twice the product of precision and recall divided by their sum"><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>×</mo><mfrac><mrow><mtext>Precision</mtext><mo>×</mo><mtext>Recall</mtext></mrow><mrow><mtext>Precision</mtext><mo>+</mo><mtext>Recall</mtext></mrow></mfrac></math>
+              </div>
+              <h4>ROC-AUC</h4>
+              <p>ROC-AUC evaluates the model's ability to rank positive observations above negative observations across classification thresholds.</p>
+              <p>I incorporated classification reports and confusion matrices into the evaluation workflow so that I could investigate these different aspects of model behavior. The project also supports performance visualizations using Matplotlib and Seaborn. <a class="story-ref" href="https://github.com/baloog/Heart_Disease_Prediction">baloog/Heart_Disease_Prediction · GitHub</a></p>
+              <p>One of the things I would like to explore further is how changing the decision threshold affects the balance between false positives and false negatives.</p>
+              <p>That balance would ultimately depend on the intended use of the system and would require appropriate clinical evaluation.</p>
+              <section class="lab threshold-lab" id="threshold" aria-label="Interactive confusion matrix" hidden>
+                <div class="lab-title"><span>Experiment</span><b>Move the decision threshold</b></div>
+                <p class="lab-note">Explore 20 simulated scores. Scores at or above the threshold count as positive. Select a matrix cell to highlight the corresponding scores. These examples are separate from the Cleveland results.</p>
+                <div class="threshold-scale"><label for="cutoff">Threshold</label><output for="cutoff">0.50</output></div>
+                <input type="range" min="0" max="100" value="50" id="cutoff" />
+                <div class="score-strip" aria-hidden="true"><div class="cut-line"></div></div>
+                <div class="axis" aria-hidden="true"><span>0.00</span><span>Model score</span><span>1.00</span></div>
+                <div class="score-legend"><span>Actually absent</span><span>Actually present</span></div>
+                <div class="matrix" role="group" aria-label="Select a confusion matrix cell to learn more">
+                  <span></span><span>Predicted<br />absent</span><span>Predicted<br />present</span>
+                  <span>Actually<br />absent</span>
+                  <button type="button" aria-pressed="false"><strong></strong>True negatives</button>
+                  <button type="button" aria-pressed="true"><strong></strong>False positives</button>
+                  <span>Actually<br />present</span>
+                  <button type="button" aria-pressed="false"><strong></strong>False negatives</button>
+                  <button type="button" aria-pressed="false"><strong></strong>True positives</button>
+                </div>
+                <p class="cell-detail" role="status"></p>
+                <dl class="metric-row" aria-live="polite"><div><dt>Accuracy</dt><dd></dd></div><div><dt>Precision</dt><dd></dd></div><div><dt>Recall</dt><dd></dd></div><div><dt>F1-score</dt><dd></dd></div></dl>
+                <div class="lab-reset"><span>— means the denominator is zero.</span><button type="button">Reset</button></div>
+              </section>
+            </section>
+
+            <section id="application">
+              <h3>Turning the machine learning model into an application</h3>
+              <p>Once I had a functioning classification pipeline, I wanted to move away from interacting with the model through Python scripts.</p>
+              <p>At this point, my experience with full-stack development became particularly useful.</p>
+              <p>I wanted someone to be able to open a browser, enter the relevant measurements, submit a form, and immediately receive a visual representation of the model's output.</p>
+              <p>I chose Flask for the backend because it provided a straightforward way to integrate an existing Python machine learning pipeline into a web application.</p>
+              <p>The application consisted of three primary components.</p>
+              <div class="story-table" tabindex="0" role="region" aria-label="Application components">
+                <table aria-label="Application components">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Technology</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Frontend</th><td>HTML, CSS</td><td>Collecting inputs and displaying results</td></tr>
+                    <tr><th scope="row">Backend</th><td>Python, Flask</td><td>Processing requests and coordinating inference</td></tr>
+                    <tr><th scope="row">ML pipeline</th><td>Scikit-learn, Joblib</td><td>Transforming features and generating predictions</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Saving and loading the trained model</h4>
+              <p>After training, I serialized the fitted pipeline using Joblib.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>import</b> joblib
+
+joblib.dump(
+    model,
+    <i>"models/heart_disease_model.joblib"</i>
+)</code></pre>
+              </div>
+              <p>The Flask application could then load the saved pipeline during initialization.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>model = joblib.load(MODEL_PATH)</code></pre>
+              </div>
+              <p>This eliminated the need to retrain the model every time someone submitted information through the application.</p>
+              <p>Saving the preprocessing transformations alongside the classifier also helped maintain consistency between training and inference.</p>
+              <h4>Processing individual predictions</h4>
+              <p>When a user submits the form, the Flask backend collects the clinical measurements and converts them into a single-row Pandas DataFrame.</p>
+              <p>The important part of this step is maintaining consistency with the feature schema used during training.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>df_patient = pd.DataFrame(
+    [patient_data],
+    columns=ALL_FEATURES
+)
+
+prediction = model.predict(df_patient)[0]
+probability = model.predict_proba(
+    df_patient
+)[0, 1]</code></pre>
+              </div>
+              <p>The fitted pipeline processes the numerical and categorical features before passing them to the classifier.</p>
+              <p>The resulting class prediction and probability score are then returned to the frontend.</p>
+              <figure class="lab flow-figure">
+                <figcaption>From a browser form to a prediction</figcaption>
+                <div class="flow-chain">
+                  <span class="flow-node">User enters clinical measurements</span>
+                  <span class="flow-node">HTML form submission</span>
+                  <span class="flow-node">Flask backend</span>
+                  <span class="flow-node">Single-row Pandas DataFrame</span>
+                  <span class="flow-node">Saved preprocessing pipeline</span>
+                  <span class="flow-node">Random Forest classifier</span>
+                  <div class="flow-lanes"><div><span class="flow-node">Class prediction</span></div><div><span class="flow-node">Probability score</span></div></div>
+                  <span class="flow-node">Results interface</span>
+                  <span class="flow-node">Visual feedback</span>
+                </div>
+              </figure>
+              <p>This was the point where the project started feeling like a complete software application.</p>
+            </section>
+
+            <section id="calibration">
+              <h3>Designing an interface around a machine learning prediction</h3>
+              <p>A terminal output containing a floating-point number is perfectly understandable while developing a model.</p>
+              <p>Presenting that same information to someone unfamiliar with machine learning requires a little more thought.</p>
+              <p>I designed the interface to include several elements.</p>
+              <ul>
+                <li>An interactive form for entering clinical measurements.</li>
+                <li>Inline descriptions of the input features.</li>
+                <li>A classification result.</li>
+                <li>A semicircular probability gauge.</li>
+                <li>Contextual feedback based on selected input values.</li>
+                <li>Supporting explanations and educational information.</li>
+              </ul>
+              <p>The interface was designed to make the prediction process easier to explore visually. <a class="story-ref" href="https://github.com/baloog/Heart_Disease_Prediction">baloog/Heart_Disease_Prediction · GitHub</a></p>
+              <p>However, working on the probability gauge introduced another interesting machine learning question.</p>
+              <p class="story-question">What does an 85% model probability actually mean?</p>
+              <p>If a classifier generates a score of 0.85, it can be tempting to interpret that as an 85% likelihood that the individual has heart disease.</p>
+              <p>Whether that interpretation is justified depends on how well the model's probabilities are calibrated.</p>
+              <p>A well-calibrated classifier should produce positive outcomes approximately 80% of the time among observations receiving predictions close to 0.80.</p>
+              <p>Without explicitly evaluating calibration, a probability gauge can communicate more certainty than the underlying model supports.</p>
+              <p>This is something I would address in a future iteration of the application.</p>
+              <section class="lab calibration-lab" id="gauge" aria-label="Illustrative probability calibration" hidden>
+                <div class="lab-title"><span>Experiment</span><b>When does a score match the outcomes?</b></div>
+                <p class="lab-note">Imagine 100 examples that all received the same score. The arc shows the model score. The marker across the arc shows the observed positive rate. Try changing either value.</p>
+                <div class="gauge-body">
+                  <div class="gauge-visual">
+                    <svg viewBox="0 0 220 126" aria-hidden="true">
+                      <path class="gauge-track" d="M18 108a92 92 0 0 1 184 0" />
+                      <path class="gauge-score" d="M18 108a92 92 0 0 1 184 0" pathLength="100" />
+                      <path class="gauge-needle" d="M7 108h24" />
+                    </svg>
+                    <strong>0.85</strong><span>Model score</span>
+                  </div>
+                  <div class="gauge-inputs">
+                    <div class="fold-ctrl"><label for="score">Model score</label><output for="score"></output></div>
+                    <input type="range" id="score" min="0" max="100" value="85" />
+                    <div class="fold-ctrl"><label for="observed">Observed positives</label><output for="observed"></output></div>
+                    <input type="range" id="observed" min="0" max="100" value="65" />
+                  </div>
+                </div>
+                <p class="gauge-verdict" role="status"></p>
+                <div class="lab-reset"><span>Illustrative group only</span><button type="button">Match the score</button></div>
+              </section>
+            </section>
+
+            <section id="explanations">
+              <h3>The difference between explaining a prediction and displaying advice</h3>
+              <p>I also incorporated rule-based feedback into the Flask application.</p>
+              <p>The backend examines selected patient inputs and generates contextual messages based on predefined conditions.</p>
+              <p>This provided an accessible way to explain some of the information entered through the interface.</p>
+              <p>However, these explanations were generated separately from the Random Forest's internal decision-making process.</p>
+              <p>That distinction became increasingly interesting to me as I explored explainable AI.</p>
+              <p>A predefined rule might highlight a particular measurement, while the actual model could be relying much more heavily on a completely different combination of features.</p>
+              <p>To understand individual predictions more accurately, I would need to examine the contribution of each feature to the model's output.</p>
+              <p>That's where techniques such as SHAP become particularly useful.</p>
+            </section>
+
+            <section id="structure">
+              <h3>How I structured the project</h3>
+              <p>Throughout development, I tried to keep the machine learning components independent of the web application.</p>
+              <p>This made it easier to experiment with different algorithms without making unnecessary changes to the frontend.</p>
+              <div class="story-table module-table">
+                <table aria-label="Code and artifact locations">
+                  <thead>
+                    <tr><th scope="col">Module</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>config.py</code></th><td>Centralized feature definitions, paths and settings</td></tr>
+                    <tr><th scope="row"><code>preprocessing.py</code></th><td>Data loading, cleaning and dataset splitting</td></tr>
+                    <tr><th scope="row"><code>train.py</code></th><td>Baseline Random Forest training</td></tr>
+                    <tr><th scope="row"><code>tune_rf.py</code></th><td>Randomized hyperparameter optimization</td></tr>
+                    <tr><th scope="row"><code>evaluate.py</code></th><td>Model evaluation and classification metrics</td></tr>
+                    <tr><th scope="row"><code>inference.py</code></th><td>Individual record prediction</td></tr>
+                    <tr><th scope="row"><code>web/app.py</code></th><td>Flask application and prediction handling</td></tr>
+                    <tr><th scope="row"><code>models/</code></th><td>Serialized machine learning models</td></tr>
+                    <tr><th scope="row"><code>outputs/figures/</code></th><td>Evaluation visualizations</td></tr>
+                    <tr><th scope="row"><code>web/templates/</code></th><td>HTML interface</td></tr>
+                    <tr><th scope="row"><code>web/static/</code></th><td>Stylesheets and visual assets</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This separation also made it easier to identify how individual development decisions affected downstream components.</p>
+              <p>For example, both model training and hyperparameter tuning could save a model to the default location used by the web application.</p>
+              <p>While convenient during experimentation, this also meant that running a different training script could change the model being served.</p>
+              <p>A future implementation would benefit from explicit model versioning and a record of the evaluation results associated with each saved artifact.</p>
+            </section>
+
+            <section id="next">
+              <h3>What I would improve in the next version</h3>
+              <h4>1. Implement nested cross-validation</h4>
+              <p>With a dataset containing only a few hundred observations, individual training and testing partitions can produce considerable variation in performance.</p>
+              <p>I would introduce nested cross-validation to separate hyperparameter selection from performance estimation.</p>
+              <p>The inner cross-validation loop would optimize the model, while the outer loop would evaluate its performance on unseen observations.</p>
+              <p>This would provide a more reliable estimate of how the complete training procedure generalizes.</p>
+              <h4>2. Introduce SHAP-based explainability</h4>
+              <p>I would like to extend the application to generate feature-level explanations for individual predictions.</p>
+              <p>SHAP would allow me to investigate how different clinical measurements contribute to the model's output.</p>
+              <p>For an individual observation, the relationship can be represented as:</p>
+              <div class="story-equation">
+                <math display="block" aria-label="The model output equals the baseline plus all individual feature contributions"><mi>f</mi><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>ϕ</mi><mn>0</mn></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>ϕ</mi><mi>i</mi></msub></math>
+              </div>
+              <p>Where <var>ϕ<sub>0</sub></var> represents the baseline model output and each <var>ϕ<sub>i</sub></var> represents an individual feature contribution.</p>
+              <p>This would create an opportunity to investigate questions such as:</p>
+              <ul>
+                <li>Which features contributed most strongly to a particular prediction?</li>
+                <li>Which measurements reduced the model's predicted probability?</li>
+                <li>Do different patients receive similar predictions for different reasons?</li>
+                <li>Are the learned relationships consistent across different patient groups?</li>
+              </ul>
+              <p>It would also bring the explainability component of this project closer to my work with Grad-CAM in medical imaging.</p>
+              <h4>3. Evaluate probability calibration</h4>
+              <p>I would investigate whether the predicted probabilities correspond to observed outcome frequencies using calibration curves and the Brier score.</p>
+              <p>I would also experiment with calibration techniques such as sigmoid calibration and isotonic regression, evaluating them on appropriately separated data.</p>
+              <p>This would be particularly valuable for improving how probabilities are communicated through the web interface.</p>
+              <h4>4. Validate the model on an external dataset</h4>
+              <p>One of the biggest limitations of the current project is the size and origin of the dataset.</p>
+              <p>A model trained on a specific historical clinical population may behave differently when evaluated on individuals from other hospitals, geographic locations, or demographic groups.</p>
+              <p>External validation would help determine whether the learned relationships remain useful across different populations.</p>
+              <h4>5. Extend the application architecture</h4>
+              <p>From a software engineering perspective, I would also like to introduce:</p>
+              <ul>
+                <li>A dedicated REST API for inference.</li>
+                <li>Docker-based application packaging.</li>
+                <li>Automated input validation.</li>
+                <li>Model versioning and experiment tracking.</li>
+                <li>Automated testing for preprocessing and inference.</li>
+                <li>Monitoring for changes in input distributions.</li>
+              </ul>
+              <p>These improvements would provide a stronger engineering foundation for future experimentation.</p>
+              <p>Clinical use would require substantially more validation, oversight, and appropriate data protection measures.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What this project taught me</h3>
+              <p>One of the things I enjoyed most about this project was the opportunity to combine machine learning with my previous experience in software development.</p>
+              <p>Training the model required understanding statistical relationships, algorithm behavior, preprocessing, and evaluation.</p>
+              <p>Building the application introduced a completely different set of considerations.</p>
+              <p>How should input features be represented? How do I maintain consistency between training and inference? What happens when someone enters an unexpected value? How should prediction probabilities be communicated? How do I ensure that the application loads the correct version of the model?</p>
+              <p>Each of these questions influenced how I structured the project.</p>
+              <p>The evaluation issue was equally valuable.</p>
+              <p>Achieving a high accuracy score is exciting, particularly when you've spent time experimenting with different algorithms and hyperparameter configurations.</p>
+              <p>However, understanding how that score was produced is essential before drawing conclusions from it.</p>
+              <p>I came away from this project with a much greater appreciation for the entire machine learning lifecycle and the importance of reproducible evaluation.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Final thoughts</h3>
+              <p>I started this project with a fairly straightforward question about whether machine learning could recognize patterns associated with heart disease using a small collection of clinical measurements.</p>
+              <p>By the end, I had built a complete pipeline that could preprocess structured clinical data, train and compare multiple ensemble learning algorithms, optimize model configurations, serialize fitted pipelines, and serve individual predictions through an interactive web application.</p>
+              <p>Along the way, I also encountered some of the challenges that make healthcare machine learning particularly interesting, including limited sample sizes, evaluation leakage, probability calibration, and the interpretation of individual predictions.</p>
+              <p>These are problems I want to continue exploring as I work on more advanced machine learning and healthcare research projects.</p>
+              <p class="story-question">Building the classifier taught me how to generate a prediction. Building the application made me think much more carefully about what that prediction means to the person receiving it.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a glance</h3>
+              <div class="story-table">
+                <table aria-label="Project at a glance">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project</th><td>Heart Disease Prediction System</td></tr>
+                    <tr><th scope="row">Domain</th><td>Healthcare Machine Learning</td></tr>
+                    <tr><th scope="row">Dataset</th><td>UCI Cleveland Heart Disease</td></tr>
+                    <tr><th scope="row">Original dataset size</th><td>303 observations</td></tr>
+                    <tr><th scope="row">Input features</th><td>13</td></tr>
+                    <tr><th scope="row">Classification</th><td>Binary</td></tr>
+                    <tr><th scope="row">Algorithms</th><td>Random Forest, XGBoost</td></tr>
+                    <tr><th scope="row">Baseline Random Forest accuracy</th><td>88.52%</td></tr>
+                    <tr><th scope="row">Baseline Random Forest ROC-AUC</th><td>0.9453</td></tr>
+                    <tr><th scope="row">XGBoost accuracy</th><td>86.89%</td></tr>
+                    <tr><th scope="row">XGBoost ROC-AUC</th><td>0.9394</td></tr>
+                    <tr><th scope="row">Tuning technique</th><td>RandomizedSearchCV</td></tr>
+                    <tr><th scope="row">Search configurations</th><td>40</td></tr>
+                    <tr><th scope="row">Cross-validation</th><td>Five-fold stratified</td></tr>
+                    <tr><th scope="row">Cross-validation model fits</th><td>200</td></tr>
+                    <tr><th scope="row">Model serialization</th><td>Joblib</td></tr>
+                    <tr><th scope="row">Backend</th><td>Flask</td></tr>
+                    <tr><th scope="row">Frontend</th><td>HTML, CSS</td></tr>
+                    <tr><th scope="row">Application</th><td>Local interactive prediction system</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer">
+              <p><strong>Technologies used:</strong> Python, Scikit-learn, XGBoost, Random Forest, Pandas, NumPy, Matplotlib, Seaborn, Joblib, Flask, HTML, CSS, Hyperparameter Optimization, Ensemble Learning.</p>
+              <p><strong>GitHub:</strong> <a href="https://github.com/baloog/Heart_Disease_Prediction">Heart Disease Prediction</a></p>
+              <p><strong>Dataset:</strong> <a href="https://archive.ics.uci.edu/dataset/45/heart+disease">UCI Heart Disease Dataset</a></p>
+              <p class="story-disclaimer">This project was developed for educational and research purposes. It has not been clinically validated and should not be used for medical diagnosis or treatment decisions.</p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/Heart_Disease_Prediction">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
           </div>
-        </article>
-      </section>
+        </div>
+      </article>
     </main>
   </body>
 </html>

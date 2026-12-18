@@ -3,10 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chest X-ray AI Pipeline | Portfolio</title>
-    <meta name="description" content="Project detail page for Chest X-ray AI Pipeline." />
+    <title>What Is My AI Actually Looking At? Building an Explainable Chest X-Ray Classifier | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="How I used ResNet-18, lung segmentation, and Grad-CAM to understand the decisions behind a deep learning model." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="chest-xray-pipeline.css" />
     <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="chest-xray-pipeline.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#project-main">Skip to project content</a>
@@ -23,38 +28,359 @@
           <p class="hero__headline">A long-term chest X-ray deep learning pipeline using X-ray images and lung segmentation masks for training, inference, and explainability.</p>
         </div>
       </section>
-      <section class="section section--soft reveal-on-scroll">
-        <div class="section__header">
-          <span class="section__eyebrow">Project</span>
-          <h2>Project overview</h2>
-        </div>
-        <article class="project-card">
-          <div class="project-card__meta">Medical AI / Computer Vision</div>
-          <p class="project-card__summary">Built a long-term chest X-ray deep learning pipeline using both X-ray images and lung segmentation masks to support training, evaluation, inference, and explainability workflows.</p>
-          <p class="project-card__tech">Python • PyTorch • OpenCV • Grad-CAM • NumPy</p>
-          <h3>Highlights</h3>
-          <ul class="project-card__highlights">
-            <li>Used chest X-ray images together with lung segmentation masks.</li>
-            <li>Built a structured machine learning pipeline with dataset loading, model training, evaluation, inference, and Grad-CAM visualization.</li>
-            <li>Organized the project using scalable folders including data, src, outputs, and utils.</li>
-            <li>Designed the project as a reusable foundation for medical image classification and interpretability.</li>
-          </ul>
-          <h3>Problem Statement</h3>
-          <p>This project is a foundation for reliable chest X-ray classification using paired image and segmentation data.</p>
-          <h3>Methodology</h3>
-          <p>Use a modular pipeline for data loading, model training, evaluation, inference, and explainability visualization.</p>
-          <h3>Results</h3>
-          <p>Placeholder content for performance, validation metrics, and deployment readiness.</p>
-          <h3>Visuals</h3>
-          <p>Placeholder for sample images, Grad-CAM output, and pipeline diagrams.</p>
-          <h3>GitHub / Demo Link</h3>
-          <p>Placeholder for the repository or live demo URL.</p>
-          <div class="project-card__actions">
-            <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
-            <a class="btn btn--outline" href="#">GitHub / Demo Link</a>
+      <article class="section section--soft xray-story" id="article" aria-labelledby="article-title">
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Medical AI / Computer Vision</span>
+          <h2 id="article-title">What Is My AI Actually Looking At? <span>Building an Explainable Chest X-Ray Classifier</span></h2>
+          <p class="story-deck">How I used ResNet-18, lung segmentation, and Grad-CAM to understand the decisions behind a deep learning model.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <p>In this article</p>
+            <ol>
+              <li><a href="#question">The question</a></li>
+              <li><a href="#data">The dataset</a></li>
+              <li><a href="#masking">Lung masking</a></li>
+              <li><a href="#resnet">ResNet-18</a></li>
+              <li><a href="#training">Training</a></li>
+              <li><a href="#results">Results</a></li>
+              <li><a href="#grad-cam">Grad-CAM</a></li>
+              <li><a href="#bounding-boxes">Bounding boxes</a></li>
+              <li><a href="#pipeline">The full pipeline</a></li>
+              <li><a href="#lessons">What I learned</a></li>
+              <li><a href="#next">Next steps</a></li>
+              <li><a href="#conclusion">Final thoughts</a></li>
+            </ol>
+            <a class="story-back" href="#article">↑ Back to title</a>
+          </nav>
+
+          <div class="story-copy">
+            <div id="question">
+              <p>There is something interesting about working with deep learning models. You spend hours preparing your dataset, experimenting with architectures, tuning hyperparameters, and watching your training loss go down. Eventually, you get an accuracy score you're happy with.</p>
+              <p>But when you're working with medical images, there is a question that becomes increasingly difficult to ignore.</p>
+              <p class="story-question">How do I know if my model is looking at the right thing?</p>
+              <p>If I give a trained model a chest X-ray and it predicts COVID-19 with 98% confidence, what exactly contributed to that prediction? Was it an abnormality inside the lungs? Was it a pattern in the surrounding tissue? Or did the model simply pick up on something completely unrelated, like an annotation in the corner of the image?</p>
+              <p>That curiosity is what led me to build this project.</p>
+              <p>I wanted to explore how far I could push a relatively lightweight convolutional neural network on a medical imaging problem while also developing a way to visually understand its predictions.</p>
+              <p>The result was a four-class chest X-ray classification system built using PyTorch, ResNet-18, lung segmentation masks, and an explainability technique called Grad-CAM.</p>
+            </div>
+
+            <section id="data">
+              <h3>Starting with the data</h3>
+              <p>For this project, I used the <a href="https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database">COVID-19 Radiography Database</a>, a publicly available dataset containing over 21,000 chest X-ray images distributed across four categories.</p>
+              <div class="story-table">
+                <table aria-label="Chest X-rays by classification">
+                  <thead><tr><th scope="col">Classification</th><th scope="col">Number of images</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Normal</th><td><span class="data-bar" style="--share: 100%"></span>10,192</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td><span class="data-bar" style="--share: 59%"></span>6,012</td></tr>
+                    <tr><th scope="row">COVID-19</th><td><span class="data-bar" style="--share: 35.48%"></span>3,616</td></tr>
+                    <tr><th scope="row">Viral Pneumonia</th><td><span class="data-bar" style="--share: 13.2%"></span>1,345</td></tr>
+                  </tbody>
+                  <tfoot><tr><th scope="row">Total</th><td>21,165</td></tr></tfoot>
+                </table>
+              </div>
+              <p>One of the first things I noticed was the imbalance in the dataset. There were almost eight times as many normal X-rays as viral pneumonia images.</p>
+              <p>This meant that overall accuracy alone wouldn't give me a complete picture of how well the model performed. I would eventually need to look at individual class performance, particularly precision, recall, and F1-score.</p>
+              <p>However, what really interested me about this dataset was that it also provided corresponding lung segmentation masks for the X-ray images.</p>
+              <p>That gave me an opportunity to approach the problem a little differently. <a class="story-ref" href="https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo#project-structure">GitHub</a></p>
+            </section>
+
+            <section id="masking">
+              <h3>Teaching the model where to look</h3>
+              <p>When a radiologist examines a chest X-ray, they bring years of anatomical knowledge and clinical experience to the process.</p>
+              <p>A convolutional neural network starts with no such understanding. To the model, an X-ray is essentially a collection of pixel values, and its objective is to identify patterns that minimize classification loss.</p>
+              <p>This creates an interesting problem.</p>
+              <p>Imagine a dataset where a particular hospital uses a specific annotation style on its COVID-19 X-rays. If that annotation appears consistently enough, the model could learn to associate it with COVID-19.</p>
+              <p>Technically, the model is doing exactly what we trained it to do. It's finding a pattern that helps predict a label.</p>
+              <p>The problem is that the pattern may have absolutely no medical relevance.</p>
+              <p>This phenomenon is commonly referred to as <strong>shortcut learning</strong>, and it was something I wanted to address through preprocessing.</p>
+
+              <h4>Applying lung segmentation masks</h4>
+              <p>Since the dataset already contained lung masks, I decided to use them to restrict the visual information available to the model.</p>
+              <p>Each X-ray was paired with its corresponding binary mask, where pixels belonging to the lung fields were retained and pixels outside them were suppressed.</p>
+              <p>Mathematically, the operation is quite simple.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="I masked of x, y equals I original of x, y times M of x, y">
+                  <msub><mi>I</mi><mtext>masked</mtext></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>
+                  <mo>=</mo>
+                  <msub><mi>I</mi><mtext>original</mtext></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>
+                  <mo>×</mo><mi>M</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>
+                </math>
+              </div>
+              <p>Where <var>M(x,y)</var> represents the binary lung mask.</p>
+              <p>The implementation can be expressed in just a few lines of Python.</p>
+              <figure class="story-code">
+                <pre tabindex="0" aria-label="Python example for lung masking"><code><b>import</b> numpy <b>as</b> np
+
+<span># Convert the segmentation mask into binary values</span>
+binary_mask = (mask &gt; 0).astype(np.uint8)
+
+<span># Retain pixels within the segmented lung fields</span>
+masked_image = image * binary_mask</code></pre>
+                <figcaption>Simplified illustration of the masking operation for a grayscale image.</figcaption>
+              </figure>
+              <p>This preprocessing step effectively removes much of the irrelevant background information before the image reaches the neural network.</p>
+              <p>What I liked about this approach was its simplicity. I could introduce a small amount of anatomical knowledge into the pipeline without modifying the underlying neural network architecture.</p>
+              <p>It's an example of what we call <strong>inductive bias</strong> in machine learning, where we incorporate some prior understanding of the problem into the learning process.</p>
+              <p>Of course, masking doesn't eliminate every possible shortcut. Image quality, acquisition differences, and even segmentation boundaries can still influence predictions. But it gave me a more controlled starting point.</p>
+            </section>
+
+            <section id="resnet">
+              <h3>Why I chose ResNet-18</h3>
+              <p>With so many deep learning architectures available today, I could have started with a much larger network, such as ResNet-101, DenseNet, or a Vision Transformer.</p>
+              <p>I decided to start with ResNet-18 for a fairly practical reason. I wanted to spend more time experimenting with the pipeline and understanding the model's behavior.</p>
+              <p>ResNet-18 is relatively lightweight, computationally efficient, and has a well-established architecture for image classification.</p>
+              <p>One of the reasons I find ResNet particularly interesting is its use of residual connections.</p>
+              <p>In a traditional neural network, each layer learns a transformation of the previous layer's output. ResNet introduces shortcut connections that allow information to bypass certain layers.</p>
+              <p>A residual block can be represented as:</p>
+              <div class="story-equation">
+                <math display="block" aria-label="y equals F of x plus x">
+                  <mi>y</mi><mo>=</mo><mi>F</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>x</mi>
+                </math>
+              </div>
+              <p>These connections help gradients propagate through the network during backpropagation, making deeper networks easier to optimize.</p>
+              <p>For my implementation, I used transfer learning with pretrained ImageNet weights and replaced the final fully connected layer with a four-class classification head.</p>
+              <p>The model setup looks something like this.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example for the ResNet-18 classification head"><code><b>import</b> torch.nn <b>as</b> nn
+<b>from</b> torchvision <b>import</b> models
+
+<span># Load pretrained ResNet-18</span>
+model = models.resnet18(
+    weights=models.ResNet18_Weights.DEFAULT
+)
+
+<span># Retrieve the number of input features</span>
+num_features = model.fc.in_features
+
+<span># Replace the original classification layer</span>
+model.fc = nn.Linear(num_features, 4)</code></pre>
+              </div>
+              <p>I fine-tuned the entire network, allowing the earlier convolutional layers to adapt to the characteristics of chest X-rays.</p>
+              <p>Although ImageNet contains everyday objects that look very different from medical images, pretrained convolutional filters provide a useful starting point for recognizing basic visual features such as edges, textures, and shapes.</p>
+            </section>
+
+            <section id="training">
+              <h3>Building the training pipeline</h3>
+              <p>I structured the project into separate Python modules for dataset loading, model initialization, training, evaluation, inference, and explainability.</p>
+              <p>Keeping these components independent made experimentation significantly easier. I could modify the preprocessing pipeline or experiment with Grad-CAM without having to rewrite the training logic.</p>
+              <p>The training configuration was intentionally straightforward.</p>
+              <div class="story-table">
+                <table aria-label="Training configuration">
+                  <thead><tr><th scope="col">Hyperparameter</th><th scope="col">Configuration</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Architecture</th><td>ResNet-18</td></tr>
+                    <tr><th scope="row">Framework</th><td>PyTorch</td></tr>
+                    <tr><th scope="row">Pretrained weights</th><td>ImageNet</td></tr>
+                    <tr><th scope="row">Input resolution</th><td>256 × 256</td></tr>
+                    <tr><th scope="row">Batch size</th><td>16</td></tr>
+                    <tr><th scope="row">Learning rate</th><td>0.0001</td></tr>
+                    <tr><th scope="row">Optimizer</th><td>Adam</td></tr>
+                    <tr><th scope="row">Epochs</th><td>15</td></tr>
+                    <tr><th scope="row">Training split</th><td>80%</td></tr>
+                    <tr><th scope="row">Validation split</th><td>20%</td></tr>
+                    <tr><th scope="row">Fine-tuning</th><td>All layers</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I also incorporated horizontal flipping and small rotations of up to five degrees during training.</p>
+              <p>I wanted to introduce enough variation to improve generalization while preserving the anatomical structure of the images.</p>
+              <p>The dataset was divided using a stratified split to maintain a similar class distribution across the training and validation sets. <a class="story-ref" href="https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo#results">GitHub</a></p>
+              <p>After training, I evaluated the model using a classification report and confusion matrix.</p>
+            </section>
+
+            <section id="results">
+              <h3>How well did it perform?</h3>
+              <p>After 15 epochs, the model achieved a reported <strong>94% validation accuracy</strong> across 4,234 chest X-rays.</p>
+              <p>Here's how it performed across the individual categories.</p>
+              <div class="story-table" role="region" aria-label="Validation results by class" tabindex="0">
+                <table aria-label="Validation metrics for 4,234 chest X-rays">
+                  <thead>
+                    <tr><th scope="col">Disease category</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-score</th><th scope="col">Images</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">COVID-19</th><td>96%</td><td>95%</td><td>96%</td><td>723</td></tr>
+                    <tr><th scope="row">Normal</th><td>97%</td><td>98%</td><td>97%</td><td>2,039</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td>91%</td><td>90%</td><td>91%</td><td>1,203</td></tr>
+                    <tr><th scope="row">Viral Pneumonia</th><td>93%</td><td>94%</td><td>93%</td><td>269</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">Results reported in the project's GitHub repository. <a href="https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo#results">GitHub</a></p>
+              <p>I was particularly interested in the performance of the viral pneumonia category. Despite having the smallest representation in the dataset, it achieved a recall of 94%.</p>
+              <p>Lung opacity turned out to be the most challenging category, with a recall of 90%.</p>
+              <p>One possible explanation is the visual overlap between these categories. Lung opacity describes a radiographic appearance that can occur in multiple conditions, including pneumonia and COVID-19. Asking a model to distinguish between these labels introduces some inherent ambiguity.</p>
+              <p>The results were encouraging, especially considering the size of the architecture.</p>
+              <p>However, I was still left with the question that originally motivated this project.</p>
+              <p class="story-question">What was the model actually looking at?</p>
+            </section>
+
+            <section id="grad-cam">
+              <h3>Opening up the black box with Grad-CAM</h3>
+              <p>This was probably my favorite part of the entire project.</p>
+              <p>When you pass an image through a conventional classification model, the final output is usually a set of class probabilities.</p>
+              <p>For example, an illustrative prediction might look like this.</p>
+              <figure class="story-scores">
+                <figcaption>Illustrative prediction</figcaption>
+                <dl>
+                  <div><dt>COVID-19</dt><dd><span class="data-bar" style="--share: 96.42%"></span>96.42%</dd></div>
+                  <div><dt>Lung Opacity</dt><dd><span class="data-bar" style="--share: 2.31%"></span>2.31%</dd></div>
+                  <div><dt>Viral Pneumonia</dt><dd><span class="data-bar" style="--share: 1.02%"></span>1.02%</dd></div>
+                  <div><dt>Normal</dt><dd><span class="data-bar" style="--share: 0.25%"></span>0.25%</dd></div>
+                </dl>
+              </figure>
+              <p>That's useful information, but there is very little insight into how the model arrived at that conclusion.</p>
+              <p>To explore this further, I implemented <strong>Gradient-weighted Class Activation Mapping (Grad-CAM)</strong>.</p>
+              <p>Grad-CAM is an explainable AI technique that uses the gradients of a target class score to determine which spatial regions in a convolutional feature map contributed most strongly to that prediction.</p>
+              <p>The general idea becomes much easier to understand when you break it down.</p>
+
+              <h4>Step 1 — Capturing feature maps</h4>
+              <p>As an image passes through ResNet-18, the convolutional layers progressively extract more complex visual features.</p>
+              <p>I targeted <code>layer4</code>, the final convolutional stage of ResNet-18, because it retains spatial information while representing high-level features learned by the network.</p>
+              <p>Using PyTorch hooks, I captured the activations generated during the forward pass and the corresponding gradients during backpropagation.</p>
+
+              <h4>Step 2 — Calculating feature importance</h4>
+              <p>Once the model produced a prediction, I performed backpropagation with respect to the selected class score.</p>
+              <p>The gradients were then averaged across the spatial dimensions of each feature map to calculate its importance weight.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Alpha k for class c equals one over Z times the sum over i and j of the partial derivative of the class score with respect to activation A i j k">
+                  <msubsup><mi>α</mi><mi>k</mi><mi>c</mi></msubsup><mo>=</mo>
+                  <mfrac><mn>1</mn><mi>Z</mi></mfrac>
+                  <munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>j</mi></munder>
+                  <mfrac>
+                    <mrow><mo>∂</mo><msup><mi>y</mi><mi>c</mi></msup></mrow>
+                    <mrow><mo>∂</mo><msubsup><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>k</mi></msubsup></mrow>
+                  </mfrac>
+                </math>
+              </div>
+              <p>Here, <var>y<sup>c</sup></var> represents the target class score, and <var>A<sup>k</sup></var> represents an individual feature map.</p>
+              <p>In simpler terms, I was measuring how sensitive the model's prediction was to each feature map.</p>
+
+              <h4>Step 3 — Generating the heatmap</h4>
+              <p>The importance weights were multiplied by their corresponding feature maps and combined to produce a class-specific activation map.</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Grad-CAM for class c equals ReLU of the sum over k of alpha k for class c times feature map A k">
+                  <msubsup><mi>L</mi><mtext>Grad-CAM</mtext><mi>c</mi></msubsup><mo>=</mo>
+                  <mi>ReLU</mi><mo>(</mo><munder><mo>∑</mo><mi>k</mi></munder>
+                  <msubsup><mi>α</mi><mi>k</mi><mi>c</mi></msubsup><msup><mi>A</mi><mi>k</mi></msup><mo>)</mo>
+                </math>
+              </div>
+              <p>Applying ReLU retains the positive contributions to the selected class.</p>
+              <p>The resulting heatmap was normalized, resized to match the original X-ray dimensions, and overlaid on the image using OpenCV.</p>
+              <p>For the first time in the pipeline, I had a visual representation of the regions that contributed to an individual prediction.</p>
+            </section>
+
+            <section id="bounding-boxes">
+              <h3>Going one step further with bounding boxes</h3>
+              <p>While heatmaps are useful, I wanted to make the output a little easier to interpret at a glance.</p>
+              <p>I added another processing step that identifies highly activated regions within the Grad-CAM heatmap and draws red bounding boxes around them.</p>
+              <p>The process involved:</p>
+              <ul>
+                <li>Normalizing the Grad-CAM activation map.</li>
+                <li>Applying a configurable activation threshold.</li>
+                <li>Identifying connected regions using OpenCV contours.</li>
+                <li>Calculating the bounding coordinates.</li>
+                <li>Drawing the resulting boxes over the original X-ray.</li>
+              </ul>
+              <p>This allowed me to generate an output containing the original image, the activation heatmap, and highlighted regions associated with the prediction.</p>
+
+              <figure class="story-comparison" id="figure-1">
+                <div class="scan-pair">
+                  <div>
+                    <span>Original X-ray</span>
+                    <img src="../assets/images/COVID-95.png" alt="Grayscale frontal chest X-ray, sample COVID-95" width="299" height="299" loading="lazy" />
+                  </div>
+                  <div>
+                    <span>Grad-CAM overlay</span>
+                    <div class="scan-layers">
+                      <img src="../assets/images/COVID-95.png" alt="" width="299" height="299" loading="lazy" />
+                      <img id="cam-overlay" src="../assets/banner/chest-xray-pipeline.png" alt="The same X-ray with a color heatmap and a red box across the upper and middle chest" width="299" height="299" loading="lazy" />
+                    </div>
+                  </div>
+                </div>
+                <div class="scan-control" hidden>
+                  <label for="overlay-opacity">Overlay opacity</label>
+                  <input id="overlay-opacity" type="range" min="0" max="100" value="100" aria-controls="cam-overlay" />
+                  <output for="overlay-opacity">100%</output>
+                </div>
+                <figcaption><strong>Figure 1.</strong> Grad-CAM visualization of a chest X-ray classified as COVID-19. The red bounding box highlights an area of strong model activation.</figcaption>
+              </figure>
+              <p>There is an important distinction here. The bounding box represents an area that influenced the classifier's decision. Establishing whether that region corresponds to an actual abnormality would require expert annotations and additional localization evaluation.</p>
+              <p>I found this distinction particularly interesting because a visualization can look incredibly convincing, even when its clinical relevance hasn't been established.</p>
+            </section>
+
+            <section id="pipeline">
+              <h3>What the complete pipeline looks like</h3>
+              <p>By the end of the project, I had built an end-to-end pipeline that could take an individual chest X-ray, process it, generate a classification, and produce a visual explanation.</p>
+              <figure class="story-flow" aria-label="Chest X-ray classification and explanation pipeline">
+                <div class="flow-pair"><span>Chest X-ray</span><span>Segmentation mask</span></div>
+                <div class="flow-step">Lung masking</div>
+                <div class="flow-step">Resize and normalize</div>
+                <div class="flow-step flow-key">Fine-tuned ResNet-18</div>
+                <div class="flow-branches">
+                  <div class="flow-prediction"><span>Class prediction</span></div>
+                  <div class="flow-explanation">
+                    <div class="flow-pair"><span>Feature maps</span><span>Class gradients</span></div>
+                    <div class="flow-step flow-key">Grad-CAM</div>
+                    <div class="flow-step">Activation heatmap</div>
+                    <div class="flow-step">Threshold and contours</div>
+                    <div class="flow-step">Bounding box visualization</div>
+                  </div>
+                </div>
+                <div class="flow-step flow-key">Final output</div>
+              </figure>
+              <p>I also maintained separate inference scripts to experiment with predictions using the original dataset masks and standalone images where segmentation masks weren't available.</p>
+              <p>This gave me the flexibility to explore how differences in preprocessing could affect the model's behavior outside the training pipeline.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I learned from building this project</h3>
+              <p>One of my biggest takeaways was how much of a machine learning problem can be influenced by decisions made before the model even begins training.</p>
+              <p>Something as simple as multiplying an image by a binary segmentation mask changes the information available to the network and, consequently, the patterns it has the opportunity to learn.</p>
+              <p>I also developed a much better appreciation for explainable AI.</p>
+              <p>Before working on Grad-CAM, I primarily thought about backpropagation as a mechanism for updating model weights. Using those same gradients to investigate individual predictions gave me a completely different perspective on what was happening inside a neural network.</p>
+              <p>It also changed how I think about evaluation.</p>
+              <p>Two models could achieve almost identical classification accuracy while relying on completely different visual features. Without investigating their behavior, it would be difficult to determine which one is more likely to generalize to unfamiliar data.</p>
+              <p>That's particularly relevant in healthcare, where images may come from different hospitals, equipment manufacturers, patient populations, and acquisition protocols.</p>
+            </section>
+
+            <section id="next">
+              <h3>What I would improve next</h3>
+              <p>There are several directions I would like to explore further.</p>
+              <p>The first would be conducting a controlled experiment comparing masked and unmasked training using identical dataset splits and hyperparameters. This would allow me to quantify exactly how much lung segmentation contributes to classification performance.</p>
+              <p>I would also like to integrate a dedicated segmentation architecture such as U-Net to automatically generate lung masks for previously unseen X-rays. This would remove the dependency on pre-existing segmentation masks during inference.</p>
+              <p>Another area I'm interested in is comparing different explainability techniques, including Grad-CAM++, Integrated Gradients, and Score-CAM, and evaluating their localization quality against expert-annotated images.</p>
+              <p>Finally, I would want to evaluate the model on an independent external dataset using patient-level separation. The current results come from a validation split used during model development, so further testing would be necessary to establish real-world generalization.</p>
+              <p>A particularly interesting extension would be moving beyond individual X-rays and analyzing how abnormalities change over time across multiple scans of the same patient, potentially identifying patterns of improvement, deterioration, or stability.</p>
+              <p>That opens up an entirely different set of machine learning and computer vision problems that I'm interested in exploring.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Final thoughts</h3>
+              <p>I started this project wanting to see how well a relatively small convolutional neural network could classify chest X-rays.</p>
+              <p>I ended up spending a significant amount of time thinking about what happens between the input image and the final prediction.</p>
+              <p>Achieving 94% validation accuracy was satisfying. But the part I enjoyed most was being able to take an individual X-ray, run it through the model, and visually investigate the regions that influenced its decision.</p>
+              <p>It made the training process feel a lot less abstract.</p>
+              <p>There is still a considerable gap between building a successful medical imaging research prototype and developing something suitable for clinical use. Working on this project helped me understand just how many interesting engineering and research challenges exist within that gap.</p>
+              <p>And that's probably what makes the intersection of artificial intelligence and healthcare so interesting to me.</p>
+            </section>
+
+            <footer class="story-footer">
+              <p><strong>Technologies used:</strong> Python, PyTorch, Torchvision, ResNet-18, OpenCV, NumPy, Scikit-learn, Matplotlib, Grad-CAM, Transfer Learning, Explainable AI (XAI).</p>
+              <p><strong>GitHub:</strong> <a href="https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo">Chest X-Ray Classification and Explainability</a></p>
+              <p><strong>Dataset:</strong> <a href="https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database">COVID-19 Radiography Database — Kaggle</a></p>
+              <p class="story-disclaimer">This project was developed for research and educational purposes and has not been clinically validated.</p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo">View on GitHub</a>
+              </div>
+            </footer>
           </div>
-        </article>
-      </section>
+        </div>
+      </article>
     </main>
   </body>
 </html>

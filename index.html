@@ -95,21 +95,56 @@
           <h2>Professional summary</h2>
         </div>
         <div class="section__grid about-grid">
-          <div class="about-card">
-            <p>
-              I am a Master's in Computer Science student at Quinnipiac University with a 4.0 GPA. I moved from India to the USA to learn about AI and develop software in all kinds of platforms, which are also AI-powered.I have experience in full-stack development, SaaS, machine learning, and AI-powered applications, as well as healthcare ML, computer vision, and web systems.healthcare ML, computer vision, Data Science, Data Analysis, and web systems.
-            </p>
-          </div>
-          <div class="about-card about-card--accent">
-            <p>
-              My background includes full-stack work at Goaira Technologies, WordPress/backend work at Ijona Technologies, ML data work at Amazon, and academic projects focused on practical AI systems, explainable machine learning, and technical tools that solve real problems.
-            </p>
-          </div>
-          <div class="about-card">
-            <p>
-              I started my coding journey as a result of my interest in games and digital systems, which are used in the concepts of mathematical and scientific concepts. I have also built several systems that are added to the site. I also like the big 3 C's in development, which are coffee, coding, and crying, in any order. 
-            </p>
-          </div>
+          <button class="about-card" type="button" aria-expanded="false" aria-labelledby="about-skills-title" aria-describedby="about-skills-details">
+            <span class="about-card__inner">
+              <span class="about-card__face about-card__front">
+                <svg class="about-card__art" viewBox="0 0 120 96" aria-hidden="true">
+                  <path class="about-card__tint" d="M12 36 60 15l48 21-48 21z" />
+                  <path d="M32 45v21q28 21 56 0V45M60 36l38 5v22m-4 9 4-9 4 9" />
+                  <path class="about-card__spark" d="M21 10v12m-6-6h12m63 0v6m-3-3h6M15 59v6m-3-3h6" />
+                </svg>
+                <span class="about-card__title" id="about-skills-title">Education &amp; skills</span>
+                <span class="about-card__hint" aria-hidden="true"></span>
+              </span>
+              <span class="about-card__face about-card__back" id="about-skills-details">
+                I am a Master's in Computer Science student at Quinnipiac University with a 4.0 GPA. I moved from India to the USA to learn about AI and develop software in all kinds of platforms, which are also AI-powered.I have experience in full-stack development, SaaS, machine learning, and AI-powered applications, as well as healthcare ML, computer vision, and web systems.healthcare ML, computer vision, Data Science, Data Analysis, and web systems.
+              </span>
+            </span>
+          </button>
+          <button class="about-card about-card--accent" type="button" aria-expanded="false" aria-labelledby="about-work-title" aria-describedby="about-work-details">
+            <span class="about-card__inner">
+              <span class="about-card__face about-card__front">
+                <svg class="about-card__art" viewBox="0 0 120 96" aria-hidden="true">
+                  <rect class="about-card__tint" x="19" y="27" width="82" height="55" rx="9" />
+                  <path d="M46 27v-7a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v7M19 51l12 4m70-4-12 4M48 46l-10 9 10 9m24-18 10 9-10 9M64 42l-8 26" />
+                  <path class="about-card__spark" d="M97 8v12m-6-6h12m-78-3v6m-3-3h6m81 53v6m-3-3h6" />
+                </svg>
+                <span class="about-card__title" id="about-work-title">Work experience</span>
+                <span class="about-card__hint" aria-hidden="true"></span>
+              </span>
+              <span class="about-card__face about-card__back" id="about-work-details">
+                My background includes full-stack work at Goaira Technologies, WordPress/backend work at Ijona Technologies, ML data work at Amazon, and academic projects focused on practical AI systems, explainable machine learning, and technical tools that solve real problems.
+              </span>
+            </span>
+          </button>
+          <button class="about-card" type="button" aria-expanded="false" aria-labelledby="about-journey-title" aria-describedby="about-journey-details">
+            <span class="about-card__inner">
+              <span class="about-card__face about-card__front">
+                <svg class="about-card__art" viewBox="0 0 120 96" aria-hidden="true">
+                  <path d="M60 30v-5c0-11 18-3 18-16" />
+                  <path class="about-card__tint" d="M38 30h44q16 0 20 18l5 22c3 15-11 20-20 10L74 66H46L33 80c-9 10-23 5-20-10l5-22q4-18 20-18Z" />
+                  <path d="M31 49h16m-8-8v16" />
+                  <circle cx="77" cy="53" r="3" /><circle cx="87" cy="44" r="3" />
+                  <path class="about-card__spark" d="M26 9v12m-6-6h12m65 0v6m-3-3h6M60 77v6m-3-3h6" />
+                </svg>
+                <span class="about-card__title" id="about-journey-title">My coding journey</span>
+                <span class="about-card__hint" aria-hidden="true"></span>
+              </span>
+              <span class="about-card__face about-card__back" id="about-journey-details">
+                I started my coding journey as a result of my interest in games and digital systems, which are used in the concepts of mathematical and scientific concepts. I have also built several systems that are added to the site. I also like the big 3 C's in development, which are coffee, coding, and crying, in any order.
+              </span>
+            </span>
+          </button>
         </div>
       </section>
 
@@ -135,15 +170,36 @@
       <section id="experience" class="section section--dark reveal-on-scroll">
         <div class="section__header">
           <span class="section__eyebrow">Experience</span>
-          <h2>Professional impact</h2>
+          <h2>Professional Milestones</h2>
         </div>
 
         <div class="timeline-container">
           <div class="timeline-grid">
             <div class="timeline-line" aria-hidden="true"></div>
 
+            <!-- Most recent role (right) -->
+            <div class="timeline-item timeline-item--right">
+              <div class="timeline-badge" aria-hidden="true">
+                <img src="assets/logos/quinnipiac.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+                <div class="logo-fallback" aria-hidden="true">QU</div>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-meta">August 2024 – June 2026</div>
+                <h3>AI Research Assistant (Volunteer)<br />
+                  <span class="timeline-company">Quinnipiac University</span>
+                </h3>
+                <ul>
+                  <li>Worked with several Quinnipiac professors to study how AI could help researchers interpret medical images and track disease progression.</li>
+                  <li>Preprocessed chest X-rays with OpenCV and paired them with lung segmentation masks to focus the analysis on lung tissue.</li>
+                  <li>Trained a ResNet-18 model in PyTorch to identify signs of eight thoracic conditions. Used Grad-CAM heatmaps to examine which regions of each X-ray influenced the predictions.</li>
+                  <li>Grouped scans by patient and extracted findings from radiology reports to track whether each condition improved, worsened, or remained stable over time.</li>
+                  <li>Trained a Random Forest model to predict heart disease severity, using SMOTE to generate additional training examples for underrepresented classes.</li>
+                </ul>
+              </div>
+            </div>
+
             <!--
-            Item 0 (most recent) — Compass Group, hidden from the live timeline.
+            Compass Group, hidden from the live timeline.
             Kept here so it can be restored by uncommenting.
 
             <div class="timeline-item timeline-item--right">
@@ -251,6 +307,28 @@
                 </ul>
               </div>
             </div>
+
+            <!-- Earliest role (left) -->
+            <div class="timeline-item timeline-item--left">
+              <div class="timeline-content">
+                <div class="timeline-meta">March 2018 – April 2020</div>
+                <h3>Java IoT Developer<br />
+                  <span class="timeline-company">Infogro Technologies, Chennai</span>
+                </h3>
+                <ul>
+                  <li>Developed Java applications on Raspberry Pi to collect, timestamp, and store sensor readings from Arduino boards.</li>
+                  <li>Programmed Arduino microcontrollers to sample temperature and light sensors and transmit readings over a serial connection.</li>
+                  <li>Wrote Java code on Raspberry Pi to send movement commands to Arduino boards that controlled motor speed and direction in robotic prototypes.</li>
+                  <li>Calibrated sensors and compared commanded movements with actual motor responses to troubleshoot delays and inconsistent motion.</li>
+                  <li>Integrated semiconductor components into sensor circuits, including photodiodes to detect changes in light and transistors to switch indicator LEDs.</li>
+                  <li>Added checks in Java to flag missing or out-of-range readings and used device logs to troubleshoot communication errors.</li>
+                  <li>Tested prototypes under different lighting and temperature conditions and documented the wiring and test results.</li>
+                </ul>
+              </div>
+              <div class="timeline-badge" aria-hidden="true">
+                <strong>IG</strong>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -280,11 +358,11 @@
             </ul>
             <div class="project-card__actions">
               <a class="btn btn--outline project-card__details-link" href="projects/chest-xray-pipeline.html">View Project Details</a>
-              <a class="project-card__link" href="https://github.com/baloog/TCAS_FormalSpecification" aria-label="Open GitHub or project link">Github Link</a>
+              <a class="project-card__link" href="https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo" aria-label="View the chest X-ray project on GitHub">GitHub Link</a>
             </div>
-            <!-- Replace # with actual GitHub/project URL later -->
           </article>
 
+          <!-- Archived TB classifier. Uncomment this card to restore it.
           <article class="project-card">
             <a class="project-card__banner-link" href="projects/tb-normal-classifier.html">
               <div class="project-card__banner">
@@ -307,8 +385,8 @@
               <a class="btn btn--outline project-card__details-link" href="projects/tb-normal-classifier.html">View Project Details</a>
               <a class="project-card__link" href="https://github.com/baloog/TCAS_FormalSpecification" aria-label="Open GitHub or project link">Github Link</a>
             </div>
-            <!-- Replace # with actual GitHub/project URL later -->
           </article>
+          -->
 
           <article class="project-card">
             <a class="project-card__banner-link" href="projects/thoracic-progression.html">
@@ -331,9 +409,8 @@
             </ul>
             <div class="project-card__actions">
               <a class="btn btn--outline project-card__details-link" href="projects/thoracic-progression.html">View Project Details</a>
-              <a class="project-card__link" href="https://github.com/baloog/npq" aria-label="Open GitHub or project link">Github Link</a>
+              <a class="project-card__link" href="https://github.com/baloog/Thorasic_longitudinal" aria-label="View the thoracic disease progression project on GitHub">GitHub Link</a>
             </div>
-            <!-- Replace # with actual GitHub/project URL later -->
           </article>
 
           <article class="project-card">
@@ -345,21 +422,17 @@
             </a>
             <h3>Heart Disease Prediction System</h3>
             <p class="project-card__category">Healthcare ML / Classical Machine Learning</p>
-            <p class="project-card__summary">Created a 3-class clinical prediction system for heart disease severity using machine learning, class balancing, clustering analysis, and evaluation workflows.</p>
-            <p class="project-card__tech">Python • Scikit-learn • Pandas • NumPy • Random Forest • SMOTE</p>
+            <p class="project-card__summary">I built a Flask app to explore binary heart disease classification and investigated why my highest accuracy score was misleading.</p>
+            <p class="project-card__tech">Python • Scikit-learn • Random Forest • XGBoost • Flask</p>
             <ul class="project-card__highlights">
-              <li>Predicted no disease, mild disease, and moderate/severe disease classes.</li>
-              <li>Used SMOTE to reduce class imbalance impact.</li>
-              <li>Built a Random Forest-based classification pipeline.</li>
-              <li>Included confusion matrix and metric analysis.</li>
-              <li>Added clustering workflow explanations using KMeans, GMM, DBSCAN, and Agglomerative Clustering.</li>
-              <li>Designed the project for clinical-style model interpretation and reporting.</li>
+              <li>Prepared 13 features from 303 Cleveland records.</li>
+              <li>Compared Random Forest (88.52% accuracy) with XGBoost (86.89%). One prediction separated them on the 61-record test split.</li>
+              <li>Explored 40 configurations with five-fold cross-validation and traced the tuned model’s inflated score to data leakage.</li>
             </ul>
             <div class="project-card__actions">
               <a class="btn btn--outline project-card__details-link" href="projects/heart-disease.html">View Project Details</a>
-              <a class="project-card__link" href="https://github.com/baloog/Heart_Disease_Prediction" aria-label="Open GitHub or project link">Github Link</a>
+              <a class="project-card__link" href="https://github.com/baloog/Heart_Disease_Prediction" aria-label="View the Heart Disease Prediction project on GitHub">GitHub Link</a>
             </div>
-            <!-- Replace # with actual GitHub/project URL later -->
           </article>
 
           <article class="project-card">

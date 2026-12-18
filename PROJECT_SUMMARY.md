@@ -11,20 +11,28 @@ A static personal portfolio website for **Vignesh Balaji Ravichandran**, an AI/M
 
 ## File structure
 ```
-index.html          # entire one-page site (~670 lines): all sections live here
-style.css            # ~1,430 lines, all styling, CSS custom-property design system
-script.js             # ~200 lines: nav toggle, theme switch, smooth scroll,
-                       #   IntersectionObserver reveal animations, hero typing effect
+index.html          # homepage sections, including About card text and inline SVGs
+style.css           # themes, responsive layouts, card flips and scroll animations
+script.js           # navigation, theme switch, About interactions, scroll reveals,
+                    #   active sections and hero typing effect
 projects/            # 15 standalone detail pages, one per project (see below)
+  project-article.css      # reading layout, navigation, tables, code and MathML
+  project-article.js       # current chapter highlighting for the three articles
+  chest-xray-pipeline.css  # first article's figures and responsive results table
+  chest-xray-pipeline.js   # Grad-CAM overlay opacity
+  thoracic-progression.css # workflow diagrams, model scores and history tables
+  thoracic-progression.js  # study comparison, visit visibility and contents
+  heart-disease.css        # interactive examples and diagrams using the shared theme
+  heart-disease.js         # model comparison, feature exploration and evaluation experiments
 assets/
-  images/            # profile.png (hero), header-logo.png, footer-gif.gif
+  images/            # profile.png (hero), header-logo.png, footer-gif.gif, COVID-95.png
   banner/            # project card banner images (10 present)
   logos/             # company/tech/social logos (amazon, exela, ijona, compass,
                        #   github, linkedin, email, resume icons)
   resume/            # Vignesh_Balaji_Resume.pdf (real file, not a placeholder)
 README.md            # effectively empty
-DOCUMENTATION.md      # STALE — "Day 1" dev log from early hero-section-only build
-FULL_WEBSITE.md       # STALE — earlier full-site dev log, colors/palette outdated
+DOCUMENTATION.md      # Day 1 log and later About implementation notes
+FULL_WEBSITE.md       # site overview and development log, including About controls
 EDIT.md               # ACTIVE how-to guide — practical editing instructions for
                        #   hero, sections, colors, theming, animations, deployment
 ```
@@ -32,25 +40,28 @@ EDIT.md               # ACTIVE how-to guide — practical editing instructions f
 ## Site sections (in `index.html`, in order)
 `home` (hero) → `about` → `education` → `experience` → `projects` → `skills` → `achievements` → `community` → `resume` → `contact`
 
+- **About** uses three illustrated flip cards for education and skills, work experience, and the coding journey. The original paragraphs live in `.about-card__back`. The grid stacks at `960px` and below.
 - **Education**: Quinnipiac University, SCSVMV University (timeline cards).
-- **Experience**: role cards — Goaira, Ijona, Amazon, Exela SourceHov.
+- **Experience** starts with AI Research Assistant (Volunteer) at Quinnipiac University, August 2024 – June 2026, followed by Goaira, Amazon, and two Ijona roles. The sixth and earliest entry is Java IoT Developer at Infogro Technologies, Chennai, March 2018 – April 2020. Quinnipiac uses a placeholder image with a `QU` fallback. Infogro uses an `IG` text badge. The Compass Group entry remains commented out.
 - **Skills**: categorized cards — Languages, Frameworks & Libraries, Web Development, Databases, Tools, Concepts.
 - **Achievements**: Professional awards, Academic/technical awards, Sports & leadership.
 - **Community**: Public health support, Student support, Social impact.
 - **Contact**: GitHub, LinkedIn, Email, Resume download.
 
 ## Projects
-10 projects are linked as cards on the homepage (with banner images), each pointing to a detail page in `projects/`:
-1. Chest X-ray Disease Identification and Classification → `chest-xray-pipeline.html`
-2. TB vs Normal Chest X-ray Classifier → `tb-normal-classifier.html`
-3. Longitudinal Thoracic Disease Progression Analysis → `thoracic-progression.html`
-4. Heart Disease Prediction System → `heart-disease.html`
-5. Loneliness_Prediction → `project4lonely.html`
-6. Multi-Task Learning for Mental Health Using Loneliness Data → `project4lonely-update.html`
-7. LLM Time Series Benchmark → `llm-time-series.html`
-8. Time Monitor social-media Android app (Unhhackathon) → `unhack.html`
-9. Mail_Hack / Talk Mail → `talk-mail.html`
-10. Animal Logging Map for Trekkers and Forest Department → `animal-logging-map.html`
+The homepage features nine project cards with banners and links to detail pages in `projects/`.
+
+1. Chest X-ray Disease Identification and Classification → [full article](projects/chest-xray-pipeline.html#article) with a [Grad-CAM comparison](projects/chest-xray-pipeline.html#figure-1)
+2. Longitudinal Thoracic Disease Progression Analysis → [full article](projects/thoracic-progression.html#article) with [study scores](projects/thoracic-progression.html#time) and [intermediate visits](projects/thoracic-progression.html#trajectories)
+3. Heart Disease Prediction System → [full article](projects/heart-disease.html#article) with [leakage comparison](projects/heart-disease.html#split-demo) and [interactive confusion matrix](projects/heart-disease.html#threshold).
+4. Loneliness_Prediction → `project4lonely.html`
+5. Multi-Task Learning for Mental Health Using Loneliness Data → `project4lonely-update.html`
+6. LLM Time Series Benchmark → `llm-time-series.html`
+7. Time Monitor social-media Android app (Unhhackathon) → `unhack.html`
+8. Mail_Hack / Talk Mail → `talk-mail.html`
+9. Animal Logging Map for Trekkers and Forest Department → `animal-logging-map.html`
+
+The TB vs Normal Chest X-ray Classifier is archived. Its card and chatbot entry are commented out. The detail page (`tb-normal-classifier.html`) and banner remain in place.
 
 **5 additional project pages exist in `projects/` but are NOT linked from the homepage yet** (no banner image, no card): `chest-xray.html`, `drone-emergency.html`, `face-recognition.html`, `library-booking.html`, `notice-board.html`. These look like in-progress/orphaned pages — worth checking with the user before assuming they should be wired up or removed.
 
@@ -64,8 +75,9 @@ Dark, high-contrast **purple/violet** cinematic theme (not the red/blue describe
 
 ## JS behavior (`script.js`)
 - Mobile nav toggle (hamburger, `aria-expanded`)
-- Light/dark theme toggle, persisted via `localStorage`
+- The navbar button and the Dark mode switch below every project banner share the `theme` preference. [Implementation and browser checks](DOCUMENTATION.md#project-theme-switch) cover saved preferences and blocked storage.
 - Smooth-scroll navigation for in-page anchor links
+- Each `#about .about-card` tracks its visible side with `aria-expanded`. Mouse entry opens it, mouse exit closes it, native clicks toggle it, and Escape closes it. Keep the scroll reveal on the button and the 600 ms flip on `.about-card__inner`.
 - `IntersectionObserver` for active-nav-link highlighting while scrolling
 - `IntersectionObserver`-driven reveal animations for cards/timeline items, staggered by index, with special handling for timeline left/right slide and a contact-section glow effect
 - Hero title fade-in + a typewriter effect on the hero copy
@@ -73,7 +85,10 @@ Dark, high-contrast **purple/violet** cinematic theme (not the red/blue describe
 
 ## Documentation files — which to trust
 - **`EDIT.md`** is the live, maintained how-to guide (colors, sections, animations, theming, deployment). Trust this for "how do I change X" questions.
-- **`DOCUMENTATION.md`** and **`FULL_WEBSITE.md`** are historical dev logs from earlier build stages (pre-purple-theme, pre-current-project-list). Useful for narrative/history context only — don't trust their color values, file lists, or "current limitations" sections as current fact.
+- For the first project, see the [article editing guide](EDIT.md#editing-the-chest-x-ray-article) and [source images and results](DOCUMENTATION.md#figure-1-and-reported-results).
+- For the second project, see the [longitudinal article editing guide](EDIT.md#editing-the-longitudinal-thoracic-article) and [source and testing notes](DOCUMENTATION.md#longitudinal-thoracic-article).
+- For the third project, see the [heart disease editing guide](EDIT.md#editing-the-heart-disease-article) and [results and testing notes](DOCUMENTATION.md#heart-disease-article).
+- For About, use the [editing guide](EDIT.md#2-how-to-edit-the-about-section), [interaction overview](FULL_WEBSITE.md#about-card-interaction), and [implementation notes](DOCUMENTATION.md#about-flip-cards). Older sections of the development logs still describe earlier palettes, file lists, and limitations.
 - **`README.md`** is essentially empty.
 
 ## Known inconsistencies / open items

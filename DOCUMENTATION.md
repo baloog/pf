@@ -1,5 +1,7 @@
 # Day 1 — Cinematic AI Engineer Portfolio
 
+Sections 1–25 record the original landing page build. The [About flip cards](#about-flip-cards) entry documents a later update to the portfolio.
+
 ## 1. Project title
 
 Cinematic AI Engineer Portfolio — Day 1 Landing Page
@@ -264,3 +266,110 @@ Then open `http://localhost:8000`.
 - Add responsive image loading with `srcset`.
 - Improve keyboard navigation and focus styling.
 - Add more portfolio sections for skills, experience, and case studies.
+
+## About flip cards
+
+The **Professional summary** section now presents three illustrated buttons. A graduation cap represents education and skills, a briefcase represents work experience, and a game controller represents the start of Vignesh's coding journey. Each back contains its original paragraph. The illustrations are inline SVGs in [index.html](index.html), so they need no separate image files.
+
+### How a card flips
+
+1. Each `.about-card` starts with `aria-expanded="false"`. Its `aria-labelledby` and `aria-describedby` attributes point to the title and details. This gives the button an accessible name and description.
+2. In [script.js](script.js), `showDetails()` updates `aria-expanded` on the individual button. Mouse entry sets it to `true` and mouse exit sets it to `false`. The pointer handlers check for a mouse so a touch gesture cannot trigger a hover preview before the tap.
+3. A click, tap, Enter, or Space toggles the current state through the button's native click event. Escape restores the front of the focused card.
+4. In [style.css](style.css), the selector `.about-card[aria-expanded="true"] .about-card__inner` rotates the inner layer by 180 degrees over 600 milliseconds. The back starts at 180 degrees, so its text faces the reader when the flip finishes. Each face uses `backface-visibility: hidden` to hide mirrored text and artwork.
+
+### Why the layout stays steady
+
+The outer button keeps the same pointer target throughout the flip. Its existing `.card-reveal` animation moves the card into view on scroll. The inner layer handles rotation separately, so the two animations can run at the same time without overwriting each other's transforms.
+
+Both faces occupy the same CSS Grid cell and contribute to its height. The longer side determines how much space the card needs before it flips. This keeps the Education section below it in place when the details appear.
+
+With `prefers-reduced-motion: reduce`, the About section and its cards skip their entrance animations and switch faces immediately. The controls still work. See the [About editing guide](EDIT.md#2-how-to-edit-the-about-section) for the text IDs, styling controls, and checks after an edit.
+
+## Explainable chest X-ray article
+
+[What Is My AI Actually Looking At? Building an Explainable Chest X-Ray Classifier](projects/chest-xray-pipeline.html#article) is Vignesh Balaji Ravichandran's write-up of the four-class project. The first card on the homepage still opens the same URL. The existing banner, hero copy and portfolio links remain in place. The article replaces the short overview and its unfinished results and visuals.
+
+The [editing guide](EDIT.md#editing-the-chest-x-ray-article) lists the markup and files to change. Deployment uses the same static site with no build step.
+
+### Reading and navigation
+
+- The HTML contains the complete article, tables, two Python examples and four MathML equations. The pasted diagram styles were replaced with an HTML and CSS flowchart. The text and figures require no external rendering service.
+- The article stays visible independently of the homepage's scroll animation. A long article can be taller than the area required to trigger the original reveal effect.
+- [Shared article CSS](projects/project-article.css) keeps the reading column at most 45rem wide. The contents list sits beside it on desktop, moves above the copy at 920px and switches to two columns at 680px. The [first article's styles](projects/chest-xray-pipeline.css) place each results category above its four measurements below 581px and stack the scans vertically at 370px and below.
+- [Shared chapter navigation](projects/project-article.js) highlights the current section with `aria-current="location"`. Chapter links remain normal fragment links. The [opacity slider](projects/chest-xray-pipeline.js) remains hidden until its handler is ready, so a reader without JavaScript still sees the full comparison.
+
+### Figure 1 and reported results
+
+Both 299 × 299 images match files in [the author's GitHub snapshot](https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo/tree/4e231bdd108940c81bcdb6cc742b370ea8f4e888).
+
+| Figure layer | Local asset | Repository source |
+| --- | --- | --- |
+| Original scan | [COVID-95.png](assets/images/COVID-95.png) | [Original test input](https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo/blob/4e231bdd108940c81bcdb6cc742b370ea8f4e888/test/COVID-95.png) |
+| Heatmap and red box | [Existing project banner](assets/banner/chest-xray-pipeline.png) | [Saved Grad-CAM output](https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo/blob/4e231bdd108940c81bcdb6cc742b370ea8f4e888/outputs/predictions/COVID-95_masked_cam_abnormal.png) |
+
+The left image stays fixed. The slider fades the saved overlay over a second copy of the original image. At 0% both scans look identical. At 100% the right side shows the saved result. The slider changes display opacity only. It never runs inference or recalculates the activation threshold.
+
+The article cites the [COVID-19 Radiography Database](https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database) and the [project's results table](https://github.com/baloog/Chest_X-ray_Classsier_explainability_algo#results). The reported 94% accuracy refers to 4,234 validation images. The probability chart is illustrative. A red box indicates model activation, and the article retains the author's clinical validation caveat.
+
+## Longitudinal thoracic article
+
+[What Changed Between Two X-Rays?](projects/thoracic-progression.html#article) follows the four-class project. The existing homepage card and hero lead into the author's article on report mining, multilabel classification and progression over time. The article shares layout and chapter navigation with the earlier project. Its [page stylesheet](projects/thoracic-progression.css) and [page script](projects/thoracic-progression.js) handle the diagrams, responsive tables and examples. See [editing instructions](EDIT.md#editing-the-longitudinal-thoracic-article).
+
+### Data and editorial notes
+
+- The author's manuscript supplies the prose, tables, formulas, illustrative PyTorch example and workflow definitions. The closing editorial note concerned source verification, so it is recorded here separately from the public byline. The code illustrates the model setup. It was syntax-checked but was not run against clinical data or independently compared with each training script.
+- The [repository README](https://github.com/baloog/Thorasic_longitudinal) supports the cohort sizes, report counts, split, progression totals and resolution metrics. The individual classification AUROCs come from the author's supplied evaluation. Their mean is 0.7944. The highest reported resolution F1-score is 0.404 for pleural effusion. These metrics address different tasks. The chatbot's `proj-thoracic` answer now uses those two values and links to the article.
+- The [MIMIC-CXR dataset](https://physionet.org/content/mimic-cxr/) requires credentialed access. The page uses the existing project banner and the supplied illustrative and aggregate data. The examples run locally without requesting clinical records or running a model. The clinical validation disclaimer remains at the end of the article.
+- The six diagrams use selectable text and connectors drawn with inline SVG. Native MathML renders the six display equations. No client-side Markdown, Mermaid or math library is needed.
+
+### Checking the longitudinal article
+
+1. Open the second visible project in both themes. Confirm the original banner and single switch remain in place. Choose a chapter from the contents list. On screens up to 920px, open the collapsed list first.
+2. In [Scores over time](projects/thoracic-progression.html#time), use the slider to compare the hypothetical first study with studies 2 through 5. The respective differences should be −0.11, −0.29, −0.55 and −0.74. The separate [case study](projects/thoracic-progression.html#case) reports 0.915 to 0.239, a drop of 67.6 percentage points.
+3. In [Progression](projects/thoracic-progression.html#trajectories), hide studies 2 and 3. Patients A and C have the same endpoints. Restore the middle visits to reveal the recurrence for Patient C.
+4. With JavaScript disabled, confirm the full tables, article, diagrams and section anchors remain available. The optional slider and checkbox should be hidden.
+5. Check the first article's opacity slider after changing the shared assets. Ask the portfolio chatbot “What changed between two X-rays?” and follow its article link.
+
+The source comparison covered 17 tables with 346 cells, 69 workflow labels, the Python example, and the manuscript's headings and prose. Headless Chrome checks covered widths from 320 to 1440 pixels, both themes, the two comparisons, keyboard input, chapter links and the previous article. These are website and transcription checks. They do not independently validate the medical model.
+
+## Heart disease article
+
+[Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article) presents Vignesh Balaji Ravichandran's manuscript in 19 chapters. It has 12 tables, seven MathML equations, eight formatted Python examples and six diagrams drawn with HTML and CSS. The original project banner and shared theme switch remain above the article. The reading progress bar, chapter navigation and four shortcuts help readers return to individual examples. See [editing instructions](EDIT.md#editing-the-heart-disease-article).
+
+### Interpreting the results
+
+The manuscript describes binary classification using 13 features from 303 Cleveland records. It links to the [project repository](https://github.com/baloog/Heart_Disease_Prediction) and the [UCI dataset](https://archive.ics.uci.edu/dataset/45/heart+disease). The portfolio describes the separate Flask application. The examples run in the browser and neither collect patient measurements nor call a model.
+
+- The [baseline comparison](projects/heart-disease.html#model-comparison) converts the author's reported accuracies to counts on the 61-record test split. Random Forest gives 54 correct (88.52%, ROC-AUC 0.9453) and XGBoost gives 53 correct (86.89%, ROC-AUC 0.9394). The dots illustrate totals. Their positions do not identify individual records or show which predictions the models agreed on.
+- The [evaluation diagram](projects/heart-disease.html#split-demo) isolates a consequential detail. The search refitted the selected model on all 303 records before evaluation on 61 of those same records. The recorded 98.36% accuracy and 0.9957 ROC-AUC therefore cannot establish performance on unseen patients. The suggested split reserves 61 records before tuning and refits on 242. A new run is needed to measure its score.
+- The forest, threshold and calibration experiments use illustrative values. The matrix recomputes accuracy, precision, recall and F1 at a chosen cutoff. A dash indicates a zero denominator. The gauge compares a hypothetical group score with its observed positive fraction. Agreement in a single group cannot establish calibration across all scores.
+
+### Checking the heart disease article
+
+1. On the third project card and in the chatbot, follow the heart disease links. Verify the GitHub destination, the dark mode switch, and the direct links to individual chapters. Check both desktop and phone widths.
+2. Switch baselines, then select each feature filter. Expect 13 total, six numerical and seven categorical. In preprocessing, category 2 should highlight the vector 0, 0, 1, 0.
+3. In [the forest](projects/heart-disease.html#ensemble), changing the first tree from 60% to 100% moves the mean from 55% to 65%. Reset restores the original values.
+4. In [cross-validation](projects/heart-disease.html#folds), step through all five iterations. Each fold validates once. The 40 and 3,200 configuration presets produce 200 and 16,000 fits before refitting. Compare the two evaluation methods to see the overlap change from 61 to zero.
+5. In [the threshold experiment](projects/heart-disease.html#threshold), a cutoff of 0.50 gives eight true negatives, two false positives, two false negatives and eight true positives. Select a cell to highlight the matching examples. At 1.00, precision is undefined. In [the gauge](projects/heart-disease.html#gauge), matching the observed count to the score removes the initial 20 percentage point gap.
+6. Without JavaScript the text, diagrams, equations, tables and code remain available. Copy buttons appear where the Clipboard API is available. Long code lines scroll within the code blocks.
+
+The checks covered manuscript transcription, Python syntax, local references, both themes, keyboard input, navigation, all 101 cutoff values and Chrome layouts from 320 to 1440 pixels. The reported model results come from the author. Website testing did not reproduce the training experiments or establish clinical validity.
+
+## Project theme switch
+
+[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 15 detail pages, including the five pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
+
+The homepage button and project switches use the same `applyTheme()` function. A checked project switch means dark mode is active. The homepage retains its previous icon and button behavior. The `theme` preference is shared by pages on the same origin. The script restores it on load and browser history restoration, listens for changes in other tabs and allows a local choice if browser storage is unavailable.
+
+### Checking the article and theme switch
+
+Run `python -m http.server 8000 --bind 127.0.0.1` from the portfolio root and open [the local homepage](http://127.0.0.1:8000/index.html). Serving the files together gives them a shared origin for storage.
+
+1. Open the first project. Confirm the original banner appears, followed by one right-aligned switch and the article title and byline.
+2. Use Tab and Space to change the theme. Open another project, refresh it and return to the homepage. Check that the choice persists. Open the same site in a second tab and switch themes again.
+3. Jump to Results and Grad-CAM from the contents list. Check the highlighted link, equations and tables. The four dataset counts sum to 21,165, the validation counts sum to 4,234 and the illustrative probabilities sum to 100%.
+4. In Figure 1, use Home, End and the arrow keys on the range control. Confirm only the overlay changes and the displayed percentage follows the slider.
+5. Check phone and desktop widths in both themes. Look for clipped text, horizontal page scrolling and unreadable figure labels. Long Python lines scroll inside their own code blocks.
+
+Headless Chrome checks covered all 15 project switches, navigation, keyboard interaction, saved and blocked storage, cross-tab updates and article widths from 320 to 1440 pixels. Separate checks confirmed the original banner markup and image hashes, local links, section IDs and Python example syntax. These checks cover the website. They do not reproduce model training or establish clinical validity.

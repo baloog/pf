@@ -250,12 +250,53 @@ button {
   transition: transform var(--transition), background var(--transition);
 }
 
-.theme-toggle[aria-pressed="true"] .theme-toggle__thumb {
+.theme-toggle[aria-pressed="true"] .theme-toggle__thumb,
+.theme-toggle[aria-checked="true"] .theme-toggle__thumb {
   transform: translateX(20px);
 }
 
 .theme-toggle__icon {
   font-size: 0.9rem;
+}
+
+/* Use the existing space above each project's heading, below the banner. */
+.project-tools {
+  position: relative;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  z-index: 1;
+}
+
+.project-tools .theme-toggle {
+  position: absolute;
+  top: 16px;
+  right: 32px;
+  min-height: 44px;
+  padding-inline: 15px 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-color: var(--text-muted);
+}
+
+.project-tools .theme-toggle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.project-tools .theme-toggle__track { background: #d4d8e0; }
+.project-tools [aria-checked="true"] .theme-toggle__track { background: #8843d1; }
+
+/* The project banners retain a dark image overlay in both themes. */
+.light-mode #project-main .hero__content {
+  color: #fff;
+  --text-muted: #fff;
+  text-shadow: 0 1px 4px #101320, 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.light-mode #project-main .project-card__meta { color: #623796; }
+
+@media (max-width: 520px) {
+  .project-tools .theme-toggle { top: 12px; right: 20px; }
 }
 
 /* Header logo styling */
@@ -669,7 +710,7 @@ body:not(.light-mode) .project-card__meta {
   color: #cf98ff;
 }
 
-body:not(.light-mode) .about-card:hover,
+body:not(.light-mode) .about-card:hover .about-card__face,
 body:not(.light-mode) .timeline-card:hover,
 body:not(.light-mode) .experience-card:hover,
 body:not(.light-mode) .project-card:hover,
@@ -713,10 +754,10 @@ body:not(.light-mode) .contact-card:hover {
 }
 
 .about-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.about-card,
+.about-card__face,
 .timeline-card,
 .experience-card,
 .project-card,
@@ -732,12 +773,127 @@ body:not(.light-mode) .contact-card:hover {
   box-shadow: var(--shadow);
 }
 
-.about-card--accent {
-  background: var(--card-highlight);
+.about-card--accent .about-card__face {
+  background-color: var(--card-highlight);
 }
 
-body.light-mode .about-card--accent {
-  background: var(--card-bg);
+body.light-mode .about-card--accent .about-card__face {
+  background-color: var(--card-bg);
+}
+
+/* The button stays still during a flip, so the hover area never shrinks. */
+.about-card {
+  --art-color: #c084fc;
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--radius);
+  color: var(--text);
+  perspective: 1200px;
+}
+
+body.light-mode .about-card {
+  --art-color: #644591;
+}
+
+.about-card:focus-visible {
+  outline: 3px solid var(--art-color);
+  outline-offset: 5px;
+}
+
+/* Both faces size the same grid cell, including when text wraps or zooms. */
+.about-card__inner {
+  display: grid;
+  min-height: 16rem;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.about-card[aria-expanded="true"] .about-card__inner,
+.about-card__back {
+  transform: rotateY(180deg);
+}
+
+.about-card__face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.about-card__front {
+  align-items: center;
+  background-image: radial-gradient(ellipse at 50% 38%, var(--bg-glow), transparent 65%);
+}
+
+.about-card__art {
+  width: 7.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--art-color);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-card__tint {
+  fill: currentColor;
+  fill-opacity: 0.13;
+}
+
+.about-card__spark {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.about-card__title {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.about-card__hint {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.about-card__hint::after {
+  content: "Tap to flip";
+}
+
+@media (hover: hover) {
+  .about-card__hint::after {
+    content: "Hover to flip";
+  }
+}
+
+.about-card:focus-visible .about-card__hint::after {
+  content: "Press Enter to flip";
+}
+
+.about-card__back {
+  text-align: left;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #about.reveal-on-scroll,
+  .about-card__inner {
+    transition: none;
+  }
+
+  .about-card.card-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .timeline {
@@ -1306,8 +1462,13 @@ body.light-mode .contact-glow-active::after {
   }
 }
 
+@media (max-width: 960px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 1100px) {
-  .about-grid,
   .experience-grid,
   .skill-grid,
   .achievement-grid,
@@ -1492,23 +1653,7 @@ body.light-mode .contact-glow-active::after {
   background: linear-gradient(135deg, rgba(138, 0, 255, 0.18), rgba(59, 0, 102, 0.18));
   border-bottom: 1px solid var(--border);
 }
-.faqbot-head__title { display: flex; flex-direction: column; gap: 3px; }
-.faqbot-head__title strong { font-size: 13.5px; color: var(--text); }
-.faqbot-head__title span {
-  font-size: 10px;
-  letter-spacing: 0.03em;
-  color: #3CE0C0;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.faqbot-head__title span::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #3CE0C0;
-}
+.faqbot-head__title { font-size: 13.5px; color: var(--text); }
 .faqbot-close {
   background: none;
   border: none;

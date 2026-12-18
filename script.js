@@ -22,39 +22,85 @@ document.addEventListener('DOMContentLoaded', function () {
     navToggle.addEventListener('click', toggleNavigation);
   }
 
-  // Theme switch uses localStorage so the browser remembers the user's choice.
-  // CSS variables are updated by adding or removing the body.light-mode class.
-  const themeToggle = document.querySelector('.theme-toggle');
-  const storedTheme = localStorage.getItem('theme');
-
-  function applyTheme(theme) {
-    if (theme === 'light') {
-      body.classList.add('light-mode');
-      body.classList.remove('dark-mode');
-      if (themeToggle) {
-        themeToggle.setAttribute('aria-pressed', 'true');
-        themeToggle.setAttribute('aria-label', 'Switch to dark mode');
-        themeToggle.querySelector('.theme-toggle__icon').textContent = '☀️';
-      }
-    } else {
-      body.classList.remove('light-mode');
-      body.classList.add('dark-mode');
-      if (themeToggle) {
-        themeToggle.setAttribute('aria-pressed', 'false');
-        themeToggle.setAttribute('aria-label', 'Switch to light mode');
-        themeToggle.querySelector('.theme-toggle__icon').textContent = '🌙';
-      }
+  // Only a mouse previews on hover. Touch and keyboard use native button clicks.
+  document.querySelectorAll('#about .about-card').forEach(function (card) {
+    function showDetails(visible) {
+      card.setAttribute('aria-expanded', String(visible));
     }
-    localStorage.setItem('theme', theme);
+
+    card.addEventListener('pointerenter', function (event) {
+      if (event.pointerType === 'mouse') showDetails(true);
+    });
+    card.addEventListener('pointerleave', function (event) {
+      if (event.pointerType === 'mouse') showDetails(false);
+    });
+    card.addEventListener('click', function () {
+      showDetails(card.getAttribute('aria-expanded') !== 'true');
+    });
+    card.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') showDetails(false);
+    });
+  });
+
+  // All project pages share the same banner structure. Keep the switch outside its overlay
+  // and outside the scroll-reveal animation on the section that follows it.
+  const projectHero = document.querySelector('#project-main > .hero');
+  if (projectHero) {
+    projectHero.insertAdjacentHTML('afterend', `
+      <div class="project-tools">
+        <button class="theme-toggle" type="button" role="switch" aria-checked="true">
+          Dark mode
+          <span class="theme-toggle__track" aria-hidden="true">
+            <span class="theme-toggle__thumb"></span>
+          </span>
+        </button>
+      </div>`);
   }
 
-  const initialTheme = storedTheme === 'light' ? 'light' : 'dark';
-  applyTheme(initialTheme);
+  const themeToggle = document.querySelector('.theme-toggle');
+
+  function applyTheme(theme) {
+    const light = theme === 'light';
+    body.classList.toggle('light-mode', light);
+    body.classList.toggle('dark-mode', !light);
+    if (!themeToggle) return;
+    if (projectHero) {
+      themeToggle.setAttribute('aria-checked', String(!light));
+    } else {
+      themeToggle.setAttribute('aria-pressed', String(light));
+      themeToggle.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+      themeToggle.querySelector('.theme-toggle__icon').textContent = light ? '☀️' : '🌙';
+    }
+  }
+
+  function restoreTheme() {
+    let theme;
+    try {
+      theme = localStorage.getItem('theme');
+    } catch {
+      // Keep an in-page choice when the browser blocks storage.
+      theme = body.classList.contains('light-mode') ? 'light' : 'dark';
+    }
+    applyTheme(theme);
+  }
+
+  restoreTheme();
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) restoreTheme();
+  });
+  window.addEventListener('storage', function (event) {
+    if (event.key === 'theme') applyTheme(event.newValue);
+  });
 
   if (themeToggle) {
     themeToggle.addEventListener('click', function () {
       const nextTheme = body.classList.contains('light-mode') ? 'dark' : 'light';
       applyTheme(nextTheme);
+      try {
+        localStorage.setItem('theme', nextTheme);
+      } catch {
+        // Apply the choice for this visit even if it cannot be saved.
+      }
     });
   }
 

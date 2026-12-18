@@ -14,18 +14,22 @@ and provides a resume download point with contact links.
 
 ## 3. Content source explanation
 
-All content was created from the resume details provided by the user.
+The portfolio draws on the author's resume and project write-ups.
 It includes real experiences, academic history, project descriptions, skills, and volunteer contributions.
 No external or fabricated resume data was added beyond the provided specification.
 
 ## 4. Full section breakdown
 
 - Hero: Cinematic landing section with a portrait background, headline, intro, and CTA buttons.
-- About: Professional summary emphasizing Vignesh's academic and applied AI background.
+- **About** presents three flip cards under **Professional summary**. Visitors can explore **Education & skills**, **Work experience**, and **My coding journey** in any order. Each card opens independently.
 - Education: Academic timeline entries for Quinnipiac University and SCSVMV University.
-- Experience: Role cards for Goaira, Ijona, Amazon, and Exela SourceHov.
+- **Experience** opens with the volunteer AI Research Assistant role at Quinnipiac University (August 2024 – June 2026). The entry covers work with faculty on chest X-ray analysis, disease progression, and heart disease severity prediction. After Goaira, Amazon, and Ijona, the timeline ends with the Java IoT Developer role at Infogro Technologies in Chennai (March 2018 – April 2020). It covers sensor data collection, motor control, and testing robotic prototypes with Raspberry Pi and Arduino.
 - Projects: Cinematic project cards covering medical AI pipelines, healthcare ML, mental health modeling, AI research, mobile apps, voice assistants, and conservation mapping.
 - Project cards now include clickable banner images, consistent theme support, and dedicated detail pages in the `projects/` folder.
+- The first project opens [the explainable chest X-ray article](projects/chest-xray-pipeline.html#article). Its contents list links to the data, methods, validation results, Grad-CAM comparison, pipeline diagram and reflections.
+- The second project opens [What Changed Between Two X-Rays?](projects/thoracic-progression.html#article). Readers can compare model scores from five studies and see how intermediate visits change the interpretation of a patient's history.
+- The third project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Compare baseline models, change a decision threshold and explore why refitting on the full dataset affects the recorded score.
+- Each project has a **Dark mode** switch below the banner on the right. It shares the homepage preference. See [theme behavior](DOCUMENTATION.md#project-theme-switch).
 - Skills: Categorized technical skill cards for languages, frameworks, web development, databases, tools, and concepts.
 - Certifications & Workshops: Included as part of achievement and community-related mentions.
 - Leadership & Achievements: Awards, sports leadership, and recognition are presented in organized cards.
@@ -39,6 +43,7 @@ No external or fabricated resume data was added beyond the provided specificatio
 assets/
   images/
     profile.png
+    COVID-95.png
   resume/
     (placeholder path for Vignesh_Balaji_Resume.pdf)
   banner/
@@ -53,10 +58,18 @@ assets/
     talk-mail.png
     animal-logging-map.png
 projects/
+  project-article.css
+  project-article.js
   chest-xray-pipeline.html
+  chest-xray-pipeline.css
+  chest-xray-pipeline.js
   tb-normal-classifier.html
   thoracic-progression.html
+  thoracic-progression.css
+  thoracic-progression.js
   heart-disease.html
+  heart-disease.css
+  heart-disease.js
   project4lonely.html
   project4lonely-update.html
   llm-time-series.html
@@ -77,7 +90,7 @@ The page uses semantic structure for accessibility and maintainability:
 - `<main>` to contain all portfolio sections.
 - `<section>` tags identify discrete content regions.
 - `<article>` elements organize project and experience cards.
-- Buttons and links use anchors for smooth internal navigation.
+- Anchor links provide smooth internal navigation. Each About card uses a native `<button type="button">` with an illustrated front and a text back.
 
 Each section is labeled with an `id` matching the navbar links.
 This allows smooth scrolling and active navigation highlighting.
@@ -102,6 +115,7 @@ It handles:
 - smooth scrolling for internal anchors
 - active navbar highlighting using IntersectionObserver
 - reveal animations when sections enter the viewport
+- mouse previews, click and tap toggles, and keyboard controls for the About cards
 - hero image load error detection with console debugging
 
 This architecture keeps the site interactive without relying on external dependencies.
@@ -137,7 +151,8 @@ Accent colors are used sparingly for buttons, labels, and subtle highlights.
 ## 12. Responsive design explanation
 
 The site is responsive across desktop, tablet, and mobile viewports.
-Breakpoints at 1100px, 900px, 680px, and 520px adjust layout structures.
+The About cards share one row above `960px` and stack in one column at `960px` and below.
+Other sections use breakpoints at 1100px, 900px, 680px, and 520px.
 Cards stack vertically on smaller screens, navigation becomes mobile-friendly,
 and hero image behavior changes to preserve the subject.
 
@@ -151,6 +166,12 @@ Animations are designed to be smooth and premium:
 
 Reveal animations are triggered only once per section for a polished experience.
 
+### About card interaction
+
+Hovering over a card reveals its paragraph with a 600 ms flip. Moving the mouse away restores the illustration. A click or tap toggles the visible side. Both faces reserve space in the same grid cell, so revealing a longer paragraph keeps the surrounding layout steady.
+
+The outer button handles the initial scroll reveal. An inner layer rotates each time the visitor flips the card. The [implementation notes](DOCUMENTATION.md#about-flip-cards) explain how these animations work together.
+
 ## 14. Accessibility notes
 
 Accessibility features include:
@@ -160,7 +181,7 @@ Accessibility features include:
 - aria labels for navigation and scroll cues
 - smooth scrolling with anchor links
 
-The site avoids overwhelming animation and keeps text contrast strong.
+In About, Tab moves focus between the cards. A visible outline and a keyboard hint identify the focused card. Enter or Space flips it, and Escape brings back the front. Visitors who prefer reduced motion see the change immediately.
 
 ## 15. GitHub workflow
 
@@ -194,7 +215,6 @@ Static HTML/CSS/JS sites require no build command.
 - Add an interactive contact form.
 - Add project modal details or case study pages.
 - Include performance optimizations and lazy-loaded assets.
-- Add dark/light theme toggle.
 - Convert to a component-based React app later.
 
 ## 19. Learning notes for beginners
@@ -213,3 +233,7 @@ This project demonstrates:
 - Implemented smooth navigation and section reveal animations.
 - Created two documentation files to support future edits.
 - Preserved a focused visual design with strong dark tones and subtle accents.
+- Converted the three About paragraphs into [editable flip cards](EDIT.md#2-how-to-edit-the-about-section), preserving the original wording and support for both themes.
+- Added the [chest X-ray blog and image comparison](EDIT.md#editing-the-chest-x-ray-article) and the shared project switch. [Implementation and testing notes](DOCUMENTATION.md#explainable-chest-x-ray-article) include the sources for both images.
+- Added the [longitudinal research article](EDIT.md#editing-the-longitudinal-thoracic-article), two interactive study comparisons and six workflow diagrams. Both articles share reading styles and section navigation. The chatbot now reports separate classification and resolution metrics for this project.
+- Added the [heart disease case study](EDIT.md#editing-the-heart-disease-article) with eight interactive examples. The homepage and chatbot use the manuscript’s binary classification results and explain the evaluation leakage.
