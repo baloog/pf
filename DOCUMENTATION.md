@@ -356,6 +356,58 @@ The manuscript describes binary classification using 13 features from 303 Clevel
 
 The checks covered manuscript transcription, Python syntax, local references, both themes, keyboard input, navigation, all 101 cutoff values and Chrome layouts from 320 to 1440 pixels. The reported model results come from the author. Website testing did not reproduce the training experiments or establish clinical validity.
 
+## TimeLess article
+
+[I Built an AI App That Tells Me to Put My Phone Down](projects/unhack.html#article) is the seventh visible project. The homepage, chatbot and article identify the screen-time coach as TimeLess. The article retains the [original banner](assets/banner/unhack.png), the existing URL and the [hackathon repository](https://github.com/baloog/timeless_unhhackapp). See the [editing guide](EDIT.md#editing-the-timeless-article).
+
+### What the examples show
+
+The author’s manuscript supplies the 23 chapters, 15 tables, six Dart excerpts, live timer equation, seven workflows and reminder messages. The diagrams use selectable HTML text, and the equation uses MathML. The article shares the other project pages’ typography and palettes. TimeLess and Heart Disease also share a reading progress bar, mobile chapter menu and code-copy buttons.
+
+The website illustrates the prototype using the manuscript’s sample data. It does not monitor devices, store activity, request notification access or send usage information to an external service. The phone app supports manually saving completed sessions to Supabase. Reliable continuous background tracking, predictive alerts and a controlled effectiveness study are future work.
+
+| Example | What to check |
+| --- | --- |
+| [Daily limit](projects/unhack.html#coach) | Set the timer to 10, 21 and 30 minutes. A 30-minute allowance triggers an early reminder at 70% and a stronger one at 100%. Turn off the limit to keep tracking without alerts. |
+| [Session replay](projects/unhack.html#replay) | At 9:50 AM, Instagram has 12 completed minutes and eight active minutes for a live total of 20. At a switch, the replay shows the outgoing app immediately before its session closes. |
+| [Duplicate alerts](projects/unhack.html#alert-demo) | Step through the checks around 21 and 30 minutes. Only the first check at each threshold sends a reminder. The middle jump skips the quiet interval. |
+| [Voice preview](projects/unhack.html#listen) | The [early reminder](assets/audio/timeless-near.wav) and [limit reminder](assets/audio/timeless-over.wav) were generated offline with Microsoft Zira. The app uses ElevenLabs. The clips play only on request and starting one pauses the other. |
+| [Weekly chart](projects/unhack.html#weekly) | Switch between hours and percentage shares. The five example apps total 26 hours. Instagram’s 9 hours and 15 minutes account for 35.6%. |
+| [Visit frequency](projects/unhack.html#visit-demo) | Four visits average 30 minutes each. Forty visits average three minutes each. Both examples total two hours. |
+| [Weekly savings](projects/unhack.html#savings) | Saving 20 minutes each day frees 2 hours and 20 minutes across a week. The illustrative Instagram total falls to 6 hours and 55 minutes. |
+
+### Checking the TimeLess article
+
+Open the homepage project card, ask the chatbot about TimeLess, and test the GitHub link. Check both themes, chapter links, keyboard navigation, the code buttons and narrow layouts. With scripts disabled, the prose, tables, diagrams, Dart examples and equation remain readable. The audio players still work, and the script-powered controls stay hidden.
+
+The source check compares the manuscript’s prose, table cells and Dart excerpts with the page. Browser tests cover the examples, including browser playback of both local clips and switching between them. They do not compile the Flutter app or measure behavioral outcomes.
+
+## Talk Mail article
+
+[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the eighth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
+
+The manuscript describes a hackathon prototype that combines browser speech features with an Express backend, an AI service and localStorage. The portfolio runs its examples entirely in the browser using prepared text and local audio. It never requests microphone access, calls the prototype’s endpoints, signs into an inbox, sends mail or creates calendar events. Refreshing the article clears the practice drafts and demo Sent folder. The portfolio still remembers the reader’s theme preference.
+
+### Layout and examples
+
+The page uses the same reading column, contents menu, reading progress and code controls as TimeLess. Its 25 chapters include nine tables, eight code or prompt examples and ten diagrams. The diagrams use HTML and [shared styles](projects/project-article.css) in place of the pasted Mermaid styles. The [article stylesheet](projects/talk-mail.css) handles the conversation, inbox and meeting views. [Article JavaScript](projects/talk-mail.js) adds the following interactions.
+
+| Example | What to check |
+| --- | --- |
+| [Opening messages](projects/talk-mail.html#idea) | Play Sarah’s email, the instruction and the prepared draft. Starting another clip pauses the first. |
+| [Conversation](projects/talk-mail.html#listen) | Select any of the seven lines with a pointer or keyboard. The player jumps to that speaker and highlights the current line as playback continues. |
+| [Practice inbox](projects/talk-mail.html#practice-inbox) | Edit the reply to Sarah, switch to the interview thread and return. Each thread keeps its draft. Test restoring the sample, saving to demo Sent, clearing the folder and refreshing. Empty replies cannot be saved. |
+| [Conversation state](projects/talk-mail.html#state-demo) | Compare how “Yes” is interpreted during confirmation, dictation and meeting entry. |
+| [Reply review](projects/talk-mail.html#reply-instruction) | Try both choices. Only B preserves the uncertainty about Friday. |
+| [Meeting preview](projects/talk-mail.html#meeting-preview) | Inspect the JSON for both requests. Sarah’s relative date stays unresolved. John’s request specifies March 15, 2027 at 10 AM. |
+| [Failure handling](projects/talk-mail.html#failure-demo) | Select each of the seven errors. Each message illustrates a possible recovery action. |
+
+### Audio and verification
+
+The four WAV files in [assets/audio](assets/audio) were synthesized offline with Microsoft Zira and David using the article’s text. The conversation uses separate voices for the assistant and user. Playback starts on request. If a static host cannot seek within the audio file, selecting a line loads a seekable copy of the same conversation clip in memory. No third-party audio service is needed.
+
+Check the card and chatbot links, the shared theme preference, narrow screens, chapter navigation, audio playback and the interactions above. Without JavaScript the full text, transcript, diagrams, tables, code and native audio controls remain available. See the [editing guide](EDIT.md#editing-the-talk-mail-article) for the links between source text and examples. These checks cover the portfolio page only. The original application and its backend run separately.
+
 ## Project theme switch
 
 [Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 15 detail pages, including the five pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.

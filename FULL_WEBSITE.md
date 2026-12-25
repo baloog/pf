@@ -23,12 +23,14 @@ No external or fabricated resume data was added beyond the provided specificatio
 - Hero: Cinematic landing section with a portrait background, headline, intro, and CTA buttons.
 - **About** presents three flip cards under **Professional summary**. Visitors can explore **Education & skills**, **Work experience**, and **My coding journey** in any order. Each card opens independently.
 - Education: Academic timeline entries for Quinnipiac University and SCSVMV University.
-- **Experience** opens with the volunteer AI Research Assistant role at Quinnipiac University (August 2024 – June 2026). The entry covers work with faculty on chest X-ray analysis, disease progression, and heart disease severity prediction. After Goaira, Amazon, and Ijona, the timeline ends with the Java IoT Developer role at Infogro Technologies in Chennai (March 2018 – April 2020). It covers sensor data collection, motor control, and testing robotic prototypes with Raspberry Pi and Arduino.
+- **Experience** opens with the volunteer AI Research Assistant role at Quinnipiac University (August 2024 – June 2026). The entry covers work with faculty on chest X-ray analysis, disease progression, and heart disease severity prediction. Roles at Goaira, Amazon, and Ijona follow. The Java IoT Developer role at Infogro Technologies in Chennai (March 2018 – April 2020) covers sensor data collection and robotics with Raspberry Pi and Arduino. The final entry, Android Application Developer at Green Technologies in Chennai (December 2016 – January 2018), covers Java development, production debugging, automated and device testing, APK releases, and documentation maintenance.
 - Projects: Cinematic project cards covering medical AI pipelines, healthcare ML, mental health modeling, AI research, mobile apps, voice assistants, and conservation mapping.
 - Project cards now include clickable banner images, consistent theme support, and dedicated detail pages in the `projects/` folder.
 - The first project opens [the explainable chest X-ray article](projects/chest-xray-pipeline.html#article). Its contents list links to the data, methods, validation results, Grad-CAM comparison, pipeline diagram and reflections.
 - The second project opens [What Changed Between Two X-Rays?](projects/thoracic-progression.html#article). Readers can compare model scores from five studies and see how intermediate visits change the interpretation of a patient's history.
 - The third project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Compare baseline models, change a decision threshold and explore why refitting on the full dataset affects the recorded score.
+- The seventh project opens [TimeLess](projects/unhack.html#article). Try the 30-minute limit, replay an hour of app usage and explore a 26-hour week. [Editing and testing notes](DOCUMENTATION.md#timeless-article) cover the local voice preview and the prototype’s limits.
+- The eighth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
 - Each project has a **Dark mode** switch below the banner on the right. It shares the homepage preference. See [theme behavior](DOCUMENTATION.md#project-theme-switch).
 - Skills: Categorized technical skill cards for languages, frameworks, web development, databases, tools, and concepts.
 - Certifications & Workshops: Included as part of achievement and community-related mentions.
@@ -46,6 +48,13 @@ assets/
     COVID-95.png
   resume/
     (placeholder path for Vignesh_Balaji_Resume.pdf)
+  audio/
+    timeless-near.wav
+    timeless-over.wav
+    talk-mail-inbox.wav
+    talk-mail-instruction.wav
+    talk-mail-draft.wav
+    talk-mail-conversation.wav
   banner/
     chest-xray-pipeline.png
     tb-normal-classifier.png
@@ -74,7 +83,11 @@ projects/
   project4lonely-update.html
   llm-time-series.html
   unhack.html
+  unhack.css
+  unhack.js
   talk-mail.html
+  talk-mail.css
+  talk-mail.js
   animal-logging-map.html
 index.html
 style.css
@@ -237,3 +250,4 @@ This project demonstrates:
 - Added the [chest X-ray blog and image comparison](EDIT.md#editing-the-chest-x-ray-article) and the shared project switch. [Implementation and testing notes](DOCUMENTATION.md#explainable-chest-x-ray-article) include the sources for both images.
 - Added the [longitudinal research article](EDIT.md#editing-the-longitudinal-thoracic-article), two interactive study comparisons and six workflow diagrams. Both articles share reading styles and section navigation. The chatbot now reports separate classification and resolution metrics for this project.
 - Added the [heart disease case study](EDIT.md#editing-the-heart-disease-article) with eight interactive examples. The homepage and chatbot use the manuscript’s binary classification results and explain the evaluation leakage.
+- Added the [Talk Mail article](EDIT.md#editing-the-talk-mail-article) with a synchronized transcript, ten workflow diagrams and interactive examples. The project card and chatbot describe the simulated inbox.

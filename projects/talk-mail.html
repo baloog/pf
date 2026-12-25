@@ -3,10 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mail_Hack / Talk Mail | Portfolio</title>
-    <meta name="description" content="Project detail page for Mail_Hack / Talk Mail." />
+    <title>What If You Could Talk to Your Inbox? | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="How I built Talk Mail, a voice-first email assistant that reads emails aloud, turns spoken instructions into professional replies, and schedules meetings using natural language." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="talk-mail.css" />
     <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="talk-mail.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#project-main">Skip to project content</a>
@@ -23,40 +28,1023 @@
           <p class="hero__headline">An AI-powered mail assistant web app with voice interaction, AI replies, meeting extraction, and local mail workflows.</p>
         </div>
       </section>
-      <section class="section section--soft reveal-on-scroll">
-        <div class="section__header">
-          <span class="section__eyebrow">Project</span>
-          <h2>Project overview</h2>
-        </div>
-        <article class="project-card">
-          <div class="project-card__meta">Full Stack AI App / Voice Assistant</div>
-          <p class="project-card__summary">Created an AI-powered mail assistant web app with voice interaction, AI-generated replies, meeting extraction, and local mail/meeting workflows.</p>
-          <p class="project-card__tech">HTML • CSS • JavaScript • Node.js • OpenAI API • Speech Recognition • Text-to-Speech</p>
-          <h3>Highlights</h3>
-          <ul class="project-card__highlights">
-            <li>Built inbox and sent mail UI with compose modal.</li>
-            <li>Added browser text-to-speech for reading emails aloud.</li>
-            <li>Added browser speech recognition for voice replies and meeting inputs.</li>
-            <li>Created AI-generated email reply flow through backend route /generate-reply.</li>
-            <li>Created AI meeting extraction through backend route /schedule-meeting.</li>
-            <li>Stored local meetings and sent messages using localStorage.</li>
-          </ul>
-          <h3>Problem Statement</h3>
-          <p>This project aims to make email management more accessible with voice and AI-enabled workflows.</p>
-          <h3>Methodology</h3>
-          <p>Use browser speech recognition, text-to-speech, and backend routes to generate replies and extract meeting details.</p>
-          <h3>Results</h3>
-          <p>Placeholder for voice interaction tests, reply quality, and meeting extraction accuracy.</p>
-          <h3>Visuals</h3>
-          <p>Placeholder for email UI screens, voice flow, and meeting extraction examples.</p>
-          <h3>GitHub / Demo Link</h3>
-          <p>Placeholder for the repository or live demo URL.</p>
-          <div class="project-card__actions">
-            <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
-            <a class="btn btn--outline" href="#">GitHub / Demo Link</a>
+      <article class="section section--soft mail-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Full Stack AI / Voice Assistant</span>
+          <h2 id="article-title">What If You Could Talk to Your Inbox?</h2>
+          <p class="story-deck">How I built Talk Mail, a voice-first email assistant that reads emails aloud, turns spoken instructions into professional replies, and schedules meetings using natural language.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#idea">The idea</a></li>
+                <li><a href="#motivation">Why voice?</a></li>
+                <li><a href="#conversation">The conversation</a></li>
+                <li><a href="#stack">Technology stack</a></li>
+                <li><a href="#architecture">System design</a></li>
+                <li><a href="#inbox">The inbox</a></li>
+                <li><a href="#narration">Reading aloud</a></li>
+                <li><a href="#recognition">Speech recognition</a></li>
+                <li><a href="#state">Conversation state</a></li>
+                <li><a href="#microphone">Microphone cues</a></li>
+                <li><a href="#replies">Spoken replies</a></li>
+                <li><a href="#reply-api">Reply endpoint</a></li>
+                <li><a href="#prompts">Preserving intent</a></li>
+                <li><a href="#scheduling">Meeting requests</a></li>
+                <li><a href="#extraction">Extracting details</a></li>
+                <li><a href="#confirmation">Confirmations</a></li>
+                <li><a href="#debugging">A scheduling bug</a></li>
+                <li><a href="#storage">Browser storage</a></li>
+                <li><a href="#failures">Handling failures</a></li>
+                <li><a href="#system">Full architecture</a></li>
+                <li><a href="#use-cases">Use cases</a></li>
+                <li><a href="#future">What comes next</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#conclusion">Final thoughts</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+
+          <div class="story-copy">
+            <div id="idea">
+              <p>Imagine opening your inbox on a Monday morning and finding an email that says:</p>
+              <figure class="mail-sample">
+                <figcaption><span class="mail-avatar" aria-hidden="true">S</span><span><strong>Sarah</strong><small>Project discussion</small></span></figcaption>
+                <div class="message-body" id="sarah-body">
+                  <p>Hi Vignesh,</p>
+                  <p>Thanks for sharing your availability. Would you be available this Thursday at 2 PM for a quick discussion about the project?</p>
+                  <p>Best,<br />Sarah</p>
+                </div>
+                <audio controls preload="metadata" src="../assets/audio/talk-mail-inbox.wav" aria-label="Listen to Project discussion" aria-describedby="sarah-body"></audio>
+              </figure>
+              <p>You already know what you want to say.</p>
+              <figure class="mail-sample is-spoken">
+                <figcaption><span class="mail-avatar" aria-hidden="true">Y</span><span><strong>You</strong><small>Spoken instruction</small></span></figcaption>
+                <div class="message-body" id="sarah-task">
+                  <p>Yeah, Thursday works for me. Ask her to send the meeting link.</p>
+                </div>
+                <audio controls preload="metadata" src="../assets/audio/talk-mail-instruction.wav" aria-label="Listen to Spoken instruction" aria-describedby="sarah-task"></audio>
+              </figure>
+              <p>But what you actually end up typing looks something like this.</p>
+              <figure class="mail-sample">
+                <figcaption><span class="mail-avatar" aria-hidden="true">V</span><span><strong>Vignesh</strong><small>Draft reply</small></span></figcaption>
+                <div class="message-body" id="sarah-reply">
+                  <p>Hi Sarah,</p>
+                  <p>Thursday at 2 PM works perfectly for me. Could you please share the meeting link when you get a chance?</p>
+                  <p>Looking forward to our discussion.</p>
+                  <p>Best,<br />Vignesh</p>
+                </div>
+                <audio controls preload="metadata" src="../assets/audio/talk-mail-draft.wav" aria-label="Listen to Draft reply" aria-describedby="sarah-reply"></audio>
+              </figure>
+              <p>The interesting part is that you had already figured out the entire response within a few seconds.</p>
+              <p>Everything that followed was mostly formatting, choosing the right words, maintaining a professional tone, and making sure the email sounded appropriate.</p>
+              <p>I started thinking about how frequently we repeat this process throughout the day.</p>
+              <p class="story-question">What if I could simply tell my inbox what I wanted to communicate and let the application handle the rest?</p>
+              <p>That question became the starting point for Talk Mail, a hackathon project where I explored how voice recognition, natural language processing, and generative AI could work together to create a more conversational email experience.</p>
+              <nav class="experiment-links" hidden aria-label="Jump to Talk Mail examples">
+                <a href="#conversation">Hear the conversation</a>
+                <a href="#practice-inbox">Try the inbox</a>
+                <a href="#reply-instruction">Review a draft</a>
+                <a href="#meeting-preview">Explore a meeting</a>
+              </nav>
+            </div>
+
+            <section id="motivation">
+              <h3>Why I wanted to build a voice-first email application</h3>
+              <p>I've spent a considerable amount of time writing emails while applying for jobs, communicating with recruiters, scheduling interviews, collaborating on projects, and working through academic research.</p>
+              <p>One pattern I kept noticing was how repetitive these interactions could become.</p>
+              <p>Confirming availability. Following up on an application. Requesting a meeting. Acknowledging an update. Rescheduling a conversation.</p>
+              <p>Most of these emails require very little time to decide what to say. The additional effort goes into converting that thought into a well-written message.</p>
+              <p>Generative AI has already made this process considerably easier.</p>
+              <p>You can copy an email into an AI assistant, explain what you want to communicate, generate a response, copy it back into your inbox, and send it.</p>
+              <p>But there are still several steps involved.</p>
+              <p>I was more interested in what would happen if the AI assistant was already part of the email application.</p>
+              <p class="story-question">What if the entire interaction could happen through a conversation?</p>
+              <ul>
+                <li>Read my latest email.</li>
+                <li>Tell me who sent it.</li>
+                <li>Ask me whether I want to reply.</li>
+                <li>Listen to my response.</li>
+                <li>Convert it into a professional email.</li>
+                <li>Help me schedule a meeting if necessary.</li>
+              </ul>
+              <p>That was the experience I wanted to build.</p>
+            </section>
+
+            <section id="conversation">
+              <h3>Starting with a simple interaction</h3>
+              <p>Before choosing a technology stack or designing the interface, I imagined a conversation between the user and the application.</p>
+              <figure class="mail-demo conversation-player" id="listen">
+                <figcaption>Listen to the exchange</figcaption>
+                <audio controls preload="metadata" src="../assets/audio/talk-mail-conversation.wav" aria-label="Conversation between Talk Mail and the user" aria-describedby="dialogue"></audio>
+                <p class="mail-note">The voices in these examples were synthesized offline. <span class="seek-note" hidden>Select any line to play from there.</span></p>
+                <ol id="dialogue">
+                  <li data-at="0" class="assistant-line"><span class="turn"><b>Talk Mail</b><span>You have a new email from Sarah regarding your upcoming project discussion.</span></span></li>
+                  <li data-at="4.454" class="person"><span class="turn"><b>User</b><span>Read it.</span></span></li>
+                  <li data-at="5.798" class="assistant-line"><span class="turn"><b>Talk Mail</b><span>Hi Vignesh, would you be available this Thursday at 2 PM to discuss the project?</span></span></li>
+                  <li data-at="10.752" class="assistant-line"><span class="turn"><b>Talk Mail</b><span>Would you like to reply?</span></span></li>
+                  <li data-at="12.681" class="person"><span class="turn"><b>User</b><span>Yes.</span></span></li>
+                  <li data-at="14.01" class="assistant-line"><span class="turn"><b>Talk Mail</b><span>What would you like to say?</span></span></li>
+                  <li data-at="15.94" class="person"><span class="turn"><b>User</b><span>Tell her Thursday works for me and ask her to share the meeting link.</span></span></li>
+                </ol>
+              </figure>
+              <p>From there, the application would generate an appropriately formatted response using the original email and the user's instructions.</p>
+              <p>Although this interaction sounds relatively straightforward, implementing it required several independent technologies to work together.</p>
+              <p>The application needed to understand speech, maintain conversational state, identify which email was being discussed, communicate with an AI model, process asynchronous responses, and update the interface.</p>
+              <p>That became the central engineering challenge of the project.</p>
+            </section>
+
+            <section id="stack">
+              <h3>Choosing the technology stack</h3>
+              <p>Since I was building this application during a hackathon, I wanted to minimize the amount of time spent configuring infrastructure.</p>
+              <p>I decided to develop the entire application using JavaScript across both the frontend and backend.</p>
+              <div class="story-table">
+                <table aria-label="Technologies used in Talk Mail">
+                  <thead>
+                    <tr><th scope="col">Technology</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">HTML5</th><td>Application structure</td></tr>
+                    <tr><th scope="row">CSS3</th><td>Dark-mode interface and responsive layouts</td></tr>
+                    <tr><th scope="row">JavaScript</th><td>Application logic and interaction management</td></tr>
+                    <tr><th scope="row">Node.js</th><td>Backend runtime</td></tr>
+                    <tr><th scope="row">Express.js</th><td>REST API development</td></tr>
+                    <tr><th scope="row">OpenAI API</th><td>Reply generation and meeting extraction</td></tr>
+                    <tr><th scope="row">Web Speech API</th><td>Browser-based voice interaction</td></tr>
+                    <tr><th scope="row">SpeechRecognition</th><td>Speech-to-text conversion</td></tr>
+                    <tr><th scope="row">SpeechSynthesis</th><td>Text-to-speech conversion</td></tr>
+                    <tr><th scope="row">LocalStorage</th><td>Browser-based data persistence</td></tr>
+                    <tr><th scope="row">Fetch API</th><td>Asynchronous client-server communication</td></tr>
+                    <tr><th scope="row">Dotenv</th><td>Environment variable management</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I deliberately kept the frontend lightweight by using vanilla JavaScript.</p>
+              <p>I wanted to spend most of my development time experimenting with voice interaction, AI integration, and the overall user experience.</p>
+              <p>The application runs as a local email simulation, which allowed me to experiment with these workflows without connecting to a real Gmail or Outlook account or accidentally sending emails during development. <a class="story-ref" href="https://github.com/baloog/mail_hack">baloog/mail_hack · GitHub</a></p>
+            </section>
+
+            <section id="architecture">
+              <h3>Designing the system architecture</h3>
+              <p>I divided Talk Mail into four main components.</p>
+              <p>The first was a conventional email interface responsible for displaying messages, composing emails, and managing the inbox.</p>
+              <p>The second was a voice interaction layer responsible for listening to users and reading content aloud.</p>
+              <p>The third was an Express backend that managed communication with OpenAI.</p>
+              <p>The final component was a storage layer that maintained sent messages and meeting information across browser sessions.</p>
+              <figure class="story-flow">
+                <figcaption>The four parts of Talk Mail</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">User</span>
+                  <span class="path-node">Talk Mail Interface</span>
+                  <div class="path-branches path-three feature-groups">
+                    <div><span class="path-node">Email Management</span><span class="path-node">Inbox and drafts</span></div>
+                    <div><span class="path-node">Voice Interaction</span><span class="path-node">Speech Recognition</span><span class="path-node">Speech Synthesis</span></div>
+                    <div><span class="path-node">Meeting Management</span><span class="path-node">Scheduling requests</span></div>
+                  </div>
+                  <span class="path-node">Express Backend</span>
+                  <span class="path-node">OpenAI API</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Professional Email Reply</span><span class="path-node">Sent Mail</span></div>
+                    <div><span class="path-node">Structured Meeting Details</span><span class="path-node">Meeting Records and Confirmation Email</span></div>
+                  </div>
+                  <span class="path-node">LocalStorage</span>
+                </div>
+              </figure>
+              <p>The architecture allowed me to develop and debug each component independently.</p>
+              <p>For example, I could test email generation using typed instructions before introducing speech recognition. Similarly, I could test the meeting extraction endpoint without having to interact with the frontend.</p>
+              <p>That separation became particularly useful once I started dealing with asynchronous voice interactions.</p>
+            </section>
+
+            <section id="inbox">
+              <h3>Building an inbox before adding intelligence</h3>
+              <p>The first version of Talk Mail was a fairly conventional email application.</p>
+              <p>I built a dark-mode interface inspired by the familiar layouts of Gmail and Outlook, including an inbox, a sent folder, a compose window, an email reading panel, and a separate meetings page.</p>
+              <p>I also introduced a mechanism for simulating incoming emails.</p>
+              <p>This allowed me to reproduce the experience of receiving a new message and immediately interacting with it through voice or text.</p>
+              <p>The main interface supported the following operations.</p>
+              <div class="story-table">
+                <table aria-label="Inbox features">
+                  <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Functionality</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Inbox</th><td>Display and select received emails</td></tr>
+                    <tr><th scope="row">Sent</th><td>View previously generated and composed messages</td></tr>
+                    <tr><th scope="row">Compose</th><td>Create a new email</td></tr>
+                    <tr><th scope="row">New Mail Simulation</th><td>Trigger an incoming message</td></tr>
+                    <tr><th scope="row">Read Aloud</th><td>Listen to an email</td></tr>
+                    <tr><th scope="row">Voice Reply</th><td>Capture spoken response instructions</td></tr>
+                    <tr><th scope="row">Meetings</th><td>Create and manage meeting records</td></tr>
+                    <tr><th scope="row">Listening Modal</th><td>Display active microphone interaction</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I wanted the interface to feel familiar enough that someone could understand how to use it without having to learn an entirely new email system.</p>
+              <p>The voice and AI features would then become a natural extension of that experience.</p>
+              <figure class="mail-demo" id="practice-inbox" hidden>
+                <figcaption>Try the practice inbox</figcaption>
+                <p class="mail-note">Choose a sample message, review the prepared reply and edit it. Everything stays on this page. Nothing is delivered or saved after a refresh.</p>
+                <div class="mail-tabs" role="group" aria-label="Practice folders">
+                  <button type="button" aria-pressed="true">Inbox</button>
+                  <button type="button" aria-pressed="false">Sent <span id="sent-count">0</span></button>
+                </div>
+                <div class="practice-incoming">
+                  <label class="field-name" for="mail-sample">Sample thread</label>
+                  <select id="mail-sample">
+                    <option value="sarah">Sarah · Project discussion</option>
+                    <option value="interview">Recruiter · Interview</option>
+                  </select>
+                  <div class="preview-mail"></div>
+                  <div class="preview-prompt"><strong>Spoken instruction</strong><p></p></div>
+                  <button type="button" class="mail-primary open-draft" aria-controls="draft-panel" aria-expanded="false">Review sample draft</button>
+                  <div id="draft-panel" hidden>
+                    <label class="field-name" for="draft-message">Your draft</label>
+                    <textarea id="draft-message" rows="9" spellcheck="false" autocomplete="off"></textarea>
+                    <div class="mail-actions">
+                      <button type="button" class="mail-primary save-draft">Save to demo Sent</button>
+                      <button type="button" class="restore-draft">Restore sample</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="practice-sent" hidden>
+                  <div class="sent-list"></div>
+                  <button type="button" class="clear-sent">Clear demo Sent</button>
+                </div>
+                <p class="practice-status" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="narration">
+              <h3>Teaching the inbox to speak</h3>
+              <p>The first voice feature I implemented was email narration.</p>
+              <p>For this, I used the browser's speech synthesis functionality.</p>
+              <p>The Web Speech API provides a way to convert text into spoken audio using available speech synthesis voices.</p>
+              <p>A simplified implementation looks like this.</p>
+              <div class="story-code" data-language="JavaScript">
+                <pre tabindex="0" aria-label="JavaScript example"><code><b>function</b> readEmailAloud(email) {
+    <b>const</b> content = `
+        You have an email from ${email.sender}.
+        Subject: ${email.subject}.
+        ${email.body}
+    `;
+
+    <b>const</b> speech = <b>new</b> SpeechSynthesisUtterance(content);
+    speech.lang = <span>"en-US"</span>;
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    window.speechSynthesis.speak(speech);
+}</code></pre>
+              </div>
+              <p>Once an email was selected, the application could construct a readable message using the sender's name, subject, and email body.</p>
+              <p>This made it possible to consume an email without having to read the entire message on the screen.</p>
+              <p>However, simply reading an email aloud was only one half of the experience I had imagined.</p>
+              <p>The application also needed to listen.</p>
+            </section>
+
+            <section id="recognition">
+              <h3>Teaching the inbox to listen</h3>
+              <p>To capture spoken instructions, I integrated browser-based speech recognition.</p>
+              <p>The basic implementation involves initializing a speech recognition instance, requesting microphone access, waiting for speech input, and converting the recognized speech into a text transcript.</p>
+              <div class="story-code" data-language="JavaScript">
+                <pre tabindex="0" aria-label="JavaScript example"><code><b>const</b> SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+<b>const</b> recognition = <b>new</b> SpeechRecognition();
+
+recognition.lang = <span>"en-US"</span>;
+recognition.continuous = <b>false</b>;
+recognition.interimResults = <b>false</b>;
+
+recognition.onresult = (event) =&gt; {
+    <b>const</b> transcript =
+        event.results[0][0].transcript;
+    console.log(<span>"User said:"</span>, transcript);
+};
+
+recognition.start();</code></pre>
+              </div>
+              <p class="story-note">Simplified example of the speech recognition flow.</p>
+              <p>Once I had a transcript, I could process it using the same JavaScript functions that handled typed instructions.</p>
+              <p>For example, speaking:</p>
+              <blockquote>Tell him I have completed the implementation and will share the documentation tomorrow morning.</blockquote>
+              <p>Would produce a text representation of that instruction.</p>
+              <p>That transcript could then be combined with the original email and submitted to the backend.</p>
+              <figure class="story-flow">
+                <figcaption>Routing the transcript</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">User Speaks</span>
+                  <span class="path-node">Microphone Input</span>
+                  <span class="path-node">Speech Recognition</span>
+                  <span class="path-node">Text Transcript</span>
+                  <span class="path-node">Identify Current Interaction</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Yes or No</span><span class="path-node">Update Application State</span></div>
+                    <div><span class="path-node">Reply Instructions</span><span class="path-node">Generate Email Reply</span></div>
+                    <div><span class="path-node">Meeting Instructions</span><span class="path-node">Extract Meeting Information</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The speech recognition itself was relatively easy to integrate.</p>
+              <p>Managing the conversation turned out to be considerably more complicated.</p>
+            </section>
+
+            <section id="state">
+              <h3>The unexpected challenge of making a browser hold a conversation</h3>
+              <p>Consider the following interaction.</p>
+              <p>The application asks:</p>
+              <blockquote>Would you like to reply?</blockquote>
+              <p>The user responds:</p>
+              <blockquote>Yes.</blockquote>
+              <p class="story-question">What should the application do with that word?</p>
+              <p>If the application is waiting for confirmation, it should begin recording the user's reply.</p>
+              <p>If it's already recording a reply, the word might actually be part of the email.</p>
+              <p>If the application is in the meeting creation workflow, the same response could have an entirely different meaning.</p>
+              <p>The transcript alone doesn't contain enough information to determine what should happen next.</p>
+              <p>The application needs to remember the context in which the user is speaking.</p>
+              <h4>Managing conversational state</h4>
+              <p>I approached this by separating the interaction into different stages.</p>
+              <div class="story-table">
+                <table id="states" aria-label="Conversation states">
+                  <thead>
+                    <tr><th scope="col">Interaction state</th><th scope="col">Expected input</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Idle</th><td>User selects an action</td></tr>
+                    <tr><th scope="row">Reading</th><td>Application narrates an email</td></tr>
+                    <tr><th scope="row">Awaiting confirmation</th><td>Yes or no</td></tr>
+                    <tr><th scope="row">Listening for reply</th><td>Spoken email instructions</td></tr>
+                    <tr><th scope="row">Processing</th><td>AI response generation</td></tr>
+                    <tr><th scope="row">Listening for meeting</th><td>Meeting details</td></tr>
+                    <tr><th scope="row">Completed</th><td>Updated application state</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Conceptually, this behaves like a finite-state machine.</p>
+              <figure class="story-flow">
+                <figcaption>Two paths through the conversation</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Idle</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Reading Email</span><span class="path-node">Awaiting Confirmation</span><span class="path-node"><b>No → Idle</b>Yes → Listening for Reply</span><span class="path-node">Generating Reply</span><span class="path-node">Sent Folder</span></div>
+                    <div><span class="path-node">Listening for Meeting</span><span class="path-node">Extracting Details</span><span class="path-node">Meeting Created</span></div>
+                  </div>
+                  <span class="path-node">Return to Idle</span>
+                </div>
+              </figure>
+              <p>Thinking about the interaction this way helped me understand why some seemingly unrelated bugs were occurring.</p>
+              <p>A voice assistant has to maintain an understanding of what it is currently doing, what it expects the user to say next, and which operation should receive the resulting transcript.</p>
+              <p>Without that context, even perfectly recognized speech can trigger the wrong action.</p>
+              <figure class="mail-demo" id="state-demo" hidden>
+                <figcaption>What does “Yes” mean here?</figcaption>
+                <p class="mail-note">Keep the transcript the same and change what Talk Mail is waiting for.</p>
+                <div class="mail-options" role="group" aria-label="Current conversation state">
+                  <button type="button" aria-pressed="true">Confirmation</button>
+                  <button type="button" aria-pressed="false">Reply</button>
+                  <button type="button" aria-pressed="false">Meeting</button>
+                </div>
+                <div class="state-path" role="status">
+                  <span class="mail-label">Current state</span>
+                  <strong></strong>
+                  <span class="utterance">“Yes”</span>
+                  <p></p>
+                </div>
+              </figure>
+            </section>
+
+            <section id="microphone">
+              <h3>Making microphone activity visible</h3>
+              <p>Another interesting design problem was communicating when the application was listening.</p>
+              <p>During a conventional form interaction, the user can see the text field, cursor, and submit button.</p>
+              <p>Voice interactions remove several of those visual cues.</p>
+              <p>If the microphone is active but the interface doesn't provide any feedback, the user may be unsure whether they should start speaking, wait for another prompt, or repeat themselves.</p>
+              <p>I implemented a listening modal that provides visual feedback during speech recognition.</p>
+              <p>The modal helped distinguish between different interaction stages, including confirmation prompts and actual reply capture.</p>
+              <p>I also had to coordinate speech synthesis and speech recognition carefully.</p>
+              <p>If recognition begins while the application is still speaking, the microphone may capture the application's own voice.</p>
+              <p>The solution was to think of these operations as sequential events.</p>
+              <figure class="story-flow">
+                <figcaption>When the microphone starts listening</figcaption>
+                <ol class="messages">
+                  <li><span>User <span aria-hidden="true">→</span> Talk Mail</span>Select email</li>
+                  <li><span>Talk Mail <span aria-hidden="true">→</span> Speech Synthesis</span>Read message</li>
+                  <li><span>Speech Synthesis <span aria-hidden="true">→</span> Talk Mail</span>Narration completed</li>
+                  <li><span>Talk Mail <span aria-hidden="true">→</span> Speech Synthesis</span>Ask about replying</li>
+                  <li><span>Speech Synthesis <span aria-hidden="true">→</span> Talk Mail</span>Prompt completed</li>
+                  <li><span>Talk Mail <span aria-hidden="true">→</span> Speech Recognition</span>Start listening</li>
+                  <li><span>User <span aria-hidden="true">→</span> Speech Recognition</span>Yes</li>
+                  <li><span>Speech Recognition <span aria-hidden="true">→</span> Talk Mail</span>Confirmation received</li>
+                  <li><span>Talk Mail <span aria-hidden="true">→</span> Speech Synthesis</span>Request reply</li>
+                  <li><span>Speech Synthesis <span aria-hidden="true">→</span> Talk Mail</span>Prompt completed</li>
+                  <li><span>Talk Mail <span aria-hidden="true">→</span> Speech Recognition</span>Capture instructions</li>
+                  <li><span>User <span aria-hidden="true">→</span> Speech Recognition</span>Speak response</li>
+                  <li><span>Speech Recognition <span aria-hidden="true">→</span> Talk Mail</span>Return transcript</li>
+                </ol>
+              </figure>
+              <p>This was one of the areas where asynchronous JavaScript became particularly important.</p>
+              <p>The application had to wait for one operation to finish before safely initiating the next.</p>
+            </section>
+
+            <section id="replies">
+              <h3>Turning casual speech into professional emails</h3>
+              <p>This was the feature I was most excited to build.</p>
+              <p>People generally speak differently from how they write professional emails.</p>
+              <p>When responding verbally, we tend to use incomplete sentences, informal language, abbreviations, and instructions that assume the listener already understands the context.</p>
+              <p>For example, someone might receive the following email.</p>
+              <figure class="mail-sample">
+                <figcaption><span class="mail-avatar" aria-hidden="true">R</span><span><strong>Recruiter</strong><small>Technical Interview Availability</small></span></figcaption>
+                <div class="message-body" id="interview-body">
+                  <p>Hi Vignesh,</p>
+                  <p>Thank you for applying for the Software Engineer position. Could you please confirm your availability for a technical interview next week?</p>
+                </div>
+              </figure>
+              <p>The user might respond verbally:</p>
+              <figure class="mail-sample is-spoken">
+                <figcaption><span class="mail-avatar" aria-hidden="true">Y</span><span><strong>You</strong><small>Spoken instruction</small></span></figcaption>
+                <div class="message-body" id="interview-task">
+                  <p>Tell them I'm available Monday and Wednesday after two and thank them for reaching out.</p>
+                </div>
+              </figure>
+              <p>A conventional speech-to-text system would simply reproduce those words.</p>
+              <p>I wanted Talk Mail to understand that the user was giving instructions about what the email should communicate.</p>
+              <p>The desired response would look something like this.</p>
+              <figure class="mail-sample">
+                <figcaption><span class="mail-avatar" aria-hidden="true">V</span><span><strong>Vignesh</strong><small>Draft reply</small></span></figcaption>
+                <div class="message-body" id="interview-reply">
+                  <p>Hi,</p>
+                  <p>Thank you for reaching out and for considering my application.</p>
+                  <p>I'm available for a technical interview on Monday or Wednesday after 2 PM. Please let me know which time works best for your team.</p>
+                  <p>Looking forward to speaking with you.</p>
+                  <p>Best regards,<br />Vignesh</p>
+                </div>
+              </figure>
+              <p>The difference between these two outputs is where generative AI becomes particularly useful.</p>
+              <p>The speech recognition system captures the user's words, while the language model transforms those words into a response appropriate for the existing conversation.</p>
+            </section>
+
+            <section id="reply-api">
+              <h3>Building the AI reply generation backend</h3>
+              <p>I developed a Node.js and Express backend to handle communication with the OpenAI API.</p>
+              <p>One of my main endpoints was:</p>
+              <p class="endpoint"><code>POST /generate-reply</code></p>
+              <p>The purpose of this endpoint was to receive the relevant email context and the user's response instructions, construct a prompt, and return a polished email.</p>
+              <p>An illustrative request payload might look like this.</p>
+              <div class="story-code" data-language="JSON">
+                <pre tabindex="0" aria-label="JSON example"><code>{
+  <span>"sender"</span>: <span>"Sarah"</span>,
+  <span>"subject"</span>: <span>"Technical Interview Availability"</span>,
+  <span>"originalEmail"</span>: <span>"Could you confirm your availability next week?"</span>,
+  <span>"userInstruction"</span>: <span>"Monday and Wednesday after 2 PM"</span>
+}</code></pre>
+              </div>
+              <p>The backend combines these inputs into a request for the language model.</p>
+              <figure class="story-flow">
+                <figcaption>From an instruction to a reply</figcaption>
+                <ol class="messages">
+                  <li><span>User <span aria-hidden="true">→</span> Frontend</span>Speak reply instructions</li>
+                  <li><span>Frontend <span aria-hidden="true">→</span> Speech Recognition</span>Convert speech to text</li>
+                  <li><span>Frontend <span aria-hidden="true">→</span> Express Backend</span>POST /generate-reply</li>
+                  <li><span>Express Backend <span aria-hidden="true">→</span> Prompt</span>Prepare contextual prompt</li>
+                  <li><span>Express Backend <span aria-hidden="true">→</span> OpenAI API</span>Request email generation</li>
+                  <li><span>OpenAI API <span aria-hidden="true">→</span> Express Backend</span>Professional response</li>
+                  <li><span>Express Backend <span aria-hidden="true">→</span> Frontend</span>Return generated email</li>
+                  <li><span>Frontend <span aria-hidden="true">→</span> LocalStorage</span>Update Sent folder</li>
+                  <li><span>Frontend <span aria-hidden="true">→</span> User</span>Display completed response</li>
+                </ol>
+              </figure>
+              <p>Keeping the OpenAI integration on the backend also meant that the API key didn't need to be embedded directly into the browser's JavaScript.</p>
+              <p>I used environment variables to manage the API credentials.</p>
+              <p>This established a clear separation between the frontend, which manages user interaction, and the backend, which handles AI requests.</p>
+            </section>
+
+            <section id="prompts">
+              <h3>Prompt engineering became an important part of the application</h3>
+              <p>One of the interesting things about building an AI-powered product is that the behavior of the application can depend heavily on instructions written in natural language.</p>
+              <p>For this use case, generating a grammatically correct email was relatively easy.</p>
+              <p>Preserving the user's actual intention was more important.</p>
+              <p>Suppose a user says:</p>
+              <blockquote id="reply-instruction">Tell them I might be available on Friday, but I need to confirm.</blockquote>
+              <figure class="mail-demo" id="intent-check" hidden>
+                <figcaption>Which reply keeps the original meaning?</figcaption>
+                <p class="mail-note">Select the draft you would approve.</p>
+                <div class="draft-choices" role="group" aria-label="Compare two possible replies">
+                  <button type="button" aria-pressed="false"><b>A</b><span>I am available on Friday and look forward to our meeting.</span></button>
+                  <button type="button" aria-pressed="false"><b>B</b><span>Friday may work for me. I’ll get back to you once I can confirm.</span></button>
+                </div>
+                <p class="draft-verdict" role="status"></p>
+              </figure>
+              <p>A poorly constrained generation could produce:</p>
+              <blockquote>I am available on Friday and look forward to our meeting.</blockquote>
+              <p>The email sounds professional, but the meaning has changed significantly.</p>
+              <p>The original message expressed uncertainty. The generated email introduced a commitment.</p>
+              <p>This is particularly problematic when dealing with interviews, deadlines, business conversations, or meeting arrangements.</p>
+              <p>A prompt designed for this workflow needs to establish clear boundaries.</p>
+              <p>An example of the instructions I would use for this task is:</p>
+              <div class="story-code" data-language="Prompt">
+                <pre tabindex="0" aria-label="Prompt example"><code>You are an email writing assistant.
+Generate a professional reply using the original email
+and the user's spoken instructions.
+
+Requirements:
+- Preserve the user's intended meaning.
+- Maintain a natural and professional tone.
+- Use the existing conversation as context.
+- Preserve uncertainty and conditional statements.
+- Do not invent dates, commitments or factual details.
+- Avoid unnecessary explanations.
+- Return only the email body.</code></pre>
+              </div>
+              <p class="story-note">This is an illustrative prompt showing the intended behavior of the generation workflow.</p>
+              <p>The broader lesson for me was that prompt engineering is closely connected to application requirements.</p>
+              <p>Every instruction represents a decision about how the application should behave when processing user information.</p>
+            </section>
+
+            <section id="scheduling">
+              <h3>Taking the idea further with intelligent meeting scheduling</h3>
+              <p>Once the email response workflow was functional, I started thinking about another activity that frequently happens inside email conversations.</p>
+              <p>Scheduling meetings.</p>
+              <p>Someone sends an email requesting a meeting. You respond with your availability. You open a calendar application, enter a title, select a date, choose a time, and communicate the details back to the other person.</p>
+              <p>Much of that information already exists in the conversation.</p>
+              <p>I wanted to see whether I could extract it directly from natural language.</p>
+              <p>So I added a dedicated meeting management page to Talk Mail.</p>
+              <p>A user could provide a spoken or typed instruction such as:</p>
+              <blockquote id="sarah-request">Schedule a meeting with Sarah next Friday at 3 PM to discuss the machine learning project.</blockquote>
+              <p>The backend would process the instruction and extract the relevant meeting information.</p>
+              <div class="story-table">
+                <table id="sarah-fields" aria-label="Meeting details for Sarah">
+                  <thead>
+                    <tr><th scope="col">Extracted field</th><th scope="col">Example value</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Meeting title</th><td>Machine Learning Project Discussion</td></tr>
+                    <tr><th scope="row">Participant</th><td>Sarah</td></tr>
+                    <tr><th scope="row">Date</th><td>Next Friday</td></tr>
+                    <tr><th scope="row">Time</th><td>3 PM</td></tr>
+                    <tr><th scope="row">Purpose</th><td>Discuss the machine learning project</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This introduced a different kind of language processing problem.</p>
+              <p>Email generation involves producing natural language.</p>
+              <p>Meeting scheduling involves converting natural language into structured information that the application can process.</p>
+            </section>
+
+            <section id="extraction">
+              <h3>Using an LLM as an information extraction system</h3>
+              <p>I created a second Express endpoint for meeting scheduling.</p>
+              <p class="endpoint"><code>POST /schedule-meeting</code></p>
+              <p>An illustrative request might look like this.</p>
+              <div class="story-code" data-language="JSON">
+                <pre tabindex="0" aria-label="JSON example"><code>{
+  <span>"instruction"</span>: <span>"Schedule a project review with John on March 15, 2027 at 10 AM"</span>
+}</code></pre>
+              </div>
+              <p>The expected structured representation could look like this.</p>
+              <div class="story-code" data-language="JSON">
+                <pre tabindex="0" aria-label="JSON example"><code>{
+  <span>"title"</span>: <span>"Project Review"</span>,
+  <span>"participant"</span>: <span>"John"</span>,
+  <span>"date"</span>: <span>"2027-03-15"</span>,
+  <span>"time"</span>: <span>"10:00"</span>,
+  <span>"description"</span>: <span>"Discussion regarding the project review"</span>
+}</code></pre>
+              </div>
+              <p>Once the information is available in a structured format, conventional application logic can handle the remaining operations.</p>
+              <p>The meeting can be displayed in the meetings interface, saved locally, and associated with a confirmation email.</p>
+              <figure class="story-flow">
+                <figcaption>Creating a meeting and a confirmation</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Voice or Text Instruction</span>
+                  <span class="path-node">Capture Natural Language</span>
+                  <span class="path-node">Schedule Meeting API</span>
+                  <span class="path-node">OpenAI Information Extraction</span>
+                  <div class="path-branches feature-groups">
+                    <div><span class="path-node">Meeting Title</span><span class="path-node">Meeting Context</span></div>
+                    <div><span class="path-node">Date</span><span class="path-node">Time</span></div>
+                  </div>
+                  <span class="path-node">Structured Meeting Record</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Save Meeting Locally</span><span class="path-node">Meetings Dashboard</span></div>
+                    <div><span class="path-node">Generate Confirmation Email</span><span class="path-node">Sent Folder</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>What I particularly enjoyed about this feature was seeing how the same language model could support two entirely different application functions.</p>
+              <p>One endpoint transformed informal instructions into professional communication.</p>
+              <p>The other transformed unstructured language into application data.</p>
+              <p>Both relied on the same underlying AI technology, but their responsibilities and expected outputs were different.</p>
+            </section>
+
+            <section id="confirmation">
+              <h3>Connecting meeting creation with email confirmation</h3>
+              <p>After implementing meeting extraction, I wanted the workflow to feel complete.</p>
+              <p>Creating a meeting should also generate a corresponding confirmation message.</p>
+              <p>For example, if a user requested a project discussion on March 15 at 10 AM, the application could generate the following confirmation.</p>
+              <p class="confirmation-subject"><strong>Subject — Meeting Confirmation: Project Review</strong></p>
+              <figure class="mail-sample">
+                <figcaption><span class="mail-avatar" aria-hidden="true">V</span><span><strong>Vignesh</strong><small>Meeting confirmation</small></span></figcaption>
+                <div class="message-body" id="john-reply">
+                  <p>Hi John,</p>
+                  <p>This is to confirm our project review meeting scheduled for March 15 at 10 AM.</p>
+                  <p>Looking forward to discussing our progress and the next steps.</p>
+                  <p>Best regards,<br />Vignesh</p>
+                </div>
+              </figure>
+              <p>The meeting would appear on the meetings page, while the confirmation email would appear in the Sent folder.</p>
+              <p>Both records would remain accessible through browser storage.</p>
+              <p>This allowed two previously independent parts of the application to participate in the same workflow.</p>
+              <p>The scheduling feature could create data that immediately became available to the email interface.</p>
+              <p class="mail-emphasis">In the current prototype, these operations are simulated locally. The application doesn't deliver the message to an external recipient or create an event in a real calendar. <a class="story-ref" href="https://github.com/baloog/mail_hack">baloog/mail_hack · GitHub</a></p>
+              <figure class="mail-demo" id="meeting-preview" hidden>
+                <figcaption>From a sentence to a meeting record</figcaption>
+                <div class="mail-options" role="group" aria-label="Choose a scheduling example">
+                  <button type="button" aria-pressed="true">Sarah · Next Friday</button>
+                  <button type="button" aria-pressed="false">John · March 15</button>
+                </div>
+                <p class="meeting-source"></p>
+                <div class="meeting-card" aria-live="polite">
+                  <div class="date-block"><span></span><strong></strong><small></small></div>
+                  <div><h4></h4><p></p><p></p></div>
+                </div>
+                <p class="meeting-caution"></p>
+                <details>
+                  <summary>Inspect the example JSON</summary>
+                  <pre tabindex="0" aria-label="Meeting record"><code></code></pre>
+                </details>
+                <p class="mail-note">These two examples use the records in the article. No calendar event or confirmation email is created.</p>
+              </figure>
+            </section>
+
+            <section id="debugging">
+              <h3>The bug that made me rethink the entire workflow</h3>
+              <p>One of the more frustrating issues I encountered during development involved the application triggering meeting creation at the wrong point in the interaction.</p>
+              <p>I would initiate a workflow expecting the application to listen for additional information, and it would proceed directly into creating a meeting.</p>
+              <p>At first, it was tempting to assume that the AI model had misunderstood the request.</p>
+              <p>But applications like this have several independent components that can contribute to incorrect behavior.</p>
+              <ul>
+                <li>The speech recognition transcript.</li>
+                <li>The currently selected interaction.</li>
+                <li>The previous application state.</li>
+                <li>Event listeners attached to interface elements.</li>
+                <li>Asynchronous API responses.</li>
+                <li>The function responsible for processing the result.</li>
+              </ul>
+              <p class="story-question">A language model can return a perfectly reasonable response to a request that the application should never have sent.</p>
+              <p>That was an important realization.</p>
+              <p>The responsibility for deciding when an operation should occur belongs to the application.</p>
+              <p>The language model can interpret the information supplied to it, but the application still needs to manage permissions, confirmation, state transitions, and execution.</p>
+              <p>This becomes even more important when moving from a simulated environment to a system capable of sending actual emails or creating real calendar events.</p>
+            </section>
+
+            <section id="storage">
+              <h3>Managing data without a traditional database</h3>
+              <p>Since the primary objective of the hackathon was to demonstrate the interaction workflow, I used the browser's <code>LocalStorage</code> functionality to preserve application data.</p>
+              <p>This allowed sent messages and meeting records to remain available after refreshing the page.</p>
+              <p>A simplified example of the storage mechanism looks like this.</p>
+              <div class="story-code" data-language="JavaScript">
+                <pre tabindex="0" aria-label="JavaScript example"><code><b>function</b> saveSentEmail(email) {
+    <b>const</b> sentEmails = JSON.parse(
+        localStorage.getItem(<span>"mailHackSentMessages"</span>) || <span>"[]"</span>
+    );
+
+    sentEmails.unshift(email);
+
+    localStorage.setItem(
+        <span>"mailHackSentMessages"</span>,
+        JSON.stringify(sentEmails)
+    );
+}</code></pre>
+              </div>
+              <p>The same general approach can be used to load previously stored messages.</p>
+              <div class="story-code" data-language="JavaScript">
+                <pre tabindex="0" aria-label="JavaScript example"><code><b>function</b> getSentEmails() {
+    <b>return</b> JSON.parse(
+        localStorage.getItem(<span>"mailHackSentMessages"</span>) || <span>"[]"</span>
+    );
+}</code></pre>
+              </div>
+              <p>Using browser storage made it relatively straightforward to synchronize information between the main email interface and the meetings page.</p>
+              <p>It also introduced several limitations.</p>
+              <p>The data is associated with a particular browser environment, there is no centralized account management, and clearing browser storage can remove the stored information.</p>
+              <p>For a prototype using simulated emails, this was a reasonable trade-off.</p>
+              <p>A production email assistant would require much stronger authentication, storage, privacy, and access-control mechanisms.</p>
+            </section>
+
+            <section id="failures">
+              <h3>Debugging an application that depends on external AI services</h3>
+              <p>Another aspect of this project that I found valuable was working through the practical challenges of integrating an external AI API.</p>
+              <p>During development, I encountered issues involving missing API credentials, request failures, and rate limits.</p>
+              <p>One of the errors I received was an <code>HTTP 429</code> response.</p>
+              <p>Unlike a conventional JavaScript syntax error, an unsuccessful API request may have very little to do with the correctness of the application logic.</p>
+              <p>External services introduce dependencies on network availability, account configuration, quotas, request limits, and response formats.</p>
+              <p>I had to investigate the interaction between the browser, Express server, environment configuration, and the OpenAI API.</p>
+              <p>The experience reinforced the importance of designing an application that remains understandable when something goes wrong.</p>
+              <div class="story-table">
+                <table id="failures-table" aria-label="Recovery options">
+                  <thead>
+                    <tr><th scope="col">Potential issue</th><th scope="col">Appropriate application behavior</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Microphone permission denied</th><td>Allow typed input</td></tr>
+                    <tr><th scope="row">Speech recognition failure</th><td>Ask the user to repeat</td></tr>
+                    <tr><th scope="row">Missing API credentials</th><td>Report a configuration error</td></tr>
+                    <tr><th scope="row">API rate limit</th><td>Explain the temporary failure</td></tr>
+                    <tr><th scope="row">Invalid meeting information</th><td>Request clarification</td></tr>
+                    <tr><th scope="row">Network interruption</th><td>Preserve the user's input</td></tr>
+                    <tr><th scope="row">Unexpected AI response</th><td>Validate before executing an action</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="mail-demo" id="failure-demo" hidden>
+                <figcaption>How should the assistant recover?</figcaption>
+                <label class="field-name" for="failure-case">Choose a failure</label>
+                <select id="failure-case"></select>
+                <div class="recovery" role="status"><strong></strong><p></p></div>
+                <p class="mail-note">These are proposed recovery messages for the scenarios above.</p>
+              </figure>
+              <p>Some of these behaviors represent improvements I would introduce before making the application available to real users.</p>
+              <p>A voice-based assistant should communicate failures just as clearly as it communicates successful operations.</p>
+            </section>
+
+            <section id="system">
+              <h3>Understanding the complete application architecture</h3>
+              <p>By the end of the hackathon, Talk Mail had evolved into a full-stack prototype containing several connected workflows.</p>
+              <figure class="story-flow">
+                <figcaption>How the two workflows share a backend</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Talk Mail</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Email Interface</span><span class="path-node">Inbox · Compose · Sent Mail</span><span class="path-node">Text-to-Speech</span><span class="path-node">Voice Confirmation</span><span class="path-node">Speech-to-Text</span><span class="path-node">Generate Reply Endpoint</span></div>
+                    <div><span class="path-node">Meetings Interface</span><span class="path-node">Voice or Text Input</span><span class="path-node">Schedule Meeting Endpoint</span></div>
+                  </div>
+                  <span class="path-node">Express Server</span>
+                  <span class="path-node">OpenAI API</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Generated Reply</span><span class="path-node">Sent Mail</span></div>
+                    <div><span class="path-node">Meeting Details</span><span class="path-node">Meeting Record and Confirmation Email</span></div>
+                  </div>
+                  <span class="path-node">LocalStorage</span>
+                </div>
+              </figure>
+              <p>The repository itself remained relatively compact.</p>
+              <div class="story-table">
+                <table aria-label="Repository files">
+                  <thead>
+                    <tr><th scope="col">File</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>index.html</code></th><td>Main email application interface</td></tr>
+                    <tr><th scope="row"><code>style.css</code></th><td>Dark-mode styling and responsive layout</td></tr>
+                    <tr><th scope="row"><code>script.js</code></th><td>Email management, voice interactions and API communication</td></tr>
+                    <tr><th scope="row"><code>meetings.html</code></th><td>Meeting management interface</td></tr>
+                    <tr><th scope="row"><code>meetings.css</code></th><td>Meeting page styling</td></tr>
+                    <tr><th scope="row"><code>meetings.js</code></th><td>Meeting creation and local record management</td></tr>
+                    <tr><th scope="row"><code>server.js</code></th><td>Express backend and OpenAI integration</td></tr>
+                    <tr><th scope="row"><code>package.json</code></th><td>Dependencies and execution scripts</td></tr>
+                    <tr><th scope="row"><code>.env.example</code></th><td>Environment configuration template</td></tr>
+                    <tr><th scope="row"><code>.gitignore</code></th><td>Exclusion of sensitive and unnecessary files</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>What I liked about the final structure was how much functionality could be developed using a relatively small number of technologies.</p>
+              <p>The complexity of the project came primarily from coordinating interactions between those components.</p>
+            </section>
+
+            <section id="use-cases">
+              <h3>Where I think Talk Mail could become genuinely useful</h3>
+              <p>While building the application, I started thinking about different situations where a conversational email interface could be valuable.</p>
+              <h4>Accessibility</h4>
+              <p>A voice-first email application could provide an alternative interaction method for people who find conventional keyboard and screen-based interfaces difficult to use.</p>
+              <p>Features such as email narration, spoken replies, and conversational navigation could contribute to a more accessible communication experience.</p>
+              <p>Developing this further would require accessibility testing with actual users and support for assistive technologies.</p>
+              <h4>Professionals managing large inboxes</h4>
+              <p>Someone receiving dozens of emails throughout the day may already know how they want to respond to most of them.</p>
+              <p>Being able to provide short spoken instructions could reduce the amount of repetitive writing involved in routine communication.</p>
+              <h4>Job seekers and recruiters</h4>
+              <p>This is a use case I could particularly relate to.</p>
+              <p>Recruiter emails frequently involve availability, interview scheduling, application follow-ups, document requests, and confirmation messages.</p>
+              <p>A conversational assistant that understands the context of an existing email thread could make these interactions considerably easier to manage.</p>
+              <h4>Users communicating in a second language</h4>
+              <p>Someone might be perfectly comfortable expressing an idea verbally while finding professional written communication more challenging.</p>
+              <p>An application that helps transform informal spoken instructions into clear written messages could be particularly useful in these situations.</p>
+            </section>
+
+            <section id="future">
+              <h3>What I would build next</h3>
+              <p>The hackathon prototype established the interaction model. The next stage would involve turning the simulated experience into a reliable communication assistant.</p>
+              <h4>1. Real Gmail and Outlook integration</h4>
+              <p>I would introduce Gmail API and Microsoft Graph integration to support authenticated access to real email accounts.</p>
+              <p>The application could then retrieve email conversations, create drafts, organize messages, and send approved responses.</p>
+              <p>I would introduce a mandatory review stage before externally sending generated messages.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed review before sending</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Authenticated Email Account</span>
+                  <span class="path-node">Retrieve Email</span>
+                  <span class="path-node">Read Email Aloud</span>
+                  <span class="path-node">Capture User Instructions</span>
+                  <span class="path-node">Generate Draft</span>
+                  <span class="path-node">Read Draft to User</span>
+                  <span class="path-node">User Approval?</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node"><b>Yes</b>Send Email</span></div>
+                    <div><span class="path-node"><b>Edit</b>Revise and review again</span></div>
+                    <div><span class="path-node"><b>Cancel</b>Discard Draft</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This would preserve the convenience of voice interaction while keeping users in control of their communication.</p>
+              <h4>2. Calendar integration and conflict detection</h4>
+              <p>The meeting scheduling feature currently demonstrates natural language extraction and local meeting management.</p>
+              <p>A more complete version would connect to Google Calendar or Outlook Calendar.</p>
+              <p>Before creating an event, the system could check the user's availability, identify scheduling conflicts, resolve time zones, and ask for missing information.</p>
+              <p>Imagine saying:</p>
+              <blockquote>Schedule a thirty-minute meeting with Sarah sometime next Wednesday afternoon.</blockquote>
+              <p>The assistant could respond:</p>
+              <blockquote>You have availability between 2 PM and 4 PM. Would you prefer 2:30 PM or 3:30 PM?</blockquote>
+              <p>This would move the application closer to a conversational scheduling assistant.</p>
+              <h4>3. AI-powered intent classification</h4>
+              <p>The existing workflows are largely determined by the actions selected through the interface.</p>
+              <p>I would like to introduce a dedicated intent classification component that identifies what the user wants to accomplish from their spoken instruction.</p>
+              <div class="story-table">
+                <table id="intents" aria-label="Proposed intents">
+                  <thead>
+                    <tr><th scope="col">Spoken instruction</th><th scope="col">Detected intent</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Read my latest email</th><td>Read email</td></tr>
+                    <tr><th scope="row">Tell him I am available tomorrow</th><td>Generate reply</td></tr>
+                    <tr><th scope="row">Set up a meeting next Monday</th><td>Schedule meeting</td></tr>
+                    <tr><th scope="row">Show me emails from Sarah</th><td>Search inbox</td></tr>
+                    <tr><th scope="row">Remind me to reply tomorrow</th><td>Create reminder</td></tr>
+                    <tr><th scope="row">Summarize this conversation</th><td>Summarize thread</td></tr>
+                    <tr><th scope="row">Make the response more professional</th><td>Rewrite draft</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>An intent-based architecture would allow the application to route instructions to the appropriate service.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed routing by intent</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Spoken Instruction</span>
+                  <span class="path-node">Speech Recognition</span>
+                  <span class="path-node">Intent Classification</span>
+                  <div class="path-branches feature-groups">
+                    <div><span class="path-node">Email Assistant</span><span class="path-node">Search Assistant</span></div>
+                    <div><span class="path-node">Meeting Assistant</span><span class="path-node">Reminder Assistant</span></div>
+                  </div>
+                  <span class="path-node">Action Validation</span>
+                  <span class="path-node">User Confirmation When Required</span>
+                  <span class="path-node">Execute Appropriate Operation</span>
+                </div>
+              </figure>
+              <p>Ambiguous instructions would require clarification before consequential actions were executed.</p>
+              <h4>4. Personalizing the writing style</h4>
+              <p>One of the features I would personally enjoy using is an assistant that understands how I normally communicate.</p>
+              <p>I write differently when responding to a recruiter, communicating with a professor, collaborating with a colleague, or speaking to a close friend.</p>
+              <p>With explicit user permission, the application could retrieve relevant examples of previously approved emails and use them as writing references.</p>
+              <p>This could be implemented using semantic embeddings and retrieval-augmented generation.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed personalization with approved examples</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches">
+                    <div><span class="path-node">Previously Approved Emails</span><span class="path-node">Generate Embeddings</span><span class="path-node">Vector Database</span></div>
+                    <div><span class="path-node">New Email</span><span class="path-node">Search request</span></div>
+                  </div>
+                  <span class="path-node">Retrieve Similar Conversations</span>
+                  <span class="path-node">Relevant Writing Examples</span>
+                  <span class="path-node">Combine with Spoken Instructions</span>
+                  <span class="path-node">Contextual AI Prompt</span>
+                  <span class="path-node">Personalized Email Draft</span>
+                  <span class="path-node">User Review</span>
+                </div>
+              </figure>
+              <p>This would allow the assistant to generate responses that more closely resemble the user's natural communication style.</p>
+              <h4>5. Measuring how much time the application actually saves</h4>
+              <p>One thing I would like to investigate through a controlled user study is whether conversational email interaction is genuinely faster than conventional typing.</p>
+              <p>I could compare three different approaches.</p>
+              <div class="story-table">
+                <table aria-label="Proposed comparison workflows">
+                  <thead>
+                    <tr><th scope="col">Interaction method</th><th scope="col">Workflow</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Traditional email</th><td>Manually read, type, edit and send</td></tr>
+                    <tr><th scope="row">AI-assisted email</th><td>Copy context, generate response and transfer it</td></tr>
+                    <tr><th scope="row">Talk Mail</th><td>Listen, dictate instructions, review and approve</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The evaluation could consider:</p>
+              <ul>
+                <li>Average time required to complete a reply.</li>
+                <li>Number of manual interactions.</li>
+                <li>Speech recognition error rate.</li>
+                <li>Percentage of generated drafts requiring edits.</li>
+                <li>Meeting extraction accuracy.</li>
+                <li>Incorrect action frequency.</li>
+                <li>User satisfaction and perceived effort.</li>
+              </ul>
+              <p>A particularly important metric would be intent preservation.</p>
+              <p>Generating an email quickly provides little benefit if the response changes the meaning of what the user originally wanted to communicate.</p>
+              <p class="mail-emphasis">The current prototype hasn't undergone formal user testing, so I haven't attributed specific productivity improvements to it.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What building Talk Mail taught me</h3>
+              <p>A considerable amount of my previous work in artificial intelligence has involved training machine learning models, preparing datasets, evaluating classification performance, and interpreting predictions.</p>
+              <p>Talk Mail gave me an opportunity to approach AI from a different engineering perspective.</p>
+              <p>I wasn't training a language model from scratch. I was building an application around an existing model and determining how it should interact with users, application state, and external services.</p>
+              <p>That introduced an entirely different set of problems.</p>
+              <p>How much context should the model receive?</p>
+              <p>How should the application handle ambiguous instructions?</p>
+              <p>What happens when speech recognition makes a mistake?</p>
+              <p>How should the system behave when the AI service becomes unavailable?</p>
+              <p>Which actions should require explicit confirmation?</p>
+              <p>These questions made me appreciate how much engineering exists between a functioning AI API and a reliable AI-powered product.</p>
+              <p>I also gained practical experience combining several areas of software development within a single project.</p>
+              <ul>
+                <li>Full-stack application development.</li>
+                <li>REST API design and integration.</li>
+                <li>Natural language processing.</li>
+                <li>Generative AI application development.</li>
+                <li>Speech recognition and synthesis.</li>
+                <li>Asynchronous JavaScript programming.</li>
+                <li>Conversational state management.</li>
+                <li>Human-computer interaction.</li>
+                <li>Structured information extraction.</li>
+              </ul>
+              <p class="story-question">One of my biggest takeaways was that a useful AI application needs a clear understanding of where the model's responsibilities begin and end.</p>
+              <p>The language model can understand instructions, generate content, and extract information.</p>
+              <p>The surrounding software must decide how to manage that information safely and reliably.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Final thoughts</h3>
+              <p>When I started building Talk Mail, I was interested in whether I could respond to an email without typing a single sentence.</p>
+              <p>By the end of the hackathon, I had built an application capable of reading emails aloud, capturing spoken instructions, generating professional replies, extracting meeting information, and maintaining a connected history of simulated communication.</p>
+              <p>The moment I enjoyed most was watching the entire interaction work together.</p>
+              <p>The application would read an email, ask whether I wanted to respond, listen to my instructions, and produce a message that appeared in the Sent folder.</p>
+              <p>It felt surprisingly natural.</p>
+              <p>There is still considerable work involved in making a system like this reliable enough to manage real communication, particularly around privacy, authorization, ambiguous instructions, and unintended actions.</p>
+              <p>But the experience made me increasingly interested in conversational software and how we might interact with applications in the future.</p>
+              <p>For decades, we've learned how to communicate with software through buttons, menus, forms, and keyboard shortcuts.</p>
+              <p>Generative AI gives us an opportunity to design software that understands more of what we're trying to accomplish through ordinary language.</p>
+              <p>And sometimes, all I really want to say is:</p>
+              <blockquote>“Yeah, Thursday works for me. Ask her to send the meeting link.”</blockquote>
+              <p>Talk Mail was my attempt to make that enough.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a glance</h3>
+              <div class="story-table">
+                <table aria-label="Talk Mail at a glance">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project name</th><td>Talk Mail</td></tr>
+                    <tr><th scope="row">Repository name</th><td>MAIL_HACK</td></tr>
+                    <tr><th scope="row">Project type</th><td>Hackathon prototype</td></tr>
+                    <tr><th scope="row">Domain</th><td>Conversational AI and productivity</td></tr>
+                    <tr><th scope="row">Frontend</th><td>HTML5, CSS3, JavaScript</td></tr>
+                    <tr><th scope="row">Backend</th><td>Node.js, Express.js</td></tr>
+                    <tr><th scope="row">Generative AI</th><td>OpenAI API</td></tr>
+                    <tr><th scope="row">Speech recognition</th><td>Browser Web Speech API</td></tr>
+                    <tr><th scope="row">Speech synthesis</th><td>Browser SpeechSynthesis</td></tr>
+                    <tr><th scope="row">NLP capabilities</th><td>Contextual generation and information extraction</td></tr>
+                    <tr><th scope="row">AI endpoints</th><td>2</td></tr>
+                    <tr><th scope="row">Storage</th><td>LocalStorage</td></tr>
+                    <tr><th scope="row">Interface</th><td>Responsive dark mode</td></tr>
+                    <tr><th scope="row">Communication</th><td>REST APIs and Fetch</td></tr>
+                    <tr><th scope="row">Email integration</th><td>Simulated local inbox</td></tr>
+                    <tr><th scope="row">Meeting management</th><td>Natural language scheduling and local records</td></tr>
+                    <tr><th scope="row">Current status</th><td>Functional local prototype</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer">
+              <p><strong>Technologies used:</strong> JavaScript, Node.js, Express.js, OpenAI API, REST APIs, HTML5, CSS3, Web Speech API, Speech-to-Text, Text-to-Speech, Natural Language Processing, Prompt Engineering, Generative AI, Conversational AI, JSON, LocalStorage, Asynchronous Programming.</p>
+              <p><strong>GitHub:</strong> <a href="https://github.com/baloog/mail_hack">Talk Mail — AI-Powered Voice Email Assistant</a></p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/mail_hack">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
           </div>
-        </article>
-      </section>
+        </div>
+      </article>
     </main>
   </body>
 </html>

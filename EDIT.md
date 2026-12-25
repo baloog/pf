@@ -75,7 +75,7 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
 
 1. Open `index.html`.
 2. Find the section with `id="experience"`.
-3. Edit the `.timeline-item` blocks in reverse chronological order. The first visible entry is **AI Research Assistant (Volunteer)** at Quinnipiac University, August 2024 – June 2026. The last is **Java IoT Developer** at Infogro Technologies, Chennai, March 2018 – April 2020.
+3. Edit the `.timeline-item` blocks in reverse chronological order. The first visible entry is **AI Research Assistant (Volunteer)** at Quinnipiac University, August 2024 – June 2026. The last is **Android Application Developer** at Green Technologies, Chennai, December 2016 – January 2018.
 4. Keep the dates in `.timeline-meta`, the role in `<h3>`, the organization in `.timeline-company`, and the research or work details in the list below.
 5. Update the `experience` answer in [chatbot.js](chatbot.js) when the role summary changes. See the [timeline and logo guide](#experience-timeline-and-logo-editing-guide) for badge placement.
 
@@ -107,7 +107,7 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - Project4Lonely
    - Project4Lonely_Update
    - LLM Time Series Benchmark
-   - Unhack
+   - TimeLess (Unhhackathon)
    - Mail_Hack / Talk Mail
    - Animal Logging Map for Trekkers and Forest Department
 4. To replace a banner image, copy the new file into `assets/banner/` using the exact file name.
@@ -182,6 +182,26 @@ The third visible project opens [Can Machine Learning Predict Heart Disease?](pr
 4. Change the four example probabilities on the tree sliders. The mean updates automatically. The cross-validation control reads the five rows in `.fold-table`. Its presets and range limit reflect the manuscript's search space.
 5. The threshold example uses the fixed `examples` array in the script. Each pair contains a score in hundredths and an observed binary label. If you change the number of examples, update the caption and cell count. The calibration example uses a separate hypothetical group of 100.
 6. After editing, run the [article checks](DOCUMENTATION.md#heart-disease-article). Keep the GitHub and UCI references and the clinical disclaimer intact. No build command or Flask server is required for the portfolio.
+
+### Editing the TimeLess article
+
+The seventh project uses [unhack.html](projects/unhack.html), [unhack.css](projects/unhack.css) and [unhack.js](projects/unhack.js). Keep the existing `assets/banner/unhack.png` image, shared article styles and scripts, and the repository URL. The [test notes](DOCUMENTATION.md#timeless-article) list expected values.
+
+1. Update each chapter heading and its link in the contents list together. Keep Dart indentation in the code blocks and escape angle brackets in generic types. The stylesheet sets `--code-language` to Dart.
+2. The session replay reads app names and durations from `.history`. The example starts at 9 AM and spans an hour. If you change it, update the clock labels, totals, start time and default slider position together.
+3. The weekly chart reads the five app rows in `.week-data tbody`. Keep the total in the table footer. The savings example uses the Instagram row. Keep the chart labels and example report consistent with the table.
+4. The timer and duplicate-check example share the 30-minute limit and 70% rule. Update the table, control presets and sampled check times together if those thresholds change. If you change the quotations in `#near-message` or `#over-message`, replace the corresponding `assets/audio/timeless-near.wav` or `assets/audio/timeless-over.wav` demo. Keep each transcript associated with its player.
+5. Keep the card in [index.html](index.html) and the `proj-unhack` answer in [chatbot.js](chatbot.js) consistent with the prototype’s current capabilities. The web examples run locally without API keys.
+
+### Editing the Talk Mail article
+
+The eighth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
+
+1. Keep the 25 chapter links in reading order and match each fragment to its section ID. Edit the text and workflow labels directly in the HTML. The shared diagram rules in `project-article.css` also apply to TimeLess.
+2. The practice inbox reads the paragraphs in `#sarah-body`, `#sarah-task`, `#sarah-reply` and the corresponding `#interview-*` blocks. Edit those original examples to update the inbox. The interactive drafts and demo Sent list last only until the page reloads.
+3. If the opening messages change, replace [the email](assets/audio/talk-mail-inbox.wav), [spoken instruction](assets/audio/talk-mail-instruction.wav) or [draft](assets/audio/talk-mail-draft.wav) as needed. For [the conversation](assets/audio/talk-mail-conversation.wav), match each `#dialogue li` transcript line and its `data-at` start time in seconds to the updated clip.
+4. Keep the five rows of `#sarah-fields` in order. The meeting preview reads those cells and the two JSON blocks under `#extraction`. If the examples change, update the matching date badges and clarification notes in `meetings()`. Keep the recovery messages in the same order as `#failures-table`.
+5. Update the Mail_Hack / Talk Mail card in [index.html](index.html) and `proj-talkmail` in [chatbot.js](chatbot.js) when project details change. Distinguish the simulated inbox from the future account and calendar integrations.
 
 ## 6. How to edit Skills
 
@@ -491,7 +511,7 @@ This section explains where timeline logos live, how to replace them, and how to
 8. How fallback initials / text work if logo files are missing
 
 - Replace `assets/logos/quinnipiac.png` to change the Quinnipiac University placeholder. The badge shows `QU` if the image fails to load.
-- Infogro Technologies uses `IG` directly inside `.timeline-badge`. To add a logo later, replace the `<strong>` element with an image and fallback initials using the Amazon badge as a template.
+- Infogro Technologies and Green Technologies use `IG` and `GT` directly inside `.timeline-badge`. To add a logo later, replace the `<strong>` element in the relevant entry with an image and fallback initials using the Amazon badge as a template.
 - Image badges contain an `<img>` and a `.logo-fallback` element.
 - If the image fails to load the inline `onerror` handler hides the image and shows the fallback initials so the layout remains intact.
 

@@ -3,10 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Unhack | Portfolio</title>
-    <meta name="description" content="Project detail page for Unhack." />
+    <title>I Built an AI App That Tells Me to Put My Phone Down | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="How a hackathon idea turned into TimeLess, an AI-powered screen-time coach built with Flutter, Supabase, Google Gemini, and ElevenLabs." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="unhack.css" />
     <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="unhack.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#project-main">Skip to project content</a>
@@ -19,44 +24,972 @@
         <div class="hero__overlay"></div>
         <div class="hero__content">
           <p class="eyebrow">Project Detail</p>
-          <h1 class="hero__title">Unhack</h1>
-          <p class="hero__headline">An AI-powered screen habit coach app with Flutter, Supabase, Android native integration, reminders, and voice feedback.</p>
+          <h1 class="hero__title">TimeLess</h1>
+          <p class="hero__headline">An Android screen-time coach that tracks app sessions, speaks up when you reach your limits and helps you reflect on the week.</p>
         </div>
       </section>
-      <section class="section section--soft reveal-on-scroll">
-        <div class="section__header">
-          <span class="section__eyebrow">Project</span>
-          <h2>Project overview</h2>
-        </div>
-        <article class="project-card">
-          <div class="project-card__meta">Mobile App / AI Productivity</div>
-          <p class="project-card__summary">Built an AI-powered screen habit coach app using Flutter, Supabase, Android native integration, app usage tracking, reminders, and voice feedback.</p>
-          <p class="project-card__tech">Flutter • Supabase • Dart • Android MethodChannels • ElevenLabs</p>
-          <h3>Highlights</h3>
-          <ul class="project-card__highlights">
-            <li>Built authentication and app structure using Flutter and Supabase.</li>
-            <li>Integrated Android native foreground app tracking through MethodChannels.</li>
-            <li>Added session tracking, daily usage aggregation, and app usage limits.</li>
-            <li>Created reminder logic with near-limit and exceeded-limit alerts.</li>
-            <li>Integrated ElevenLabs voice reminders.</li>
-            <li>Added dark mode and session analytics.</li>
-          </ul>
-          <h3>Problem Statement</h3>
-          <p>This project supports healthier mobile habits by tracking usage and providing coaching feedback.</p>
-          <h3>Methodology</h3>
-          <p>Use Flutter front-end, Supabase backend, Android MethodChannels for native tracking, and voice reminders.</p>
-          <h3>Results</h3>
-          <p>Placeholder for usage data, behavior changes, and reminder effectiveness.</p>
-          <h3>Visuals</h3>
-          <p>Placeholder for app screens, analytics dashboards, and reminder flow examples.</p>
-          <h3>GitHub / Demo Link</h3>
-          <p>Placeholder for the repository or live demo URL.</p>
-          <div class="project-card__actions">
-            <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
-            <a class="btn btn--outline" href="https://github.com/baloog/timeless_unhhackapp">GitHub / Demo Link</a>
+      <article class="section section--soft timeless-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Android App / Hackathon</span>
+          <h2 id="article-title">I Built an AI App That Tells Me to Put My Phone Down</h2>
+          <p class="story-deck">How a hackathon idea turned into TimeLess, an AI-powered screen-time coach built with Flutter, Supabase, Google Gemini, and ElevenLabs.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#idea">The idea</a></li>
+                <li><a href="#attention">Attention and AI</a></li>
+                <li><a href="#experience">Designing TimeLess</a></li>
+                <li><a href="#stack">Technology stack</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#auth">Authentication</a></li>
+                <li><a href="#android">Android integration</a></li>
+                <li><a href="#sessions">Usage sessions</a></li>
+                <li><a href="#timer">Live timer</a></li>
+                <li><a href="#limits">Setting limits</a></li>
+                <li><a href="#duplicates">Duplicate alerts</a></li>
+                <li><a href="#voice">Voice reminders</a></li>
+                <li><a href="#storage">Saving sessions</a></li>
+                <li><a href="#patterns">Usage patterns</a></li>
+                <li><a href="#dashboard">Weekly dashboard</a></li>
+                <li><a href="#gemini">Gemini insights</a></li>
+                <li><a href="#decisions">Where AI helps</a></li>
+                <li><a href="#challenges">Engineering issues</a></li>
+                <li><a href="#privacy">Privacy</a></li>
+                <li><a href="#future">What comes next</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#conclusion">Final thoughts</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+
+          <div class="story-copy">
+            <div id="idea">
+              <p>You pick up your phone to respond to a message.</p>
+              <p>While you're there, you decide to check Instagram for a few minutes. You come across an interesting reel, scroll through a couple more, switch over to YouTube, and somehow end up watching a video about something you had absolutely no intention of learning about.</p>
+              <p>You check the time.</p>
+              <p class="story-question">Forty-five minutes have disappeared.</p>
+              <p>The interesting thing about this experience is that you never consciously decided to spend forty-five minutes on your phone. It happened through a series of small decisions that individually felt insignificant.</p>
+              <p>That was the problem I wanted to explore during a hackathon.</p>
+              <p>Most of us already have access to screen-time reports on our phones. We can see how many hours we've spent on individual applications, how frequently we've picked up our devices, and how our usage compares with previous weeks.</p>
+              <p>But how often do we actually do something with that information?</p>
+              <p>I started thinking about what would happen if I could build an application that understood how someone used their phone, recognized when they were spending more time than they intended, and occasionally interrupted them with a slightly sarcastic voice reminder.</p>
+              <p>Something along the lines of:</p>
+              <blockquote>“Okay, that is enough Instagram for now. Put the phone down and touch some grass.”</blockquote>
+              <p>And that's how TimeLess started.</p>
+              <figure class="time-demo" id="coach" hidden>
+                <figcaption>Try a 30-minute Instagram limit</figcaption>
+                <div class="coach-grid">
+                  <div class="time-dial">
+                    <svg viewBox="0 0 160 160" aria-hidden="true">
+                      <circle cx="80" cy="80" r="69" />
+                      <circle class="dial-used" cx="80" cy="80" r="69" pathLength="100" transform="rotate(-90 80 80)" />
+                      <path d="M8.7 103.2l11.4-3.7" />
+                    </svg>
+                    <div><strong id="limit-percent">70%</strong><span>of daily limit</span></div>
+                  </div>
+                  <div class="time-inputs">
+                    <div class="range-label"><label for="minutes">Time spent</label><output for="minutes">21 min</output></div>
+                    <input id="minutes" type="range" min="0" max="45" value="21" />
+                    <div class="jump-times" role="group" aria-label="Example usage times">
+                      <button type="button" data-minute="10">10 min</button>
+                      <button type="button" data-minute="21">21 min</button>
+                      <button type="button" data-minute="30">30 min</button>
+                    </div>
+                    <label class="switch-limit"><input id="limit-enabled" type="checkbox" checked /> Use a daily limit</label>
+                  </div>
+                </div>
+                <div class="coach-message" role="status"><strong></strong><span></span></div>
+                <p class="time-note">Simulated usage. The first reminder comes at 70% and the second at 100%. You can keep scrolling after either one.</p>
+              </figure>
+              <nav class="experiment-links" aria-label="Jump to TimeLess examples" hidden>
+                <a href="#replay">Replay an hour</a>
+                <a href="#alert-demo">Test repeated checks</a>
+                <a href="#weekly">Explore the week</a>
+                <a href="#savings">Try a smaller habit</a>
+              </nav>
+            </div>
+
+            <section id="attention">
+              <h3>Rebelling against billion-dollar capitalism</h3>
+              <p>One of the phrases I used to describe this project was <em>Rebel against billion-dollar capitalism</em>.</p>
+              <p>It was a deliberately playful way of expressing the motivation behind the application.</p>
+              <p>Some of the most sophisticated recommendation algorithms in the world are designed to understand our preferences, predict what we might enjoy watching next, and keep us engaged with digital platforms.</p>
+              <p>Every interaction provides another signal.</p>
+              <p>What we watch, what we skip, what we search for, and what we return to all contribute to increasingly personalized experiences.</p>
+              <p>As someone interested in artificial intelligence and behavioral data, I found this fascinating.</p>
+              <p>It also made me wonder whether similar technologies could be used to help people regain control over their attention.</p>
+              <p class="story-question">What if we used AI to help people spend less time on their phones?</p>
+              <p>I wanted to experiment with building a personal screen-time coach that could understand usage patterns, provide timely reminders, and help users reflect on their digital habits.</p>
+              <p>The challenge was to make the experience useful without making it feel like another application constantly demanding attention.</p>
+            </section>
+
+            <section id="experience">
+              <h3>Designing the experience before writing the code</h3>
+              <p>Before deciding on the technology stack, I started by thinking about how I wanted the application to behave.</p>
+              <p>Imagine setting a daily limit of 30 minutes for Instagram.</p>
+              <p>You open Instagram in the morning and spend eight minutes scrolling. Later in the afternoon, you spend another ten minutes. In the evening, you open it again.</p>
+              <p>As your cumulative usage approaches the limit, TimeLess gives you a reminder.</p>
+              <p>If you continue scrolling and eventually exceed the limit, you receive another reminder, this time accompanied by a voice message.</p>
+              <p>At the end of the week, you can explore your usage patterns and generate an AI-assisted interpretation of your activity.</p>
+              <p>The entire experience revolves around four questions.</p>
+              <ul>
+                <li>Where am I spending my time?</li>
+                <li>How frequently am I returning to certain applications?</li>
+                <li>Am I exceeding the limits I set for myself?</li>
+                <li>What could I change about my behavior next week?</li>
+              </ul>
+              <p>I also made an important design decision early in development.</p>
+              <p>Users would remain in control of their own limits.</p>
+              <p>The application wouldn't automatically assign restrictions to applications or prevent someone from continuing to use their phone.</p>
+              <p>I wanted TimeLess to behave like a slightly annoying friend who reminds you about the promises you made to yourself.</p>
+            </section>
+
+            <section id="stack">
+              <h3>Choosing the technology stack</h3>
+              <p>Since this was a hackathon project, development speed was an important consideration.</p>
+              <p>I needed technologies that would allow me to build a functional mobile application, integrate native device capabilities, manage user authentication, and experiment with multiple AI services within a relatively short development cycle.</p>
+              <p>I settled on the following stack.</p>
+              <div class="story-table text-table">
+                <table aria-label="Technology stack">
+                  <thead>
+                    <tr><th scope="col">Technology</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Flutter</th><td>Mobile application development</td></tr>
+                    <tr><th scope="row">Dart</th><td>Application logic and state management</td></tr>
+                    <tr><th scope="row">Kotlin</th><td>Native Android functionality</td></tr>
+                    <tr><th scope="row">Android Usage Stats API</th><td>Foreground application detection</td></tr>
+                    <tr><th scope="row">Supabase</th><td>Authentication and cloud data storage</td></tr>
+                    <tr><th scope="row">PostgreSQL</th><td>Structured application data</td></tr>
+                    <tr><th scope="row">Google Gemini</th><td>AI-generated behavioral insights</td></tr>
+                    <tr><th scope="row">ElevenLabs</th><td>AI-powered voice reminders</td></tr>
+                    <tr><th scope="row">FL Chart</th><td>Interactive data visualizations</td></tr>
+                    <tr><th scope="row">Material 3</th><td>Application interface and theming</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Flutter allowed me to develop the interface and application logic within a single environment, while Kotlin provided access to Android-specific functionality.</p>
+              <p>Supabase gave me the authentication and database infrastructure I needed without having to build a dedicated backend from scratch.</p>
+              <p>Gemini and ElevenLabs handled two very different aspects of the AI experience.</p>
+              <p>One interpreted the collected information, while the other gave the application a voice. <a href="https://github.com/baloog/timeless_unhhackapp" class="story-ref">GitHub</a></p>
+            </section>
+
+            <section id="architecture">
+              <h3>Building the application architecture</h3>
+              <p>I organized TimeLess using a feature-based architecture.</p>
+              <p>As the project grew, I wanted to avoid having authentication, usage tracking, AI communication, and interface logic scattered across unrelated files.</p>
+              <p>I separated shared functionality into a core directory and organized individual application features into their own modules.</p>
+              <div class="story-table text-table">
+                <table aria-label="Application structure">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>core/services/</code></th><td>Communication with external services</td></tr>
+                    <tr><th scope="row"><code>core/models/</code></th><td>Structured application data</td></tr>
+                    <tr><th scope="row"><code>core/theme/</code></th><td>Centralized application styling</td></tr>
+                    <tr><th scope="row"><code>features/auth/</code></th><td>Login, signup and authentication state</td></tr>
+                    <tr><th scope="row"><code>features/home/</code></th><td>Usage tracking and reminder management</td></tr>
+                    <tr><th scope="row"><code>features/reports/</code></th><td>Analytics and AI-generated insights</td></tr>
+                    <tr><th scope="row"><code>app.dart</code></th><td>Application configuration</td></tr>
+                    <tr><th scope="row"><code>main.dart</code></th><td>Initialization and application startup</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The overall architecture connected several independent components.</p>
+              <figure class="story-flow">
+                <figcaption>How the Flutter features connect</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Flutter Application</span>
+                  <div class="path-branches path-three feature-groups">
+                    <div><span class="path-node">Authentication</span><span class="path-node">Supabase Auth</span></div>
+                    <div><span class="path-node">Usage Tracking</span><span class="path-node">Native Android API</span><span class="path-node">Session Management</span><span class="path-node">Usage Aggregation</span><span class="path-node">Limit Monitoring</span><span class="path-node">Notifications</span><span class="path-node">ElevenLabs Voice</span></div>
+                    <div><span class="path-node">Weekly Reports</span><span class="path-node">Supabase Storage</span><span class="path-node">Charts and Analytics</span><span class="path-node">Gemini AI</span><span class="path-node">Personalized Insights</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>Having this separation made it easier to develop and test individual features without constantly modifying the rest of the application.</p>
+            </section>
+
+            <section id="auth">
+              <h3>Starting with authentication</h3>
+              <p>The first functional component I developed was the authentication system.</p>
+              <p>I used Supabase Authentication to handle account creation, login, logout, and session management.</p>
+              <p>One of the interesting challenges I encountered during development was managing navigation after authentication.</p>
+              <p>Initially, the straightforward approach would have been to manually navigate users between login and dashboard screens whenever they signed in or out.</p>
+              <p>However, this introduces additional state management responsibilities. The application has to keep track of the current authentication session, navigation history, and whether a previously authenticated user should still have access to a particular screen.</p>
+              <p>I implemented an <code>AuthGate</code> that listens for changes in authentication state.</p>
+              <p>The application could then determine which screen to display based on the availability of a valid session.</p>
+              <figure class="story-flow">
+                <figcaption>How AuthGate chooses a screen</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Application Launch</span>
+                  <span class="path-node">Initialize Supabase</span>
+                  <span class="path-node">AuthGate</span>
+                  <span class="path-node">Active Session?</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>Yes</b> Home Dashboard</span><span class="path-node">Sign Out</span><span class="path-node">Return to AuthGate</span></div>
+                    <div><span class="path-node"><b>No</b> Login Screen</span><span class="path-node">Login or Signup</span><span class="path-node">Return to AuthGate</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>A simplified representation of this approach in Flutter looks like this.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Dart example"><code>StreamBuilder&lt;AuthState&gt;(
+  stream: Supabase.instance.client.auth.onAuthStateChange,
+  builder: (context, snapshot) {
+    <b>final</b> session = snapshot.data?.session;
+
+    <b>if</b> (session != <b>null</b>) {
+      <b>return</b> <b>const</b> HomePage();
+    }
+
+    <b>return</b> <b>const</b> LoginPage();
+  },
+);</code></pre>
+              </div>
+              <p>This allowed authentication changes to determine the navigation automatically.</p>
+              <p>It also resolved an issue I encountered where signing out successfully didn't immediately return the user to the login screen.</p>
+              <p>Once authentication was working, I could focus on the most important component of the application.</p>
+            </section>
+
+            <section id="android">
+              <h3>How do I know which application someone is using?</h3>
+              <p>Building a screen-time tracker sounds relatively straightforward until you actually start implementing one.</p>
+              <p>Flutter gives you considerable control over your own application's interface and state.</p>
+              <p>However, TimeLess needed information about applications running outside its own environment.</p>
+              <p>I needed a way to determine whether someone was currently using Instagram, YouTube, Chrome, or another application installed on their Android device.</p>
+              <p>That required native Android integration.</p>
+              <h4>Connecting Flutter with Kotlin</h4>
+              <p>I used Android's Usage Stats functionality and connected it to Flutter through a platform channel.</p>
+              <p>Platform channels allow Dart code to communicate with native platform implementations.</p>
+              <p>For TimeLess, I created a <code>MethodChannel</code> named <code>unhack/usage_tracker</code>.</p>
+              <p>The Flutter application could send requests through this channel, and the Kotlin implementation could interact with Android's native services before returning the result.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Dart example"><code><b>static</b> <b>const</b> MethodChannel channel =
+    MethodChannel(<span>'unhack/usage_tracker'</span>);
+
+<b>static</b> Future&lt;String&gt; getCurrentForegroundApp() <b>async</b> {
+  <b>final</b> String? app =
+      <b>await</b> channel.invokeMethod(<span>'getCurrentForegroundApp'</span>);
+  <b>return</b> app ?? <span>'Unknown'</span>;
+}</code></pre>
+              </div>
+              <p class="story-note">Simplified representation of the platform communication.</p>
+              <p>The native integration supported operations such as:</p>
+              <ul>
+                <li>Checking usage access permissions.</li>
+                <li>Opening Android's usage access settings.</li>
+                <li>Identifying the foreground application.</li>
+                <li>Checking notification permissions.</li>
+                <li>Triggering system notifications.</li>
+              </ul>
+              <figure class="story-flow">
+                <figcaption>Requesting the foreground application</figcaption>
+                <ol class="messages">
+                  <li><span>Flutter <span aria-hidden="true">→</span> MethodChannel</span>Request foreground app</li>
+                  <li><span>MethodChannel <span aria-hidden="true">→</span> Kotlin</span>Invoke native method</li>
+                  <li><span>Kotlin <span aria-hidden="true">→</span> Android</span>Query usage events</li>
+                  <li><span>Android <span aria-hidden="true">→</span> Kotlin</span>Recent app activity</li>
+                  <li><span>Kotlin <span aria-hidden="true">→</span> MethodChannel</span>Application package</li>
+                  <li><span>MethodChannel <span aria-hidden="true">→</span> Flutter</span>Detected application</li>
+                  <li><span>Flutter <span aria-hidden="true">→</span> TimeLess</span>Update usage session</li>
+                </ol>
+              </figure>
+              <p>This was one of my favorite parts of the development process because it involved working across the boundary between a cross-platform framework and the underlying operating system.</p>
+              <p>The application was finally able to observe activity outside its own interface.</p>
+              <p>The next challenge was figuring out what to do with that information.</p>
+            </section>
+
+            <section id="sessions">
+              <h3>Turning application activity into meaningful data</h3>
+              <p>Knowing that someone is currently using Instagram is useful, but it doesn't tell you how long they've been using it or how frequently they've returned to it throughout the day.</p>
+              <p>I needed to transform individual observations into structured usage sessions.</p>
+              <p>I implemented a polling mechanism that checks the foreground application every three seconds while the tracking loop is active.</p>
+              <p>The core logic follows a relatively simple sequence.</p>
+              <ol>
+                <li>Identify the current foreground application.</li>
+                <li>Compare it with the previously detected application.</li>
+                <li>Close the previous session if the application has changed.</li>
+                <li>Start a new session for the newly detected application.</li>
+                <li>Recalculate usage totals and evaluate configured limits.</li>
+              </ol>
+              <p>The tracking loop uses Dart's <code>Timer.periodic</code>.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Dart example"><code>Timer.periodic(
+  <b>const</b> Duration(seconds: 3),
+  (timer) <b>async</b> {
+    <b>if</b> (!_hasUsagePermission) <b>return</b>;
+
+    <b>final</b> app =
+        <b>await</b> UsageTrackingService.getCurrentForegroundApp();
+
+    <b>if</b> (!mounted) <b>return</b>;
+
+    setState(() {
+      _currentForegroundApp = app;
+      _handleAppChange(app);
+      _updateLiveUsage();
+      _checkAppLimits();
+    });
+  },
+);</code></pre>
+              </div>
+              <p>Each completed session is represented using an <code>AppSession</code> object containing the application name, starting timestamp, ending timestamp, and duration.</p>
+              <p>Consider the following illustrative usage history.</p>
+              <div class="story-table history">
+                <table aria-label="Five illustrative usage sessions">
+                  <thead>
+                    <tr><th scope="col">Application</th><th scope="col">Start time</th><th scope="col">End time</th><th scope="col">Duration</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Instagram</th><td>9:00 AM</td><td>9:12 AM</td><td>12 minutes</td></tr>
+                    <tr><th scope="row">WhatsApp</th><td>9:12 AM</td><td>9:17 AM</td><td>5 minutes</td></tr>
+                    <tr><th scope="row">YouTube</th><td>9:17 AM</td><td>9:42 AM</td><td>25 minutes</td></tr>
+                    <tr><th scope="row">Instagram</th><td>9:42 AM</td><td>9:50 AM</td><td>8 minutes</td></tr>
+                    <tr><th scope="row">Chrome</th><td>9:50 AM</td><td>10:00 AM</td><td>10 minutes</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>From these five sessions, the application can calculate the accumulated usage of each application.</p>
+              <div class="story-table totals">
+                <table aria-label="Total usage by app">
+                  <thead>
+                    <tr><th scope="col">Application</th><th scope="col">Total usage</th><th scope="col">Sessions</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">YouTube</th><td>25 minutes</td><td>1</td></tr>
+                    <tr><th scope="row">Instagram</th><td>20 minutes</td><td>2</td></tr>
+                    <tr><th scope="row">Chrome</th><td>10 minutes</td><td>1</td></tr>
+                    <tr><th scope="row">WhatsApp</th><td>5 minutes</td><td>1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This structure also creates opportunities to investigate more complex patterns in the future, including application switching, repeated short sessions, and periods of uninterrupted activity.</p>
+              <p>There is a trade-off in the implementation. Checking every three seconds means very short application visits can be missed, and detected session boundaries are approximate.</p>
+              <p>For a hackathon prototype, this provided a practical starting point.</p>
+            </section>
+
+            <section id="timer">
+              <h3>The surprisingly difficult part of building a live timer</h3>
+              <p>One of the features that took more experimentation than I initially expected was the live usage timer.</p>
+              <p>At first, calculating screen time seemed straightforward.</p>
+              <p>Every time an application session ended, I could calculate its duration and add it to the total.</p>
+              <p>However, consider what happens when someone spends 20 uninterrupted minutes watching YouTube.</p>
+              <p>If the system only calculates completed sessions, those 20 minutes remain unaccounted for until the user leaves YouTube.</p>
+              <p>That creates a problem for an application designed to deliver reminders while someone is approaching a time limit.</p>
+              <p>I needed to maintain two different representations of usage.</p>
+              <div class="story-table text-table">
+                <table aria-label="Completed and live usage">
+                  <thead>
+                    <tr><th scope="col">Usage type</th><th scope="col">Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Completed usage</th><td>Accumulated duration of closed sessions</td></tr>
+                    <tr><th scope="row">Live usage</th><td>Completed usage plus the active session's elapsed time</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The calculation can be represented as:</p>
+              <div class="story-equation">
+                <math display="block" aria-label="Live usage equals the sum of completed sessions plus the time elapsed since the active session began">
+                  <msub><mi>T</mi><mtext>live</mtext></msub><mo>=</mo>
+                  <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+                  <msub><mi>T</mi><mrow><mtext>completed</mtext><mo>,</mo><mi>i</mi></mrow></msub>
+                  <mo>+</mo><mo>(</mo><msub><mi>T</mi><mtext>now</mtext></msub><mo>−</mo><msub><mi>T</mi><mtext>start</mtext></msub><mo>)</mo>
+                </math>
+              </div>
+              <p>Suppose someone previously spent 12 minutes on Instagram and has currently been scrolling for another eight minutes.</p>
+              <p>Their completed usage remains at 12 minutes, while their live usage should display 20 minutes.</p>
+              <figure class="time-demo" id="replay" hidden>
+                <figcaption>Replay the five sessions</figcaption>
+                <div class="range-label"><label for="clock">Time of day</label><output for="clock"></output></div>
+                <div class="session-strip" aria-hidden="true"><div class="playhead"></div></div>
+                <input id="clock" type="range" min="0" max="60" value="50" />
+                <div class="time-axis"><span>9:00 AM</span><span>9:30 AM</span><span>10:00 AM</span></div>
+                <div class="session-buttons" role="group" aria-label="Jump to a session"></div>
+                <p class="time-note">Choose a session or move the clock. At each switch, the totals show the app you’re leaving just before its session closes.</p>
+                <div class="replay-stats" role="status">
+                  <strong></strong>
+                  <dl><div><dt>Completed</dt><dd></dd></div><div><dt>Active</dt><dd></dd></div><div><dt>Live total</dt><dd></dd></div></dl>
+                </div>
+              </figure>
+              <p>I implemented this by creating a separate representation of live usage from the completed session totals and adding the elapsed time of the active session.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Dart example"><code><b>final</b> liveData = Map&lt;String, int&gt;.from(
+  _dailyUsageByApp,
+);
+
+<b>final</b> activeDuration = DateTime.now()
+    .difference(_currentSessionStartTime!)
+    .inSeconds;
+
+liveData[_lastDetectedApp] =
+    (liveData[_lastDetectedApp] ?? 0)
+    + activeDuration;</code></pre>
+              </div>
+              <p>The idea was to continuously update the live total while preserving the completed session history.</p>
+              <p>This allowed the interface to display elapsed time, remaining time, progress toward the configured limit, and the current usage status.</p>
+              <p>It also made me appreciate how quickly a seemingly simple timer becomes a state management problem when multiple applications, asynchronous operations, and lifecycle events are involved.</p>
+            </section>
+
+            <section id="limits">
+              <h3>Building a reminder system that actually respects the user</h3>
+              <p>One decision I was particularly intentional about was allowing users to configure their own application limits.</p>
+              <p>I didn't want to assume that spending an hour on YouTube was automatically a bad thing.</p>
+              <p>Someone might be watching a programming tutorial, attending a recorded lecture, learning a language, or simply enjoying their free time.</p>
+              <p>The context matters.</p>
+              <p>TimeLess allows users to select an application and manually establish a usage limit. Applications without configured limits continue to be tracked without triggering limit-based reminders.</p>
+              <p>I introduced two thresholds for applications that have an assigned limit.</p>
+              <div class="story-table text-table">
+                <table aria-label="Reminder thresholds">
+                  <thead>
+                    <tr><th scope="col">Usage percentage</th><th scope="col">Status</th><th scope="col">Application response</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Below 70%</th><td>Within limit</td><td>Continue tracking</td></tr>
+                    <tr><th scope="row">70% to below 100%</th><td>Approaching limit</td><td>Early reminder</td></tr>
+                    <tr><th scope="row">100% and above</th><td>Limit exceeded</td><td>Stronger reminder</td></tr>
+                    <tr><th scope="row">No configured limit</th><td>Unrestricted</td><td>Track usage only</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>For example, consider a user who sets a 30-minute limit.</p>
+              <div class="story-table limit-examples">
+                <table aria-label="Example of a 30-minute limit">
+                  <thead>
+                    <tr><th scope="col">Time spent</th><th scope="col">Percentage used</th><th scope="col">Action</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">10 minutes</th><td>33.3%</td><td>Continue tracking</td></tr>
+                    <tr><th scope="row">15 minutes</th><td>50%</td><td>Continue tracking</td></tr>
+                    <tr><th scope="row">21 minutes</th><td>70%</td><td>First reminder</td></tr>
+                    <tr><th scope="row">27 minutes</th><td>90%</td><td>Remain near limit</td></tr>
+                    <tr><th scope="row">30 minutes</th><td>100%</td><td>Limit exceeded reminder</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The 70% threshold was a design choice intended to give the user time to finish what they were doing before reaching the limit.</p>
+              <p>I wanted to explore whether an early reminder could make someone more conscious of the time they had remaining.</p>
+              <figure class="story-flow">
+                <figcaption>How TimeLess decides when to interrupt</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Update Live Usage</span>
+                  <div class="decision"><b>Limit Configured?</b><span>No → Continue Tracking</span><span>Yes → Calculate Usage Percentage</span></div>
+                  <div class="decision"><b>At least 100%?</b><span>Yes → Exceeded Limit</span><span>No → Check the early threshold</span></div>
+                  <div class="decision"><b>At least 70%?</b><span>Yes → Near Limit</span><span>No → Continue Tracking</span></div>
+                  <span class="path-node">Check Previous Alerts for the current threshold</span>
+                  <div class="decision"><b>Already Reminded?</b><span>Yes → Continue Tracking</span><span>No → Trigger Reminder</span></div>
+                </div>
+              </figure>
+            </section>
+
+            <section id="duplicates">
+              <h3>Preventing the application from becoming more annoying than the problem</h3>
+              <p>There was an interesting engineering issue with the reminder mechanism.</p>
+              <p>The tracking loop runs every three seconds.</p>
+              <p>Once someone crosses a threshold, their usage continues to satisfy the same condition during every subsequent polling cycle.</p>
+              <p>Without additional logic, TimeLess could potentially generate 20 reminders per minute.</p>
+              <p>That would defeat the entire purpose of the application.</p>
+              <p>I introduced separate sets to record which applications had already triggered particular reminders.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Dart example"><code><b>final</b> Set&lt;String&gt; _nearLimitRemindedApps = {};
+<b>final</b> Set&lt;String&gt; _exceededLimitRemindedApps = {};
+<b>final</b> Set&lt;String&gt; _shownPopupAlerts = {};
+<b>final</b> Set&lt;String&gt; _shownSystemNotifications = {};</code></pre>
+              </div>
+              <p>Before triggering a reminder, the application checks whether the corresponding event has already occurred.</p>
+              <p>For example, Instagram approaching its limit and Instagram exceeding its limit are treated as two separate events.</p>
+              <p>This allowed me to deliver different reminders at different stages while avoiding repeated notifications during subsequent checks.</p>
+              <p>A production version would also need a reliable daily reset mechanism and clear rules for resetting reminders when users change their limits.</p>
+              <figure class="time-demo" id="alert-demo" hidden>
+                <figcaption>Why six checks send only two reminders</figcaption>
+                <p class="time-note">Step through three-second checks around each reminder. The clock skips the quiet stretch between 21 and 30 minutes.</p>
+                <div class="checkpoints" aria-hidden="true"></div>
+                <div class="event-result" role="status">
+                  <time></time><strong></strong><span></span>
+                </div>
+                <div class="step-buttons"><button type="button" data-step="-1">Previous</button><button type="button" data-step="1">Next check</button></div>
+              </figure>
+            </section>
+
+            <section id="voice">
+              <h3>Giving TimeLess a personality with ElevenLabs</h3>
+              <p>This was probably the most entertaining part of the hackathon.</p>
+              <p>I could have stopped at conventional system notifications.</p>
+              <p>However, I wanted to experiment with how the experience would change if the application actually spoke to the user.</p>
+              <p>I integrated ElevenLabs to generate voice-based reminders using text-to-speech.</p>
+              <p>The application constructs a message based on the detected application and the current limit status.</p>
+              <p>When approaching a limit, the reminder sounds something like this.</p>
+              <blockquote id="near-message">“Careful. Your Instagram time is almost up. Wrap it up before I start judging you.”</blockquote>
+              <p>When the limit is exceeded:</p>
+              <blockquote id="over-message">“Okay, that is enough Instagram for now. Put the phone down and touch some grass.”</blockquote>
+              <p>These messages reflect the actual tone I built into the application's reminder logic.</p>
+              <figure class="voice-preview" id="listen">
+                <figcaption>Hear both reminders</figcaption>
+                <div class="audio-pair">
+                  <div>
+                    <strong>70% · Early reminder</strong>
+                    <audio controls preload="metadata" src="../assets/audio/timeless-near.wav" aria-label="Early reminder" aria-describedby="near-message"></audio>
+                  </div>
+                  <div>
+                    <strong>100% · Limit reached</strong>
+                    <audio controls preload="metadata" src="../assets/audio/timeless-over.wav" aria-label="Limit reached reminder" aria-describedby="over-message"></audio>
+                  </div>
+                </div>
+                <p class="time-note">These demos use a Windows voice to read the messages above. The Android app uses ElevenLabs.</p>
+              </figure>
+              <p>I deliberately wanted them to sound conversational and slightly ridiculous.</p>
+              <p>A conventional notification saying that you've exceeded your screen-time limit is easy to dismiss. I was curious whether hearing a voice call you out for your scrolling habits would create a more memorable interruption.</p>
+              <h4>How the voice integration works</h4>
+              <p>The reminder system identifies the appropriate message and passes it to a dedicated voice service.</p>
+              <p>The service handles the text-to-speech integration and audio playback.</p>
+              <figure class="story-flow">
+                <figcaption>From a threshold to a spoken message</figcaption>
+                <ol class="messages">
+                  <li><span>TimeLess <span aria-hidden="true">→</span> Reminder Engine</span>Usage threshold reached</li>
+                  <li><span>Reminder Engine <span aria-hidden="true">→</span> Reminder Engine</span>Select reminder message</li>
+                  <li><span>Reminder Engine <span aria-hidden="true">→</span> Voice Service</span>Send text</li>
+                  <li><span>Voice Service <span aria-hidden="true">→</span> ElevenLabs</span>Request speech generation</li>
+                  <li><span>ElevenLabs <span aria-hidden="true">→</span> Voice Service</span>Generated audio</li>
+                  <li><span>Voice Service <span aria-hidden="true">→</span> TimeLess</span>Play voice reminder</li>
+                  <li><span>TimeLess <span aria-hidden="true">→</span> Screen</span>Display reminder popup</li>
+                </ol>
+              </figure>
+              <p>The timing of the intervention is determined by application logic. ElevenLabs handles how the message sounds.</p>
+              <p>Keeping these responsibilities separate meant that I could change the voice, tone, or wording without modifying the underlying tracking algorithm.</p>
+              <p>I could also experiment with different reminder personalities in future versions.</p>
+              <p>Imagine being able to choose between a supportive coach, a strict personal trainer, a sarcastic friend, or someone who simply reminds you that you have an assignment due tomorrow.</p>
+            </section>
+
+            <section id="storage">
+              <h3>Storing usage history with Supabase</h3>
+              <p>Once the tracking and reminder components were working, I wanted to preserve usage information beyond the immediate application session.</p>
+              <p>I implemented a cloud-save workflow using Supabase.</p>
+              <p>Completed application sessions could be manually saved to the database with their associated timestamps and durations.</p>
+              <p>The underlying session data includes information such as:</p>
+              <div class="story-table text-table">
+                <table aria-label="Saved session fields">
+                  <thead>
+                    <tr><th scope="col">Data field</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">User identifier</th><td>Associates activity with an authenticated account</td></tr>
+                    <tr><th scope="row">Application name</th><td>Identifies the application being tracked</td></tr>
+                    <tr><th scope="row">Start time</th><td>Records when the session began</td></tr>
+                    <tr><th scope="row">End time</th><td>Records when the session ended</td></tr>
+                    <tr><th scope="row">Duration</th><td>Stores the session length in seconds</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The application maintains active tracking information in memory and provides a manual action for saving completed sessions.</p>
+              <p>This distinction is important because the current implementation doesn't provide fully automatic, continuous synchronization.</p>
+              <p>However, establishing the cloud-storage workflow opened up the next part of the project.</p>
+              <p>I could start exploring usage patterns across multiple observations and create an analytics experience around the collected information.</p>
+            </section>
+
+            <section id="patterns">
+              <h3>Moving from screen-time tracking to behavioral analytics</h3>
+              <p>Imagine receiving the following weekly screen-time report.</p>
+              <div class="story-table week-data">
+                <table aria-label="Illustrative weekly screen time">
+                  <thead>
+                    <tr><th scope="col">Application</th><th scope="col">Weekly usage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Instagram</th><td>9 hours 15 minutes</td></tr>
+                    <tr><th scope="row">YouTube</th><td>6 hours 30 minutes</td></tr>
+                    <tr><th scope="row">WhatsApp</th><td>4 hours 20 minutes</td></tr>
+                    <tr><th scope="row">Chrome</th><td>3 hours 45 minutes</td></tr>
+                    <tr><th scope="row">LinkedIn</th><td>2 hours 10 minutes</td></tr>
+                  </tbody>
+                  <tfoot>
+                    <tr><th scope="row">Total</th><td>26 hours</td></tr>
+                  </tfoot>
+                </table>
+              </div>
+              <p class="story-note">Illustrative usage data.</p>
+              <figure class="time-demo" id="weekly" hidden>
+                <figcaption>A week across five apps</figcaption>
+                <div class="view-choices" role="group" aria-label="Weekly usage chart">
+                  <button type="button" aria-pressed="true">Hours</button>
+                  <button type="button" aria-pressed="false">Share of time</button>
+                </div>
+                <div class="week-chart">
+                  <div class="week-ring" aria-hidden="true"><div><strong></strong><span>total</span></div></div>
+                  <div class="week-bars" role="group" aria-label="Select an application"></div>
+                </div>
+                <p class="week-readout" role="status"></p>
+                <p class="time-note">Select an app to inspect its share of the illustrative week.</p>
+              </figure>
+              <p>At first glance, Instagram appears to consume the most time.</p>
+              <p>But there are several other questions worth asking.</p>
+              <p>Did those nine hours come from a handful of long sessions or hundreds of short visits?</p>
+              <p>Was the user repeatedly opening the application throughout the day?</p>
+              <p>Was their usage concentrated during weekends?</p>
+              <p>Did they manage to stay within their configured limits?</p>
+              <p>Two people can spend exactly the same amount of time using an application and have completely different usage patterns.</p>
+              <p>Consider this example.</p>
+              <div class="story-table visit-data">
+                <table aria-label="Two hours of Instagram use">
+                  <thead>
+                    <tr><th scope="col">Behavioral metric</th><th scope="col">User A</th><th scope="col">User B</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Total Instagram usage</th><td>120 minutes</td><td>120 minutes</td></tr>
+                    <tr><th scope="row">Application sessions</th><td>4</td><td>40</td></tr>
+                    <tr><th scope="row">Average session duration</th><td>30 minutes</td><td>3 minutes</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="time-demo" id="visit-demo" hidden>
+                <figcaption>Two hours, different habits</figcaption>
+                <div class="range-label"><label for="visits">Instagram sessions</label><output for="visits"></output></div>
+                <input id="visits" type="range" min="4" max="40" value="4" />
+                <div class="visit-marks" aria-hidden="true"></div>
+                <p class="visit-summary" role="status"></p>
+                <div class="step-buttons"><button type="button" data-visits="4">User A · 4 visits</button><button type="button" data-visits="40">User B · 40 visits</button></div>
+              </figure>
+              <p>Both users have accumulated two hours of screen time.</p>
+              <p>User A appears to spend longer uninterrupted periods on the application, while User B returns to it much more frequently.</p>
+              <p>The total duration alone hides that difference.</p>
+              <p>This made me interested in exploring application usage as a form of behavioral data.</p>
+            </section>
+
+            <section id="dashboard">
+              <h3>Building the weekly analytics dashboard</h3>
+              <p>I developed a dedicated reporting module that retrieves records associated with the authenticated user from Supabase.</p>
+              <p>The report service queries a table called <code>weekly_app_reports</code> and orders the available records chronologically.</p>
+              <p>The reporting structure includes several metrics.</p>
+              <div class="story-table text-table">
+                <table aria-label="Weekly report fields">
+                  <thead>
+                    <tr><th scope="col">Metric</th><th scope="col">Information represented</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Application name</th><td>Application being analyzed</td></tr>
+                    <tr><th scope="row">Usage date</th><td>Date associated with the observation</td></tr>
+                    <tr><th scope="row">Duration</th><td>Time spent using the application</td></tr>
+                    <tr><th scope="row">Focus score</th><td>Available focus-related indicator</td></tr>
+                    <tr><th scope="row">Opens count</th><td>Recorded application openings</td></tr>
+                    <tr><th scope="row">Pickup count</th><td>Recorded device pickup information</td></tr>
+                    <tr><th scope="row">Mood tag</th><td>Associated mood information, when available</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These fields provide a structure for exploring behavioral patterns alongside conventional screen-time measurements. The availability and accuracy of the additional behavioral indicators depend on the underlying reporting data.</p>
+              <p>I incorporated three primary visualization techniques into the reporting interface.</p>
+              <h4>Bar charts</h4>
+              <p>Bar charts allow users to compare usage across different applications and quickly identify which applications account for the largest amount of recorded time.</p>
+              <h4>Line charts</h4>
+              <p>Line charts provide a way to examine changes in recorded activity across observations.</p>
+              <p>This makes it easier to explore whether usage is increasing, decreasing, or varying considerably over time.</p>
+              <h4>Pie charts</h4>
+              <p>Pie charts illustrate how total recorded usage is distributed across individual applications.</p>
+              <p>I also designed the application around a dark-mode interface using Flutter's Material 3 theming system.</p>
+              <p>The goal was to make the reporting experience visually consistent with the rest of the application while keeping the information relatively easy to interpret.</p>
+            </section>
+
+            <section id="gemini">
+              <h3>Where Google Gemini comes into the picture</h3>
+              <p>This was the part of the application where I wanted to experiment with generative AI.</p>
+              <p>By this stage, TimeLess could collect application usage information, calculate durations, evaluate configured limits, trigger reminders, and display charts.</p>
+              <p>I wanted to see whether a large language model could help translate that information into something more conversational.</p>
+              <p>I integrated Google Gemini 2.5 Flash into the reporting module.</p>
+              <p>The application prepares a structured summary using the available reporting records and passes it to Gemini through an HTTP request.</p>
+              <p>The resulting response is displayed inside the application's insights section.</p>
+              <figure class="story-flow">
+                <figcaption>How the report becomes a prompt</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Supabase Report Records</span>
+                  <span class="path-node">Retrieve User Data</span>
+                  <span class="path-node">Prepare Usage Summary</span>
+                  <div class="path-branches feature-groups">
+                    <div><span class="path-node">Application Duration</span><span class="path-node">Opening Frequency</span></div>
+                    <div><span class="path-node">Focus Indicators</span><span class="path-node">Additional Behavioral Data</span></div>
+                  </div>
+                  <span class="path-node">Build AI Prompt</span>
+                  <span class="path-node">Gemini 2.5 Flash</span>
+                  <span class="path-node">Generated Insights</span>
+                  <span class="path-node">Flutter Report Dashboard</span>
+                </div>
+              </figure>
+              <p>The service implementation uses a relatively straightforward API integration.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Dart example"><code><b>final</b> response = <b>await</b> http.post(
+  Uri.parse(url),
+  headers: {
+    <span>'Content-Type'</span>: <span>'application/json'</span>,
+  },
+  body: jsonEncode({
+    <span>"contents"</span>: [
+      {
+        <span>"parts"</span>: [
+          {<span>"text"</span>: prompt}
+        ]
+      }
+    ]
+  }),
+);</code></pre>
+              </div>
+              <p>The generated text is extracted from the response and presented through the reporting interface.</p>
+              <h4>What an AI-generated report could look like</h4>
+              <p>Consider a user who spends approximately nine hours on Instagram each week and frequently opens the application throughout the day.</p>
+              <p>An illustrative AI-generated summary could look like this.</p>
+              <blockquote>
+                <p>Instagram accounted for approximately 35% of your recorded screen time this week. Your frequent visits may be worth exploring, especially if they interrupted activities you intended to focus on.</p>
+                <p>You could try scheduling two dedicated social media breaks each day and see whether that reduces unplanned visits.</p>
+                <p>Reducing your Instagram usage by 20 minutes per day would free up approximately two hours and twenty minutes each week.</p>
+              </blockquote>
+              <figure class="time-demo" id="savings" hidden>
+                <figcaption>What would a small daily change add up to?</figcaption>
+                <div class="range-label"><label for="saved-minutes">Minutes saved per day</label><output for="saved-minutes"></output></div>
+                <input id="saved-minutes" type="range" min="0" max="60" value="20" step="5" />
+                <div class="time-balance" aria-hidden="true"><span></span></div>
+                <dl class="savings-stats" aria-live="polite"><div><dt>New weekly total</dt><dd></dd></div><div><dt>Time freed</dt><dd></dd></div></dl>
+                <p class="time-note">This calculation starts with the example’s 9 hours and 15 minutes on Instagram. It assumes the same reduction on all seven days.</p>
+              </figure>
+              <p>The interesting part of this interaction is that the numerical information already exists within the application.</p>
+              <p>Generative AI provides another way to communicate that information and suggest possible changes.</p>
+              <p>It also introduces some important limitations.</p>
+              <p>Gemini cannot determine whether someone was genuinely distracted simply because they opened an application repeatedly. It doesn't necessarily know whether someone was working, studying, communicating with family, or relaxing intentionally.</p>
+              <p>I wanted the AI component to provide suggestions that users could reflect on while leaving the interpretation of their circumstances to them.</p>
+            </section>
+
+            <section id="decisions">
+              <h3>Why I didn't use AI for everything</h3>
+              <p>One of the most useful architectural decisions I made during this project was determining which features actually needed artificial intelligence.</p>
+              <p>It would have been possible to send every application event to a language model and ask it whether a reminder should be triggered.</p>
+              <p>However, calculating whether someone has crossed 70% of their configured limit is a straightforward arithmetic operation.</p>
+              <p>Introducing an AI request into that process would add network latency, operating costs, and unnecessary uncertainty.</p>
+              <p>I separated the application into deterministic operations and AI-assisted operations.</p>
+              <div class="story-table text-table">
+                <table aria-label="Implementation by feature">
+                  <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Implementation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Foreground application detection</th><td>Native Android API</td></tr>
+                    <tr><th scope="row">Session duration calculation</th><td>Dart logic</td></tr>
+                    <tr><th scope="row">Usage aggregation</th><td>Dart logic</td></tr>
+                    <tr><th scope="row">Limit evaluation</th><td>Rule-based conditions</td></tr>
+                    <tr><th scope="row">Duplicate reminder prevention</th><td>State management</td></tr>
+                    <tr><th scope="row">System notifications</th><td>Native Android functionality</td></tr>
+                    <tr><th scope="row">Speech generation</th><td>ElevenLabs</td></tr>
+                    <tr><th scope="row">Behavioral interpretation</th><td>Google Gemini</td></tr>
+                    <tr><th scope="row">User authentication</th><td>Supabase</td></tr>
+                    <tr><th scope="row">Data visualization</th><td>Flutter charts</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This approach allowed the core tracking mechanism to operate independently of the language model.</p>
+              <p>If the AI service became unavailable, the application could still perform its essential local calculations and limit checks.</p>
+              <p>Working on TimeLess helped me develop a better understanding of where generative AI contributes value within a larger software system.</p>
+            </section>
+
+            <section id="challenges">
+              <h3>The engineering challenges behind the hackathon prototype</h3>
+              <p>Like most hackathon projects, TimeLess involved a considerable amount of debugging, experimentation, and reconsideration of earlier design decisions.</p>
+              <p>Several challenges stood out during development.</p>
+              <h4>Managing Android permissions</h4>
+              <p>Usage access and notification permissions required separate handling.</p>
+              <p>Granting one permission didn't automatically provide the other.</p>
+              <p>I implemented dedicated permission checks, settings navigation, and application lifecycle handling so the dashboard could refresh its state when users returned from Android settings.</p>
+              <h4>Handling application lifecycle changes</h4>
+              <p>When users move between applications, TimeLess itself transitions through different lifecycle states.</p>
+              <p>This affects how timers execute, when the interface refreshes, and whether tracking information remains current.</p>
+              <p>The prototype uses Flutter's <code>WidgetsBindingObserver</code> to respond to lifecycle changes and refresh relevant tracking information when the application resumes.</p>
+              <p>Reliable continuous background tracking remains an area for improvement.</p>
+              <h4>Preventing duplicate events</h4>
+              <p>Because tracking happens repeatedly, the application needs to distinguish between a condition that remains true and an event that has just occurred.</p>
+              <p>Crossing a limit is an event.</p>
+              <p>Remaining above that limit is a state.</p>
+              <p>That distinction influenced how I implemented the reminder mechanism.</p>
+              <h4>Maintaining consistent application state</h4>
+              <p>The dashboard simultaneously manages information about the current application, completed sessions, active duration, configured limits, notification status, and reminder history.</p>
+              <p>A change in one of these variables can affect several other components.</p>
+              <p>This gave me a much better appreciation for state management in Flutter and why larger applications benefit from separating interface state from business logic.</p>
+            </section>
+
+            <section id="privacy">
+              <h3>Privacy was another important consideration</h3>
+              <p>An application that monitors how someone uses their phone has access to potentially sensitive behavioral information.</p>
+              <p>Even without reading messages or examining application content, usage patterns can reveal something about a person's routines, interests, and daily activities.</p>
+              <p>That makes data handling an important consideration for any future development of TimeLess.</p>
+              <p>For a production version, I would prioritize:</p>
+              <ul>
+                <li>Local processing of raw application activity wherever possible.</li>
+                <li>Explicit consent before sending behavioral summaries to AI services.</li>
+                <li>Secure, server-side management of third-party API credentials.</li>
+                <li>User-controlled data retention and deletion.</li>
+                <li>Database access policies that isolate individual user records.</li>
+                <li>Clear explanations of how behavioral indicators are calculated.</li>
+              </ul>
+              <p>I would also like users to have the option of using the tracking and reminder features without enabling AI-generated analysis.</p>
+              <p>Someone should be able to improve their digital habits without having to share their usage history with an external AI provider.</p>
+            </section>
+
+            <section id="future">
+              <h3>What I would build next</h3>
+              <p>The hackathon prototype established the core functionality, but there are several directions I would like to explore further.</p>
+              <h4>1. Reliable background tracking</h4>
+              <p>The current polling mechanism has limitations when the application is suspended or terminated.</p>
+              <p>I would like to investigate a more robust Android-native architecture that can collect usage information reliably while respecting operating system restrictions, user permissions, and battery consumption.</p>
+              <p>This would also involve improving session recovery after application restarts.</p>
+              <h4>2. Personalized behavioral recommendations</h4>
+              <p>A future version could learn from historical usage patterns and adjust its recommendations according to individual behavior.</p>
+              <p>For example, if someone consistently exceeds their social media limits between 10 PM and midnight, the application could suggest scheduling a reminder before that period begins.</p>
+              <p>The recommendation could then be evaluated against subsequent usage.</p>
+              <h4>3. Predicting when a user is likely to exceed their limit</h4>
+              <p>This is where I would like to introduce a dedicated predictive machine learning component.</p>
+              <p>Instead of waiting for someone to reach a predefined threshold, a model could estimate the likelihood of exceeding their daily limit based on their current behavior.</p>
+              <p>Potential input features could include:</p>
+              <div class="story-table text-table">
+                <table aria-label="Possible prediction features">
+                  <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Current usage duration</th><td>Time accumulated so far</td></tr>
+                    <tr><th scope="row">Average session duration</th><td>Typical session length</td></tr>
+                    <tr><th scope="row">Application opening frequency</th><td>Number of recorded visits</td></tr>
+                    <tr><th scope="row">Time of day</th><td>Current observation period</td></tr>
+                    <tr><th scope="row">Day of week</th><td>Weekday or weekend</td></tr>
+                    <tr><th scope="row">Historical usage</th><td>Previous usage patterns</td></tr>
+                    <tr><th scope="row">Remaining daily allowance</th><td>Available usage time</td></tr>
+                    <tr><th scope="row">Previous reminder response</th><td>Behavior following earlier reminders</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The prediction target could be whether a user exceeds their configured limit before the end of the day.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed prediction workflow</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Historical Usage</span></div>
+                    <div><span class="path-node">Current Activity</span></div>
+                    <div><span class="path-node">Previous Reminder Responses</span></div>
+                  </div>
+                  <span class="path-node">Feature Engineering</span>
+                  <span class="path-node">Predictive ML Model</span>
+                  <span class="path-node">Probability of Exceeding Limit</span>
+                  <span class="path-node">High Probability?</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>Yes</b> Suggest Early Intervention</span><span class="path-node">Observe User Response</span><span class="path-node">Evaluate Effectiveness</span></div>
+                    <div><span class="path-node"><b>No</b> Continue Monitoring</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This would introduce an interesting research problem involving time-series data, individual behavioral differences, and personalized interventions.</p>
+              <h4>4. Measuring whether reminders actually work</h4>
+              <p>One of the most important questions I would like to answer is whether the application genuinely helps people change their behavior.</p>
+              <p>Do users spend less time on an application after receiving a voice reminder?</p>
+              <p>Are humorous reminders more effective than conventional notifications?</p>
+              <p>Does an early warning at 70% produce different outcomes from a warning at 90%?</p>
+              <p>I could explore these questions through a controlled experiment comparing different reminder strategies.</p>
+              <div class="story-table text-table">
+                <table aria-label="Proposed experiment groups">
+                  <thead>
+                    <tr><th scope="col">Experiment group</th><th scope="col">Intervention</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Group A</th><td>Usage tracking only</td></tr>
+                    <tr><th scope="row">Group B</th><td>Standard text notifications</td></tr>
+                    <tr><th scope="row">Group C</th><td>Voice-based reminders</td></tr>
+                    <tr><th scope="row">Group D</th><td>Personalized AI-assisted reminders</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Potential evaluation metrics would include:</p>
+              <ul>
+                <li>Average daily screen time.</li>
+                <li>Frequency of limit violations.</li>
+                <li>Time spent after receiving a reminder.</li>
+                <li>Application reopening frequency.</li>
+                <li>Reminder response rate.</li>
+                <li>User-reported satisfaction.</li>
+              </ul>
+              <p>This would allow me to evaluate the behavioral impact of the application using measurable outcomes.</p>
+              <p>The current prototype hasn't undergone this type of effectiveness study.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What building TimeLess taught me</h3>
+              <p>Most of my machine learning projects begin with an existing dataset.</p>
+              <p>I spend time understanding the features, preparing the data, training models, and evaluating their performance.</p>
+              <p>TimeLess gave me an opportunity to work on the other side of that process.</p>
+              <p>I had to build the system responsible for generating the data in the first place.</p>
+              <p>Before I could investigate application usage patterns, I needed to understand how Android exposes usage information. Before I could calculate duration, I needed to define what constituted a session. Before I could generate meaningful AI insights, I needed to decide which information should be collected and how it should be represented.</p>
+              <p>Every stage depended on the quality of the previous one.</p>
+              <p>The project also allowed me to bring together several of my interests in software engineering, mobile development, artificial intelligence, and human behavior.</p>
+              <p>Within a single application, I worked with native operating system APIs, asynchronous programming, relational databases, authentication, cloud services, generative AI, text-to-speech technology, and data visualization.</p>
+              <p>The most enjoyable part was seeing all those components work together.</p>
+              <p>Especially when the application finally spoke back.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Final thoughts</h3>
+              <p>There's something slightly ironic about building another mobile application to help people spend less time using mobile applications.</p>
+              <p>But that's also what made TimeLess an interesting project to work on.</p>
+              <p>I don't necessarily believe that spending less time on a phone automatically makes someone more productive.</p>
+              <p>Watching a movie, talking to a friend, playing a game, or spending an hour watching videos can be perfectly reasonable ways to spend your time.</p>
+              <p class="story-question">What interests me is the difference between the time we consciously choose to spend and the time we spend without realizing it.</p>
+              <p>If I decide to watch a two-hour movie, I've made that decision.</p>
+              <p>If I open Instagram to respond to a message and unexpectedly spend two hours scrolling, something entirely different has happened.</p>
+              <p>TimeLess is my attempt to help people recognize that difference while they still have an opportunity to do something about it.</p>
+              <p>And sometimes, that might be as simple as hearing a slightly sarcastic voice tell you to put your phone down and touch some grass.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a glance</h3>
+              <div class="story-table text-table">
+                <table aria-label="Project at a glance">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project</th><td>TimeLess</td></tr>
+                    <tr><th scope="row">Project type</th><td>Hackathon prototype</td></tr>
+                    <tr><th scope="row">Domain</th><td>Digital Wellbeing and Behavioral Analytics</td></tr>
+                    <tr><th scope="row">Platform</th><td>Android</td></tr>
+                    <tr><th scope="row">Mobile framework</th><td>Flutter</td></tr>
+                    <tr><th scope="row">Programming languages</th><td>Dart, Kotlin</td></tr>
+                    <tr><th scope="row">Authentication</th><td>Supabase Auth</td></tr>
+                    <tr><th scope="row">Database</th><td>Supabase PostgreSQL</td></tr>
+                    <tr><th scope="row">Tracking mechanism</th><td>Android Usage Stats API</td></tr>
+                    <tr><th scope="row">Polling interval</th><td>3 seconds</td></tr>
+                    <tr><th scope="row">Early reminder threshold</th><td>70%</td></tr>
+                    <tr><th scope="row">Limit exceeded threshold</th><td>100%</td></tr>
+                    <tr><th scope="row">Generative AI</th><td>Gemini 2.5 Flash</td></tr>
+                    <tr><th scope="row">Voice synthesis</th><td>ElevenLabs</td></tr>
+                    <tr><th scope="row">Visualizations</th><td>Bar, line and pie charts</td></tr>
+                    <tr><th scope="row">Interface</th><td>Dark mode</td></tr>
+                    <tr><th scope="row">Current status</th><td>Functional prototype</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer">
+              <p><strong>Technologies used:</strong> Flutter, Dart, Kotlin, Supabase, PostgreSQL, Google Gemini API, ElevenLabs API, Android Usage Stats API, REST APIs, MethodChannel, FL Chart, Material 3, Asynchronous Programming, Generative AI.</p>
+              <p><strong>GitHub:</strong> <a href="https://github.com/baloog/timeless_unhhackapp">TimeLess — AI-Powered Screen Habit Coach</a></p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/timeless_unhhackapp">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
           </div>
-        </article>
-      </section>
+        </div>
+      </article>
     </main>
   </body>
 </html>

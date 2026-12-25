@@ -16,15 +16,20 @@ style.css           # themes, responsive layouts, card flips and scroll animatio
 script.js           # navigation, theme switch, About interactions, scroll reveals,
                     #   active sections and hero typing effect
 projects/            # 15 standalone detail pages, one per project (see below)
-  project-article.css      # reading layout, navigation, tables, code and MathML
-  project-article.js       # current chapter highlighting for the three articles
+  project-article.css      # reading layout, navigation, tables, code, MathML and workflow diagrams
+  project-article.js       # chapter highlighting and optional reading tools
   chest-xray-pipeline.css  # first article's figures and responsive results table
   chest-xray-pipeline.js   # Grad-CAM overlay opacity
   thoracic-progression.css # workflow diagrams, model scores and history tables
   thoracic-progression.js  # study comparison, visit visibility and contents
   heart-disease.css        # interactive examples and diagrams using the shared theme
   heart-disease.js         # model comparison, feature exploration and evaluation experiments
+  unhack.css               # TimeLess charts, controls and Dart labels
+  unhack.js                # timer, session replay, reminders and weekly report examples
+  talk-mail.css            # email, spoken instructions, transcript and meeting previews
+  talk-mail.js             # audio cues, practice inbox, conversation state and reply review
 assets/
+  audio/             # two TimeLess reminders and four Talk Mail audio examples
   images/            # profile.png (hero), header-logo.png, footer-gif.gif, COVID-95.png
   banner/            # project card banner images (10 present)
   logos/             # company/tech/social logos (amazon, exela, ijona, compass,
@@ -42,7 +47,7 @@ EDIT.md               # ACTIVE how-to guide — practical editing instructions f
 
 - **About** uses three illustrated flip cards for education and skills, work experience, and the coding journey. The original paragraphs live in `.about-card__back`. The grid stacks at `960px` and below.
 - **Education**: Quinnipiac University, SCSVMV University (timeline cards).
-- **Experience** starts with AI Research Assistant (Volunteer) at Quinnipiac University, August 2024 – June 2026, followed by Goaira, Amazon, and two Ijona roles. The sixth and earliest entry is Java IoT Developer at Infogro Technologies, Chennai, March 2018 – April 2020. Quinnipiac uses a placeholder image with a `QU` fallback. Infogro uses an `IG` text badge. The Compass Group entry remains commented out.
+- **Experience** starts with AI Research Assistant (Volunteer) at Quinnipiac University, August 2024 – June 2026, followed by Goaira, Amazon, and two Ijona roles. The last two entries are Java IoT Developer at Infogro Technologies, Chennai (March 2018 – April 2020) and Android Application Developer at Green Technologies, Chennai (December 2016 – January 2018). Quinnipiac uses a placeholder image with a `QU` fallback. Infogro and Green Technologies use `IG` and `GT` text badges. The Compass Group entry remains commented out.
 - **Skills**: categorized cards — Languages, Frameworks & Libraries, Web Development, Databases, Tools, Concepts.
 - **Achievements**: Professional awards, Academic/technical awards, Sports & leadership.
 - **Community**: Public health support, Student support, Social impact.
@@ -57,8 +62,8 @@ The homepage features nine project cards with banners and links to detail pages 
 4. Loneliness_Prediction → `project4lonely.html`
 5. Multi-Task Learning for Mental Health Using Loneliness Data → `project4lonely-update.html`
 6. LLM Time Series Benchmark → `llm-time-series.html`
-7. Time Monitor social-media Android app (Unhhackathon) → `unhack.html`
-8. Mail_Hack / Talk Mail → `talk-mail.html`
+7. TimeLess social media time monitor (Unhhackathon) → [full article](projects/unhack.html#article) with a [reminder preview](projects/unhack.html#coach) and [weekly chart](projects/unhack.html#weekly).
+8. Mail_Hack / Talk Mail → [full article](projects/talk-mail.html#article) with a [playable conversation](projects/talk-mail.html#listen), [practice inbox](projects/talk-mail.html#practice-inbox) and [meeting preview](projects/talk-mail.html#meeting-preview).
 9. Animal Logging Map for Trekkers and Forest Department → `animal-logging-map.html`
 
 The TB vs Normal Chest X-ray Classifier is archived. Its card and chatbot entry are commented out. The detail page (`tb-normal-classifier.html`) and banner remain in place.
@@ -88,6 +93,8 @@ Dark, high-contrast **purple/violet** cinematic theme (not the red/blue describe
 - For the first project, see the [article editing guide](EDIT.md#editing-the-chest-x-ray-article) and [source images and results](DOCUMENTATION.md#figure-1-and-reported-results).
 - For the second project, see the [longitudinal article editing guide](EDIT.md#editing-the-longitudinal-thoracic-article) and [source and testing notes](DOCUMENTATION.md#longitudinal-thoracic-article).
 - For the third project, see the [heart disease editing guide](EDIT.md#editing-the-heart-disease-article) and [results and testing notes](DOCUMENTATION.md#heart-disease-article).
+- For the seventh project, see the [TimeLess editing guide](EDIT.md#editing-the-timeless-article) and [example checks](DOCUMENTATION.md#timeless-article).
+- For the eighth project, see the [Talk Mail editing guide](EDIT.md#editing-the-talk-mail-article) and [example checks](DOCUMENTATION.md#talk-mail-article).
 - For About, use the [editing guide](EDIT.md#2-how-to-edit-the-about-section), [interaction overview](FULL_WEBSITE.md#about-card-interaction), and [implementation notes](DOCUMENTATION.md#about-flip-cards). Older sections of the development logs still describe earlier palettes, file lists, and limitations.
 - **`README.md`** is essentially empty.
 

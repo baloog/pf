@@ -8,8 +8,6 @@
 .light-mode .heart-story { color-scheme: light; }
 .heart-story [hidden] { display: none !important; }
 .heart-story [id] { scroll-margin-top: 1.5rem; }
-.heart-story .reading-track { position: fixed; z-index: 8; inset: 0 0 auto; pointer-events: none; }
-.reading-track div { height: 3px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
 .heart-story button, .heart-story select { font: inherit; color: inherit; cursor: pointer; }
 .heart-story button { background: transparent; border: 0; padding: 0; }
 .heart-story button:hover { color: var(--signal); }
@@ -115,18 +113,6 @@
 .experiment-links a:hover { background: var(--wash); color: var(--signal); border-radius: 0.55rem; }
 
 /* Chapter navigation and article-specific tables. */
-.heart-story .story-nav summary {
-  cursor: pointer;
-  padding: 0.45rem 0.25rem;
-  margin-bottom: 0.45rem;
-  letter-spacing: 0.12em;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.heart-story .story-nav summary:focus-visible { outline-offset: -2px; }
-.heart-story .story-nav a { padding-block: 0.37rem; }
 .heart-story .definition { color: var(--text-muted); font-size: 0.92em; }
 .heart-story .story-table td, .heart-story .story-table th { overflow-wrap: anywhere; }
 .heart-story :is(.feature-table, .module-table, #application .story-table) :is(td, th) { text-align: left; }
@@ -138,7 +124,6 @@
 .heart-story .feature-table th:last-child { width: 26%; }
 .heart-story .feature-table tbody th { white-space: nowrap; }
 .heart-story .story-ref { white-space: normal; overflow-wrap: anywhere; }
-.heart-story .chapter-label { display: none; }
 .heart-story .fold-table :is(th, td) { padding-inline: 0.58rem; text-align: center; }
 .heart-story .recorded-table tbody tr:last-child, .heart-story .leakage-warning {
   background: var(--tint);
@@ -152,19 +137,6 @@
   font-size: 0.94rem;
   line-height: 1.55;
 }
-.heart-story .story-code { position: relative; }
-.heart-story .story-code button {
-  position: absolute;
-  inset: 0.45rem 0.85rem auto auto;
-  padding: 0.45rem 0.7rem;
-  background: var(--panel);
-  border-radius: 0.5rem;
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 650;
-}
-.heart-story .story-code button:hover { background: var(--tint); }
-
 /* Reusable experiment controls. */
 .heart-story .lab {
   margin: 2em 0;
@@ -425,29 +397,6 @@
   .heart-story .model-card { grid-template-columns: minmax(0, 1fr); }
   .model-score strong { font-size: 3rem; }
 }
-@media (max-width: 920px) {
-  .heart-story .story-layout { gap: 1.5rem; }
-  .heart-story .story-nav a { padding-block: 0.65rem; }
-  .heart-story .story-nav { border-bottom: 1px solid var(--rule); padding-bottom: 0.8rem; }
-  .heart-story .story-nav summary { margin: 0; padding-block: 0.85rem; }
-  .heart-story .story-nav.interactive {
-    position: sticky;
-    top: 0;
-    z-index: 4;
-    background: var(--panel);
-    padding: 0.15rem 0;
-  }
-  .heart-story .story-nav.interactive ol { max-height: 60vh; overflow-y: auto; padding-bottom: 0.5rem; }
-  .heart-story .story-nav.interactive details:not([open]) .chapter-label {
-    display: inline;
-    float: right;
-    font: 600 0.8rem/1.4 system-ui, sans-serif;
-    color: var(--ink);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-  .heart-story .story-copy [id] { scroll-margin-top: 4.5rem; }
-}
 @media (max-width: 768px) {
   .heart-story .feature-table td:last-child { white-space: nowrap; }
   .heart-story .feature-table th:first-child { min-width: 5em; }
@@ -496,9 +445,7 @@
   .heart-story .story-table :is(td, th) { padding-inline: 0.32rem; }
   .heart-story .feature-table :is(th, td):last-child { min-width: 5.65rem; }
   .heart-story .lab .lab-title { font-size: 1.16rem; }
-  .heart-story .story-nav ol { column-gap: 0.3rem; }
   .heart-story .lab { padding: 1rem 0.65rem; }
-  .heart-story .story-nav li a { font-size: 0.8rem; }
   .heart-story .fold-strip > div { display: flex; align-items: center; justify-content: space-between; padding: 0.35rem 0.85rem; }
   .heart-story .fold-strip { grid-template-columns: 1fr; gap: 0.3rem; }
   .heart-story .fold-strip :is(div, b) { font-size: 0.85rem; }
@@ -519,8 +466,6 @@
   .heart-story :is(.fold-table, .sample-table) tbody th { grid-column: 1 / -1; color: var(--accent); font-weight: 650; }
   .fold-table tbody th::before { content: "Iteration "; }
   .sample-table tbody th::before { content: "Patient "; }
-  .heart-story .story-nav.interactive summary { font-size: 0.66rem; letter-spacing: 0.04em; }
-  .heart-story .story-nav.interactive details:not([open]) .chapter-label { font-size: 0.75rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .heart-story button, .record-grid i, .experiment-links a { transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; }

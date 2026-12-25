@@ -33,9 +33,9 @@
     {
       id: 'experience',
       label: 'Tell me about your experience',
-      keywords: ['experience', 'work', 'job', 'career', 'roles', 'company', 'research assistant', 'ai research', 'infogro', 'iot', 'raspberry pi', 'arduino', 'robotic'],
+      keywords: ['experience', 'work', 'job', 'career', 'roles', 'company', 'research assistant', 'ai research', 'infogro', 'iot', 'raspberry pi', 'arduino', 'robotic', 'green technologies', 'android developer', 'android application developer'],
       answer:
-        "From August 2024 to June 2026, I volunteered as an AI Research Assistant at Quinnipiac University, working with professors on medical imaging and disease progression. Before that, I worked in full-stack development at Goaira Technologies, machine learning data analysis at Amazon, and WordPress development at Ijona Technologies. I started as a Java IoT Developer at Infogro Technologies in Chennai, where I used Raspberry Pi and Arduino for sensor data collection and motor control in robotics. <a href=\"#experience\">See the full experience timeline &rarr;</a>",
+        "From August 2024 to June 2026, I volunteered as an AI Research Assistant at Quinnipiac University, working with professors on medical imaging and disease progression. My earlier roles covered full-stack development at Goaira Technologies, machine learning data analysis at Amazon, and WordPress development at Ijona Technologies. As a Java IoT Developer at Infogro Technologies, I used Raspberry Pi and Arduino for robotics projects. I started as an Android Application Developer at Green Technologies in Chennai, where I built and tested Java apps and maintained release documentation. <a href=\"#experience\">See the full experience timeline &rarr;</a>",
       related: ['projects', 'skills'],
       verified: true
     },
@@ -109,19 +109,19 @@
     },
     {
       id: 'proj-unhack',
-      label: 'Unhack / Timeless app — how does it work?',
-      keywords: ['unhack', 'timeless', 'time monitor', 'screen time app'],
+      label: 'How does TimeLess help with screen time?',
+      keywords: ['unhack', 'timeless', 'time monitor', 'time app', 'screen time app', 'screen-time coach', 'voice reminders'],
       answer:
-        "Timeless (Unhack) tracks phone usage app-by-app via the Android Usage Stats API, in a Flutter app with a Supabase backend and Gemini-powered coaching instead of raw stats, plus ElevenLabs voice reminders. Built at a hackathon; the current build tracks in the foreground with in-memory sessions — persistent storage and background tracking are the next steps. <a href=\"projects/unhack.html\">Full project page &rarr;</a>",
+        "I built TimeLess at a hackathon using Flutter and Kotlin. It checks the foreground app every three seconds while tracking is active. Users set their own limits and get reminders at <strong>70% and 100%</strong>. ElevenLabs voices the reminders, and Gemini interprets weekly reports. Completed sessions can be saved manually to Supabase. Reliable background tracking is still future work. <a href=\"projects/unhack.html#article\">Explore TimeLess &rarr;</a>",
       related: ['proj-talkmail', 'proj-animal'],
       verified: true
     },
     {
       id: 'proj-talkmail',
       label: 'Talk Mail — how does it work?',
-      keywords: ['talk mail', 'mail hack', 'voice email'],
+      keywords: ['talk mail', 'talkmail', 'mail hack', 'mail_hack', 'voice email', 'voice-first email'],
       answer:
-        "Talk Mail reimagines email as voice-first: a Gmail/Outlook-style dark-mode UI on a Node/Express backend, using the OpenAI API for smart-reply generation and the Web Speech API for speech-to-text and text-to-speech, including pulling meeting details straight out of natural language. It's a local demo (localStorage, not a live inbox) built to prove the end-to-end voice-to-AI-to-reply pipeline works. <a href=\"projects/talk-mail.html\">Full project page &rarr;</a>",
+        "Talk Mail is Vignesh’s hackathon prototype for a voice-first inbox. The Web Speech API reads messages aloud and captures instructions. A Node.js and Express backend uses the OpenAI API to draft replies and extract meeting details. The prototype simulates incoming mail and saves messages and meetings in localStorage. <a href=\"projects/talk-mail.html#article\">Read the article &rarr;</a> or <a href=\"projects/talk-mail.html#practice-inbox\">try the practice inbox &rarr;</a>",
       related: ['proj-unhack', 'proj-animal'],
       verified: true
     },

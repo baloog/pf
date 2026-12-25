@@ -1,0 +1,244 @@
+/* TimeLess uses the shared project typography, card layout and both portfolio themes. */
+.timeless-story {
+  --code-language: "Dart";
+  --app-0: var(--accent);
+  --app-1: var(--signal);
+  --app-2: color-mix(in srgb, var(--signal) 45%, var(--accent));
+  --app-3: color-mix(in srgb, var(--accent) 55%, var(--panel));
+  --app-4: color-mix(in srgb, var(--signal) 55%, var(--panel));
+  --wash: color-mix(in srgb, var(--signal) 9%, var(--panel));
+  color-scheme: dark;
+}
+.light-mode .timeless-story { color-scheme: light; }
+.timeless-story [hidden] { display: none !important; }
+.timeless-story [id] { scroll-margin-top: 2rem; }
+.timeless-story .story-copy ol { padding-inline-start: 1.4em; }
+.timeless-story .story-table :is(th, td), .timeless-story .story-copy p code { overflow-wrap: anywhere; }
+.timeless-story .text-table :is(th, td), .timeless-story .limit-examples :is(th, td) { text-align: left; }
+.timeless-story .text-table tbody th { width: 36%; }
+.timeless-story .text-table code { color: var(--accent); font-size: 0.95em; }
+.timeless-story .story-code button { border: none; cursor: pointer; }
+.timeless-story .story-code + .story-note { margin-top: -1rem; }
+.timeless-story blockquote {
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.4rem;
+  background: var(--tint);
+  border-left: 3px solid var(--accent);
+  font: italic 1.13em/1.6 Georgia, serif;
+  color: var(--text);
+}
+.timeless-story blockquote p:last-child { margin-bottom: 0; }
+
+/* Interactive examples */
+.timeless-story .time-demo, .timeless-story .story-flow {
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.timeless-story .story-copy figcaption {
+  font-size: 1.08rem;
+  line-height: 1.35;
+  font-weight: 650;
+  color: var(--text);
+  margin: 0 0 1.4rem;
+  text-wrap: balance;
+}
+.timeless-story .time-note { font-size: 0.9rem; line-height: 1.55; color: var(--text-muted); }
+.timeless-story .time-note:last-child { margin: 1rem 0 0; }
+.timeless-story .time-demo button {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  padding: 0.6rem 0.9rem;
+  min-height: 2.75rem;
+  border-radius: 0.65rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.89rem;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.timeless-story .time-demo button:enabled:hover { background: var(--tint); border-color: var(--accent); }
+.timeless-story .time-demo button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--accent); }
+.timeless-story button:disabled { opacity: 0.5; cursor: default; }
+.timeless-story input { accent-color: var(--accent); cursor: pointer; }
+.timeless-story input[type="range"] { display: block; width: 100%; height: 2.6rem; margin: 0; }
+.timeless-story :is(.range-label, .time-axis, .step-buttons) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.timeless-story .range-label { font-size: 0.94rem; color: var(--ink); font-weight: 550; }
+.timeless-story output { color: var(--signal); font-weight: 700; }
+.timeless-story :is(.jump-times, .session-buttons, .view-choices) { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.timeless-story .jump-times button { flex: auto; }
+.timeless-story .step-buttons { margin-top: 1.25rem; }
+.timeless-story .step-buttons button:last-child { color: var(--accent); }
+.timeless-story .experiment-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem 1rem;
+  border-block: 1px solid var(--rule);
+  padding: 0.8rem 0;
+}
+.timeless-story .experiment-links a {
+  text-decoration: none;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.timeless-story .experiment-links a::before { content: "↓"; color: var(--signal); font-size: 1.15em; }
+.timeless-story .experiment-links a:hover { text-decoration: underline; }
+
+/* Daily limit preview */
+.coach-grid { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; align-items: center; }
+.time-dial { display: grid; place-items: center; width: min(100%, 13rem); margin: auto; }
+.time-dial > * { grid-area: 1 / 1; }
+.time-dial svg { width: 100%; stroke: var(--rule); fill: none; stroke-width: 10; }
+.time-dial .dial-used { stroke: var(--signal); stroke-linecap: round; }
+.time-dial path { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
+#coach[data-state="over"] .dial-used { stroke: var(--accent); }
+#coach[data-state="off"] :is(.dial-used, path) { visibility: hidden; }
+.time-dial div { text-align: center; }
+.time-dial strong { display: block; font-size: clamp(1.85rem, 3.9vw, 2.65rem); letter-spacing: -0.05em; line-height: 1.2; }
+.time-dial span { color: var(--text-muted); font-size: 0.82rem; }
+.switch-limit { display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; min-height: 2.75rem; margin-top: 0.45rem; cursor: pointer; }
+.switch-limit input { margin: 0; width: 1.1rem; height: 1.1rem; }
+.coach-message, .event-result, .replay-stats {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  background: var(--tint);
+  border-radius: 0.75rem;
+  padding: 1rem 1.15rem;
+  font-size: 0.95rem;
+}
+.timeless-story .coach-message strong { color: var(--accent); }
+
+/* Illustrative session history, reminder checks and time budgets */
+.session-strip, .visit-marks, .time-balance { display: flex; position: relative; height: 2.5rem; gap: 3px; margin: 1.15rem 0 0.45rem; }
+.session-strip > span, .visit-marks i { background: var(--accent); border-radius: 0.35rem; }
+.session-strip > span { opacity: 0.45; }
+.session-strip [data-app="YouTube"] { background: var(--app-1); }
+.session-strip [data-app="WhatsApp"] { background: var(--app-2); }
+.session-strip [data-app="Chrome"] { background: var(--app-3); }
+.session-strip .current { opacity: 1; }
+.playhead { position: absolute; width: 2px; top: -5px; bottom: -5px; background: var(--text); box-shadow: 0 0 0 1px var(--panel); z-index: 1; }
+.time-axis { color: var(--text-muted); font-size: 0.8rem; }
+.session-buttons { margin: 1rem 0; }
+.timeless-story .session-buttons button { flex: auto; padding-inline: 0.65rem; }
+.timeless-story .time-demo dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0.6rem 0 0; }
+.timeless-story .time-demo dt { font-size: 0.85rem; color: var(--text-muted); }
+.timeless-story .time-demo dd { font-size: 1.15rem; font-weight: 650; color: var(--text); margin: 0; }
+.timeless-story .time-demo dl div:last-child dd { color: var(--signal); }
+.checkpoints { display: flex; gap: 0.3rem; margin-top: 1.25rem; }
+.checkpoints span { flex: 1; height: 0.38rem; border-radius: 1rem; background: var(--rule); }
+.checkpoints span:nth-child(3) { margin-right: 1.2rem; }
+.checkpoints .checked { background: var(--signal); }
+.event-result { grid-template-columns: auto 1fr; align-items: center; column-gap: 1.4rem; }
+.event-result time { grid-row: span 2; font-size: 2.1rem; font-weight: 650; color: var(--accent); letter-spacing: -0.04em; }
+.event-result span { color: var(--text-muted); font-size: 0.86rem; }
+.voice-preview { margin: 1.5rem 0; padding-block: 1rem; border-block: 1px solid var(--rule); }
+.audio-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: 1rem; }
+.audio-pair > div { min-width: 0; }
+.audio-pair strong { display: block; margin-bottom: 0.55rem; font-size: 0.94rem; }
+.audio-pair audio { display: block; width: 100%; }
+.visit-marks i { flex: 1; }
+.visit-marks i:nth-child(even) { background: var(--signal); }
+.timeless-story .visit-summary { margin: 1rem 0; color: var(--ink); font-size: 0.93rem; }
+.time-balance { border-radius: 0.4rem; overflow: hidden; background: var(--accent); justify-content: end; height: 1.4rem; }
+.time-balance span { background: var(--signal); }
+.timeless-story .time-demo .savings-stats { grid-template-columns: repeat(2, 1fr); margin-top: 1.15rem; }
+.timeless-story .savings-stats div:first-child dd { color: var(--accent); }
+
+/* The chart and the source table use the same five observations. */
+.week-chart { margin-block: 1.45rem; display: grid; gap: 1.4rem; align-items: center; }
+.week-chart.shares { grid-template-columns: 0.9fr 1.25fr; }
+.week-ring { display: none; }
+.shares .week-ring {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: min(100%, 13.5rem);
+  margin: auto;
+}
+.week-ring > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 69%;
+  aspect-ratio: 1;
+  background: var(--panel);
+  border-radius: 50%;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.week-ring strong { font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.04em; }
+.week-bars { display: grid; gap: 0.32rem; }
+.timeless-story .week-bars button {
+  display: grid;
+  grid-template-columns: 6rem 1fr 4.75rem;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: left;
+  border-color: transparent;
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.week-bars b { text-align: right; }
+.week-bars i { height: 0.65rem; border-radius: 0.25rem; background: var(--series); width: var(--length); }
+.shares .week-bars button { grid-template-columns: 0.75rem 1fr auto; }
+.shares .week-bars i { grid-column: 1; grid-row: 1; width: 0.75rem; height: 0.75rem; }
+.timeless-story .week-readout { padding-top: 1rem; margin: 0; border-top: 1px solid var(--rule); font-size: 0.94rem; color: var(--text); }
+
+@media (max-width: 720px), (min-width: 921px) and (max-width: 1000px) {
+  .coach-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .time-dial { width: 11rem; }
+  .week-chart.shares { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+  .timeless-story .time-demo { padding: 1rem 0.8rem; }
+  .timeless-story .experiment-links { gap: 0 0.45rem; }
+  .timeless-story .experiment-links a { font-size: 0.85rem; }
+  .timeless-story .time-demo button { padding: 0.5rem 0.55rem; font-size: 0.83rem; }
+  .timeless-story .week-bars button { gap: 0.4rem; grid-template-columns: 4.6rem 1fr 3.8rem; }
+  .timeless-story .shares .week-bars button { grid-template-columns: 0.75rem 1fr auto; }
+  .timeless-story .time-demo dl { gap: 0.42rem; }
+  .timeless-story .time-demo dt { font-size: 0.77rem; }
+  .timeless-story .time-demo dd { font-size: 1rem; }
+  .timeless-story .replay-stats { padding: 0.9rem 0.5rem; }
+  .event-result { grid-template-columns: 1fr; padding: 0.9rem; }
+  .event-result time { grid-row: auto; }
+  .time-axis { font-size: 0.72rem; }
+  .visit-marks { gap: 1.5px; }
+  .timeless-story .story-equation { font-size: clamp(0.7rem, 3.3vw, 1rem); }
+  .timeless-story .story-table :is(th, td) { padding: 0.65rem 0.35rem; }
+  .timeless-story .history :is(th, td) { font-size: clamp(0.69rem, 3.25vw, 0.81rem); padding-inline: 0.17rem; }
+  .timeless-story .story-table code { font-size: 0.85em; }
+}
+@media (max-width: 370px) {
+  .timeless-story .time-demo .range-label { font-size: 0.84rem; }
+  .timeless-story .time-demo button { padding-inline: 0.4rem; }
+  .timeless-story .story-table :is(td, th) { font-size: 0.73rem; }
+  .timeless-story .history :is(td, th) { font-size: 0.69rem; }
+}
+@media print {
+  .reading-track, .story-nav, .experiment-links, .story-code button, .voice-preview { display: none; }
+  .timeless-story .story-layout { display: block; }
+  .timeless-story .story-code pre { white-space: pre-wrap; }
+  .timeless-story :is(.time-demo, .story-flow, .story-table) { break-inside: avoid; }
+}

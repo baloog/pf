@@ -203,58 +203,5 @@
   get('#gauge').hidden = false;
   showCalibration();
 
-  if (navigator.clipboard?.writeText) {
-    all('.story-code').forEach(block => {
-      const copy = document.createElement('button');
-      copy.type = 'button';
-      copy.textContent = 'Copy code';
-      let timer;
-      copy.addEventListener('click', async () => {
-        const code = block.querySelector('code');
-        try {
-          await navigator.clipboard.writeText(code.textContent);
-          copy.textContent = 'Copied';
-        } catch {
-          window.getSelection().selectAllChildren(code);
-          copy.textContent = 'Code selected';
-        }
-        clearTimeout(timer);
-        timer = setTimeout(() => { copy.textContent = 'Copy code'; }, 2200);
-      });
-      block.append(copy);
-    });
-  }
-
   get('.experiment-links').hidden = false;
-  const contents = get('.story-nav details');
-  const compact = window.matchMedia('(max-width: 920px)');
-  const chapterLabel = get('.chapter-label');
-  const nav = get('.story-nav');
-  nav.classList.add('interactive');
-  function sizeContents() { contents.open = !compact.matches; }
-  contents.addEventListener('click', event => {
-    if (compact.matches && event.target.closest('a')) contents.open = false;
-  });
-  contents.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && contents.open) {
-      contents.open = false;
-      contents.querySelector('summary').focus();
-    }
-  });
-  compact.addEventListener('change', sizeContents);
-  sizeContents();
-
-  const progress = get('.reading-track div');
-  function updateProgress() {
-    const current = nav.querySelector('a[aria-current]');
-    if (current && chapterLabel.textContent !== current.textContent) {
-      chapterLabel.textContent = current.textContent;
-    }
-    const rect = article.getBoundingClientRect();
-    const fraction = -rect.top / Math.max(1, rect.height - window.innerHeight);
-    progress.style.transform = 'scaleX(' + Math.max(0, Math.min(1, fraction)) + ')';
-  }
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  window.addEventListener('resize', updateProgress);
-  updateProgress();
 })();
