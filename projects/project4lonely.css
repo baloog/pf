@@ -1,0 +1,117 @@
+/* The opening pair uses the same five hour segments for both routines. */
+.phone-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.6rem 0;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+.phone-pair > div {
+  --series: var(--accent);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 0.9rem;
+  padding: clamp(1rem, 2vw, 1.35rem);
+}
+.phone-pair > div + div { --series: var(--signal); }
+.phone-pair p { margin-bottom: 0; }
+.screen-hours { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; color: var(--series); }
+.screen-hours b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.screen-hours i {
+  flex: 1;
+  height: 0.55rem;
+  border-radius: 0.25rem;
+  background: repeating-linear-gradient(to right, var(--series) 0 calc(20% - 3px), transparent calc(20% - 3px) 20%);
+}
+
+.lonely-story #model-data tbody tr:last-child { background: var(--wash); color: var(--signal); }
+
+/* Repeated measurements and held-out participants */
+.split-matrix {
+  display: grid;
+  grid-template-columns: 1.4rem repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  text-align: center;
+  align-items: center;
+  margin: 1.4rem auto 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.study-demo .training { --series: var(--accent); }
+.study-demo .held-out { --series: var(--signal); }
+.split-matrix :is(.training, .held-out) {
+  padding: 0.55rem 0;
+  color: var(--series);
+  background: var(--tint);
+  border-radius: 1rem;
+}
+.split-matrix .held-out { background: var(--wash); border-radius: 0.35rem; }
+.fold-map {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.2rem, 1.2vw, 1rem);
+  margin-top: 1.5rem;
+}
+.fold-map > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: 0.55rem 0.25rem;
+  text-align: center;
+  color: var(--series);
+  border: 1px solid transparent;
+  background: var(--tint);
+  border-radius: 0.7rem;
+  padding: 0.8rem clamp(0.25rem, 1.5vw, 1.5rem);
+}
+.fold-map .held-out { border-color: var(--signal); background: var(--wash); }
+.fold-map i { width: min(100%, 0.95rem); aspect-ratio: 1; background: var(--series); border-radius: 50%; }
+.fold-map .held-out i { border-radius: 2px; }
+.fold-map span { grid-column: 1 / -1; grid-row: 5; font-weight: 600; font-size: 0.84rem; }
+.feature-field { display: grid; grid-template-columns: repeat(29, 1fr); gap: clamp(2px, 0.4vw, 5px); margin: 1.5rem 0; }
+.feature-field i { background: var(--accent); border-radius: 50%; aspect-ratio: 1; }
+.feature-field .second { border-radius: 2px; background: var(--signal); }
+.feature-field.selected .second, .feature-field.selected + .study-key span + span::before { background: var(--faint); }
+
+/* The labels and markers keep a constant size as the plot resizes. */
+.study-demo .line-plot {
+  margin: 2rem 1rem 2.8rem 2rem;
+  height: clamp(9rem, 20vw, 14rem);
+  position: relative;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.line-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; }
+.line-plot polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.line-plot polyline + polyline { stroke: var(--signal); stroke-dasharray: 6 4; }
+.plot-tick { position: absolute; width: 100%; border-top: 1px solid var(--rule); line-height: 0; text-indent: -1.6rem; }
+.plot-day { position: absolute; top: calc(100% + 0.8rem); transform: translateX(-50%); }
+.line-plot i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: var(--panel);
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+}
+.line-plot .plot-b { width: 0.56rem; height: 0.56rem; border: none; border-radius: 1px; background: var(--signal); }
+
+.signed .bar-track::before {
+  content: "";
+  position: absolute;
+  inset: -0.2rem 50% -0.2rem auto;
+  border-left: 1px solid var(--ink);
+}
+.signed .positive { left: 50%; border-radius: 0 0.4rem 0.4rem 0; }
+.signed .negative { left: auto; right: 50%; background: var(--accent); border-radius: 0.4rem 0 0 0.4rem; }
+
+@media (max-width: 620px), (min-width: 921px) and (max-width: 1000px) {
+  .phone-pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+  .hero h1 { font-size: min(2.6rem, 9vw); }
+  #fold-lab button { padding-inline: 0.35rem; }
+}

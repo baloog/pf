@@ -465,20 +465,19 @@
             </a>
             <h3>Loneliness_Prediction</h3>
             <p class="project-card__category">Mental Health ML / Multimodal Prediction</p>
-            <p class="project-card__summary">Built a multimodal machine learning project to predict UCLA loneliness levels using smartphone sensor data and Oura Ring wearable data.</p>
-            <p class="project-card__tech">Python • Pandas • Scikit-learn • XGBoost • SVM • Random Forest • Logistic Regression</p>
+            <p class="project-card__summary">Studied whether 28 days of smartphone and Oura Ring measurements could distinguish higher and lower self-reported loneliness in a small research cohort.</p>
+            <p class="project-card__tech">Python • Pandas • NumPy • Scikit-learn • XGBoost • SHAP</p>
             <ul class="project-card__highlights">
-              <li>Combined Aware smartphone data and Oura Ring data.</li>
-              <li>Engineered features from sleep, screen usage, calls, battery usage, readiness, and activity metrics.</li>
-              <li>Trained Logistic Regression, SVM, Random Forest, and XGBoost models.</li>
-              <li>Achieved best performance with XGBoost at approximately 0.80 accuracy and 0.86 ROC-AUC.</li>
-              <li>Focused on participant-level aggregation and leakage-aware modeling.</li>
+              <li>Combined 30 AWARE features with 318 wearable features for 33 participants.</li>
+              <li>Compared four classifiers using stratified five-fold cross-validation.</li>
+              <li>XGBoost achieved 79.52% mean accuracy and 0.8556 ROC-AUC.</li>
+              <li>Explored how sleep and readiness varied across the study.</li>
+              <li>Investigated daily self-reports in a separate 38-person follow-up.</li>
             </ul>
             <div class="project-card__actions">
               <a class="btn btn--outline project-card__details-link" href="projects/project4lonely.html">View Project Details</a>
-              <a class="project-card__link" href="https://github.com/baloog/Loneliness_Prediction" aria-label="Open GitHub or project link">Github Link</a>
+              <a class="project-card__link" href="https://github.com/baloog/Loneliness_Prediction" aria-label="View Loneliness_Prediction on GitHub">GitHub Link</a>
             </div>
-            <!-- Replace # with actual GitHub/project URL later -->
           </article>
 
           <article class="project-card">
@@ -516,21 +515,19 @@
             </a>
             <h3>LLM Time Series Benchmark</h3>
             <p class="project-card__category">AI Research / Time-Series Benchmarking</p>
-            <p class="project-card__summary">Built a benchmark framework comparing LSTM and LLM-inspired methods for synthetic and real-world time-series classification and forecasting.</p>
-            <p class="project-card__tech">Python • LSTM • Transformers • SHAP • Attention Visualization • NumPy • Pandas</p>
+            <p class="project-card__summary">Built a benchmark to compare LSTM, a Transformer and three offline strategies for classifying sequences and forecasting the next value.</p>
+            <p class="project-card__tech">Python • PyTorch • NumPy • Pandas • Scikit-learn • SHAP</p>
             <ul class="project-card__highlights">
-              <li>Compared LSTM, Prompt Design, Direct Query, and Tokenization pipelines.</li>
-              <li>Evaluated both time-series classification and forecasting tasks.</li>
-              <li>Achieved 100% classification accuracy with LSTM and Tokenization approaches.</li>
-              <li>Achieved best forecasting performance with LSTM at MAE 0.0239.</li>
-              <li>Added SHAP explainability and attention visualization.</li>
-              <li>Tested synthetic and real-world evaluation settings with prompt engineering experiments.</li>
+              <li>Tested synthetic waveforms and 1,383 windows of weather and electricity data.</li>
+              <li>LSTM and Tokenization both reached 100% accuracy on synthetic waveforms.</li>
+              <li>LSTM recorded 0.0239 MAE in the individual synthetic forecasting runs.</li>
+              <li>On electricity data, LSTM led classification at 60.29% accuracy and Prompt Design led forecasting at 0.0599 MAE.</li>
+              <li>Examined historical observations using SHAP and attention weights.</li>
             </ul>
             <div class="project-card__actions">
               <a class="btn btn--outline project-card__details-link" href="projects/llm-time-series.html">View Project Details</a>
-              <a class="project-card__link" href="https://github.com/baloog/llm_timeseries_forecaster" aria-label="Open GitHub or project link">Github Link</a>
+              <a class="project-card__link" href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark" aria-label="View LLM Time Series Benchmark on GitHub">GitHub Link</a>
             </div>
-            <!-- Replace # with actual GitHub/project URL later -->
           </article>
 
           <article class="project-card">
@@ -556,6 +553,29 @@
           </article>
 
           <article class="project-card">
+            <a class="project-card__banner-link" href="projects/nutriquest.html">
+              <div class="project-card__banner">
+                <img src="assets/banner/nutriquest.png" alt="NutriQuest project banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                <div class="project-card__banner-placeholder" aria-hidden="true">Project banner unavailable</div>
+              </div>
+            </a>
+            <h3>NutriQuest — Gamified Nutrition Education and Meal Tracking System</h3>
+            <p class="project-card__category">Software Engineering / Game Development</p>
+            <p class="project-card__summary">I built an educational game with Python and Pygame where players customize a character, record meals and earn XP through a 30-second food challenge.</p>
+            <p class="project-card__tech">Python • Pygame • JSON • Event-Driven Programming • Game Design</p>
+            <ul class="project-card__highlights">
+              <li>Connected seven screens through one player profile.</li>
+              <li>Drew customizable avatars with Pygame shapes.</li>
+              <li>Tracked five attributes per food and carried extra XP into the next level.</li>
+              <li>Saved meals, levels and personal bests locally in JSON.</li>
+            </ul>
+            <div class="project-card__actions">
+              <a class="btn btn--outline project-card__details-link" href="projects/nutriquest.html">View Project Details</a>
+              <a class="project-card__link" href="https://github.com/baloog/npq" aria-label="View NutriQuest on GitHub">GitHub Link</a>
+            </div>
+          </article>
+
+          <article class="project-card">
             <a class="project-card__banner-link" href="projects/talk-mail.html">
               <div class="project-card__banner">
                 <img src="assets/banner/talk-mail.png" alt="Mail_Hack / Talk Mail project banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
@@ -577,31 +597,6 @@
               <a class="btn btn--outline project-card__details-link" href="projects/talk-mail.html">View Project Details</a>
               <a class="project-card__link" href="https://github.com/baloog/mail_hack" aria-label="View Mail_Hack / Talk Mail on GitHub">GitHub Link</a>
             </div>
-          </article>
-
-          <article class="project-card">
-            <a class="project-card__banner-link" href="projects/animal-logging-map.html">
-              <div class="project-card__banner">
-                <img src="assets/banner/animal-logging-map.png" alt="Animal Logging Map for Trekkers and Forest Department project banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
-                <div class="project-card__banner-placeholder" aria-hidden="true">Project banner unavailable</div>
-              </div>
-            </a>
-            <h3>Animal Logging Map for Trekkers and Forest Department</h3>
-            <p class="project-card__category">Android App / Mapping & Wildlife Reporting</p>
-            <p class="project-card__summary">Built an Android application concept for trekkers and forest department users to log animal sightings, support field reporting, and improve wildlife location awareness.</p>
-            <p class="project-card__tech">Android • Kotlin/Java • Maps • Mobile UI • Location Tracking</p>
-            <ul class="project-card__highlights">
-              <li>Designed an animal sighting logging workflow for trekkers and forest department use.</li>
-              <li>Included map-based reporting concept for wildlife location awareness.</li>
-              <li>Supported structured field data entry for animal sightings.</li>
-              <li>Designed the app for outdoor, field, and conservation-focused usage.</li>
-              <li>Created the foundation for future location-based alerts and forest department monitoring workflows.</li>
-            </ul>
-            <div class="project-card__actions">
-              <a class="btn btn--outline project-card__details-link" href="projects/animal-logging-map.html">View Project Details</a>
-              <a class="project-card__link" href="https://github.com/baloog/npq" aria-label="Open GitHub or project link">Github Link</a>
-            </div>
-            <!-- Replace # with actual GitHub/project URL later -->
           </article>
         </div>
       </section>

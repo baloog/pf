@@ -3,10 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LLM Time Series Benchmark | Portfolio</title>
-    <meta name="description" content="Project detail page for LLM Time Series Benchmark." />
+    <title>Can Language Models Understand Time Series? I Built a Benchmark to Find Out | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="Exploring LSTMs, Transformers, numerical tokenization, prompt-inspired forecasting, and explainable AI across synthetic signals and real-world electricity consumption data." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="llm-time-series.css" />
     <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="llm-time-series.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#project-main">Skip to project content</a>
@@ -23,40 +28,1346 @@
           <p class="hero__headline">A benchmark framework comparing LSTM and LLM-inspired methods for synthetic and real-world time-series tasks.</p>
         </div>
       </section>
-      <section class="section section--soft reveal-on-scroll">
-        <div class="section__header">
-          <span class="section__eyebrow">Project</span>
-          <h2>Project overview</h2>
-        </div>
-        <article class="project-card">
-          <div class="project-card__meta">AI Research / Time-Series Benchmarking</div>
-          <p class="project-card__summary">Built a benchmark framework comparing LSTM and LLM-inspired methods for synthetic and real-world time-series classification and forecasting.</p>
-          <p class="project-card__tech">Python • LSTM • Transformers • SHAP • Attention Visualization • NumPy • Pandas</p>
-          <h3>Highlights</h3>
-          <ul class="project-card__highlights">
-            <li>Compared LSTM, Prompt Design, Direct Query, and Tokenization pipelines.</li>
-            <li>Evaluated both time-series classification and forecasting tasks.</li>
-            <li>Achieved 100% classification accuracy with LSTM and Tokenization approaches.</li>
-            <li>Achieved best forecasting performance with LSTM at MAE 0.0239.</li>
-            <li>Added SHAP explainability and attention visualization.</li>
-            <li>Tested synthetic and real-world evaluation settings with prompt engineering experiments.</li>
-          </ul>
-          <h3>Problem Statement</h3>
-          <p>This project benchmarks modern time-series approaches using both LSTM and LLM-inspired methods.</p>
-          <h3>Methodology</h3>
-          <p>Use synthetic and real data to compare classification and forecasting pipelines, including prompt engineering and tokenization.</p>
-          <h3>Results</h3>
-          <p>Placeholder for accuracy, MAE, and comparative benchmark summaries.</p>
-          <h3>Visuals</h3>
-          <p>Placeholder for performance tables, attention visualizations, and forecast charts.</p>
-          <h3>GitHub / Demo Link</h3>
-          <p>Placeholder for the repository or live demo URL.</p>
-          <div class="project-card__actions">
-            <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
-            <a class="btn btn--outline" href="https://github.com/baloog/llm_timeseries_forecaster">GitHub / Demo Link</a>
+      <article class="section section--soft series-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">AI Research / Time-Series Benchmarking</span>
+          <h2 id="article-title">Can Language Models Understand Time Series? <span>I Built a Benchmark to Find Out</span></h2>
+          <a class="research-link" href="https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md">View my technical report</a>
+          <p class="story-deck">Exploring LSTMs, Transformers, numerical tokenization, prompt-inspired forecasting, and explainable AI across synthetic signals and real-world electricity consumption data.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#idea">What comes next?</a></li>
+                <li><a href="#sequence">Why order matters</a></li>
+                <li><a href="#questions">Research questions</a></li>
+                <li><a href="#tasks">Two tasks</a></li>
+                <li><a href="#signals">Synthetic signals</a></li>
+                <li><a href="#windows">Sliding windows</a></li>
+                <li><a href="#lstm">LSTM baseline</a></li>
+                <li><a href="#methods">Offline strategies</a></li>
+                <li><a href="#direct">Direct Query</a></li>
+                <li><a href="#prompts">Prompt Design</a></li>
+                <li><a href="#tokens">Tokenization</a></li>
+                <li><a href="#classification">Classification</a></li>
+                <li><a href="#forecasting">Forecast errors</a></li>
+                <li><a href="#repeat">Repeated runs</a></li>
+                <li><a href="#strategies">Prompt experiments</a></li>
+                <li><a href="#transformer">Self-attention</a></li>
+                <li><a href="#comparison">LSTM vs. Transformer</a></li>
+                <li><a href="#electricity">Electricity data</a></li>
+                <li><a href="#real-forecasts">Demand forecasts</a></li>
+                <li><a href="#real-classes">Consumption levels</a></li>
+                <li><a href="#explain">Explaining forecasts</a></li>
+                <li><a href="#attention">Attention peaks</a></li>
+                <li><a href="#framework">Full pipeline</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#scope">Scope of the tests</a></li>
+                <li><a href="#future">Next experiments</a></li>
+                <li><a href="#conclusion">Final thoughts</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+
+          <div class="story-copy">
+            <div id="idea">
+              <p>Large language models have become remarkably good at predicting what comes next.</p>
+              <p>Give them the beginning of a sentence, and they can complete it. Give them a partially written function, and they can generate the remaining implementation. Provide them with a conversation, and they can produce a contextually relevant response.</p>
+              <p>At some point, I started thinking about how similar this sounds to another problem in machine learning.</p>
+              <p class="story-question">Time-series forecasting.</p>
+              <p>Consider the following sequence.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="2, 4, 6, 8, 10, what comes next?"><mrow><mrow><mo>[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo>,</mo><mo>?</mo><mo>]</mo></mrow></mrow></math></div>
+              <p>Most people would immediately predict that the next number is 12.</p>
+              <p>Now consider a slightly more complicated sequence.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="0.12, 0.28, 0.47, 0.63, 0.71, 0.68, 0.54, what comes next?"><mrow><mrow><mo>[</mo><mn>0.12</mn><mo>,</mo><mn>0.28</mn><mo>,</mo><mn>0.47</mn><mo>,</mo><mn>0.63</mn><mo>,</mo><mn>0.71</mn><mo>,</mo><mn>0.68</mn><mo>,</mo><mn>0.54</mn><mo>,</mo><mo>?</mo><mo>]</mo></mrow></mrow></math></div>
+              <p>You can probably recognize that the values initially increase, reach a peak, and begin decreasing.</p>
+              <p>But predicting the exact next value becomes considerably more difficult.</p>
+              <figure class="study-demo" id="next-lab" hidden>
+                <figcaption>What would you predict next?</figcaption>
+                <div class="study-options" role="group" aria-label="Input sequence">
+                  <button type="button" aria-pressed="true">Steady rise</button>
+                  <button type="button" aria-pressed="false">Rise and fall</button>
+                </div>
+                <div class="signal-plot" aria-hidden="true"></div>
+                <div class="study-key"><span>Observed</span><span>Projection</span></div>
+                <div class="study-options" role="group" aria-label="Prediction rule">
+                  <button type="button" aria-pressed="true">Repeat last value</button>
+                  <button type="button" aria-pressed="false">Extend last change</button>
+                </div>
+                <p class="study-note">Try two simple rules on the opening sequences. The dashed segment is an illustration. The true next value is unknown.</p>
+                <p class="study-result" role="status"></p>
+              </figure>
+              <p>Both language modeling and time-series forecasting involve learning relationships between sequential observations and using those relationships to estimate what comes next.</p>
+              <p>That similarity made me curious.</p>
+              <p class="story-question">Could techniques inspired by large language models be applied to numerical time-series data, and how would they compare against architectures specifically designed for sequential learning?</p>
+              <p>I decided to build a benchmarking framework to investigate that question.</p>
+              <p>What started as a comparison between LSTM-based forecasting and language-model-inspired approaches eventually developed into a broader experiment involving synthetic data generation, numerical tokenization, prompt engineering, Transformer architectures, explainable AI, and real-world electricity consumption forecasting.</p>
+              <p>Some of the results were encouraging.</p>
+              <p>Others completely changed how I thought about the problem.</p>
+              <nav class="study-links" aria-label="Jump to benchmark examples" hidden>
+                <a href="#wave-lab">Explore waveforms</a>
+                <a href="#runs-lab">Compare forecasts</a>
+                <a href="#lags-lab">Inspect time steps</a>
+              </nav>
+            </div>
+
+            <section id="sequence">
+              <h3>Why time-series data interested me</h3>
+              <p>Much of my previous machine learning work involved healthcare datasets, medical imaging, and behavioral data collected through smartphones and wearable devices.</p>
+              <p>One challenge that repeatedly appeared across those projects was understanding how information changes over time.</p>
+              <p>A single heart rate measurement provides some information about an individual.</p>
+              <p>A sequence of heart rate measurements collected throughout the day provides considerably more context.</p>
+              <p>Similarly, an individual electricity consumption measurement tells us how much electricity was being consumed at a particular moment. Several months of measurements might reveal recurring demand patterns, seasonal changes, unusual consumption events, and relationships with weather conditions.</p>
+              <p>The order in which these measurements occur matters.</p>
+              <p>Consider two sequences.</p>
+              <div class="story-table">
+                <table aria-label="Two sequences with the same mean">
+                  <thead>
+                    <tr><th scope="col">Time step</th><th scope="col">Sequence A</th><th scope="col">Sequence B</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">1</th><td>10</td><td>50</td></tr>
+                    <tr><th scope="row">2</th><td>20</td><td>40</td></tr>
+                    <tr><th scope="row">3</th><td>30</td><td>30</td></tr>
+                    <tr><th scope="row">4</th><td>40</td><td>20</td></tr>
+                    <tr><th scope="row">5</th><td>50</td><td>10</td></tr>
+                    <tr><th scope="row">Mean</th><td>30</td><td>30</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Both sequences have the same mean, minimum, maximum, and standard deviation.</p>
+              <p>However, one sequence is increasing while the other is decreasing.</p>
+              <p>If I reduced both sequences to their statistical summaries, I would lose the direction of change entirely.</p>
+              <p>This was something I had already encountered while working on longitudinal healthcare and loneliness prediction datasets.</p>
+              <p>I wanted to investigate architectures that could preserve and learn directly from those temporal relationships.</p>
+            </section>
+
+            <section id="questions">
+              <h3>The research questions behind the benchmark</h3>
+              <p>Before implementing the models, I wanted to establish what I was actually trying to evaluate.</p>
+              <p>There were five questions I was particularly interested in answering.</p>
+              <ol class="research-questions">
+                <li>How effectively can an LSTM learn numerical patterns and forecast future observations?</li>
+                <li>Can time-series data be represented using symbolic tokens in a manner similar to language processing?</li>
+                <li>How much does the design of a prompt-inspired prediction strategy influence performance?</li>
+                <li>Can a Transformer outperform an LSTM when both are trained on sequential numerical information?</li>
+                <li>Can explainability techniques help us understand which time steps influence a prediction?</li>
+              </ol>
+              <p>I also wanted to investigate whether the conclusions would remain consistent when moving from controlled synthetic experiments to real-world data.</p>
+              <p>That led me to design a modular benchmarking framework capable of supporting multiple datasets, prediction tasks, modeling approaches, and evaluation metrics.</p>
+              <p class="study-aside">An important distinction in this implementation is that the language-model-inspired methods are offline algorithmic simulations of prompting and tokenization strategies. The current repository doesn't call commercial LLM APIs or evaluate pretrained generative language models directly.</p>
+              <p>This allowed me to investigate numerical representation, pattern matching, and prediction strategies independently, while establishing a foundation for future experiments involving actual language models.</p>
+            </section>
+
+            <section id="tasks">
+              <h3>Separating time-series classification from forecasting</h3>
+              <p>One of the first decisions I made was to evaluate two different learning problems.</p>
+              <p>Although both involve sequential data, they require substantially different capabilities from a model.</p>
+              <h4>Time-series classification</h4>
+              <p>In time-series classification, the objective is to identify which category best represents an observed sequence.</p>
+              <p>For example, imagine receiving a sequence of sensor measurements and being asked whether it represents a sinusoidal wave, a square wave, or a triangular wave.</p>
+              <p>The entire sequence provides information about the underlying pattern.</p>
+              <p>Mathematically, the task can be represented as:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Classify an entire sequence from step one to T as label y"><mrow><mi>f</mi><mrow><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mi>T</mi></msub><mo>)</mo></mrow><mo>→</mo><mi>y</mi></mrow></math></div>
+              <p>Where <math><mi>y</mi></math> represents a discrete class label.</p>
+              <h4>Time-series forecasting</h4>
+              <p>Forecasting introduces a different objective.</p>
+              <p>Given a historical sequence of observations, the model must estimate a future numerical value.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Use the last n observations through time t to forecast the next value"><mrow><mi>f</mi><mrow><mo>(</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo>)</mo></mrow><mo>→</mo><msub><mover><mi>x</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math></div>
+              <p>The model needs to estimate the magnitude of the next observation while accounting for the underlying trend, periodicity, recent changes, and noise.</p>
+              <div class="story-table compact-table text-table">
+                <table aria-label="Classification and forecasting">
+                  <thead>
+                    <tr><th scope="col">Characteristic</th><th scope="col">Classification</th><th scope="col">Forecasting</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Input</th><td data-heading="Classification">Numerical sequence</td><td data-heading="Forecasting">Historical observations</td></tr>
+                    <tr><th scope="row">Output</th><td data-heading="Classification">Discrete category</td><td data-heading="Forecasting">Continuous numerical value</td></tr>
+                    <tr><th scope="row">Primary objective</th><td data-heading="Classification">Recognize patterns</td><td data-heading="Forecasting">Estimate future values</td></tr>
+                    <tr><th scope="row">Evaluation</th><td data-heading="Classification">Accuracy, precision, recall, F1</td><td data-heading="Forecasting">MAE, RMSE, MSE, MAPE</td></tr>
+                    <tr><th scope="row">Example</th><td data-heading="Classification">Identify a waveform</td><td data-heading="Forecasting">Predict electricity demand</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This distinction eventually became one of the most important findings of the entire project.</p>
+              <p class="study-aside">A model that perfectly recognizes an existing pattern can still struggle to predict its next numerical value.</p>
+            </section>
+
+            <section id="signals">
+              <h3>Building a controlled experimental environment</h3>
+              <p>I decided to start with synthetic time-series data.</p>
+              <p>Working with synthetic data gave me control over the structure of the sequences, the amount of noise, the underlying patterns, and the relationships I expected the models to learn.</p>
+              <p>It also provided a way to investigate whether an approach could solve a relatively controlled problem before introducing the complexity of real-world observations.</p>
+              <p>I created two separate synthetic datasets.</p>
+              <h4>Dataset 1 — Synthetic forecasting</h4>
+              <p>For the forecasting experiment, I generated a continuous numerical signal containing several components.</p>
+              <ul>
+                <li>An underlying trend.</li>
+                <li>Recurring seasonal patterns.</li>
+                <li>Multiple oscillation frequencies.</li>
+                <li>Momentum-related behavior.</li>
+                <li>Random noise.</li>
+              </ul>
+              <p>A simplified representation of a signal with these properties can be expressed as:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="A signal at time t equals trend plus seasonality plus momentum plus noise"><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><msub><mi>T</mi><mi>t</mi></msub><mo>+</mo><msub><mi>S</mi><mi>t</mi></msub><mo>+</mo><msub><mi>M</mi><mi>t</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>t</mi></msub></mrow></math></div>
+              <p>Where:</p>
+              <ul>
+                <li><math><msub><mi>T</mi><mi>t</mi></msub></math> represents the underlying trend.</li>
+                <li><math><msub><mi>S</mi><mi>t</mi></msub></math> represents seasonal or periodic behavior.</li>
+                <li><math><msub><mi>M</mi><mi>t</mi></msub></math> represents momentum-related information.</li>
+                <li><math><msub><mi>ε</mi><mi>t</mi></msub></math> represents random variation.</li>
+              </ul>
+              <p>For example, a simplified synthetic signal can be generated using NumPy.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>import</b> numpy <b>as</b> np
+
+np.random.seed(42)
+t = np.arange(1000)
+
+trend = 0.001 * t
+seasonality = (
+    np.sin(2 * np.pi * t / 50)
+    + 0.5 * np.sin(2 * np.pi * t / 100)
+)
+
+noise = np.random.normal(0, 0.05, len(t))
+signal = trend + seasonality + noise</code></pre>
+              </div>
+              <p class="story-note">Illustrative example of the synthetic signal generation approach.</p>
+              <p>The intention was to create a sequence that contained learnable relationships while retaining enough variation to make exact forecasting challenging.</p>
+              <h4>Dataset 2 — Synthetic classification</h4>
+              <p>For classification, I generated sequences representing three different waveform families.</p>
+              <div class="story-table compact-table text-table">
+                <table id="waveforms" aria-label="Synthetic waveform classes">
+                  <thead>
+                    <tr><th scope="col">Class</th><th scope="col">Waveform</th><th scope="col">Characteristics</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">0</th><td data-heading="Waveform">Sinusoidal</td><td data-heading="Characteristics">Smooth, recurring oscillations</td></tr>
+                    <tr><th scope="row">1</th><td data-heading="Waveform">Square or pulse</td><td data-heading="Characteristics">Abrupt transitions between levels</td></tr>
+                    <tr><th scope="row">2</th><td data-heading="Waveform">Sawtooth or triangular</td><td data-heading="Characteristics">Approximately linear changes and directional transitions</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Each waveform contained a distinct structure that could potentially be recognized through different modeling techniques.</p>
+              <p>A sinusoidal signal can be represented as:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="A times sine of two pi f t plus phase"><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mi>A</mi><mrow><mi>sin</mi><mrow><mo>(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo>)</mo></mrow></mrow></mrow></math></div>
+              <p>A simplified square wave can be generated using:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="A times the sign of the sine wave"><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mi>A</mi><mo>·</mo><mi>sign</mi><mrow><mo>(</mo><mrow><mi>sin</mi><mrow><mo>(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo>+</mo><mi>φ</mi><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></math></div>
+              <p>Here, amplitude and phase variations can introduce differences between individual sequences while preserving the underlying waveform family.</p>
+              <figure class="study-demo" id="wave-lab" hidden>
+                <figcaption>How much noise can a shape take?</figcaption>
+                <p class="study-note">Choose a signal family and adjust the noise. These 50 illustrative samples use the same disturbance pattern each time.</p>
+                <div class="study-options" role="group" aria-label="Waveform family">
+                  <button type="button" aria-pressed="true">Sinusoidal</button>
+                  <button type="button" aria-pressed="false">Square</button>
+                  <button type="button" aria-pressed="false">Triangular</button>
+                </div>
+                <div class="signal-plot" aria-hidden="true"></div>
+                <div class="study-key"><span>Clean wave</span><span>Noisy samples</span></div>
+                <div class="range-label"><label for="wave-noise">Noise amplitude</label><output for="wave-noise"></output></div>
+                <input id="wave-noise" type="range" min="0" max="60" step="5" value="15" />
+                <p class="study-result" role="status"></p>
+              </figure>
+              <figure class="story-flow">
+                <figcaption>Two synthetic datasets</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Synthetic data generator</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Forecasting dataset</span><span class="path-node">Trend, seasonality and noise</span><span class="path-node">Continuous time series</span></div>
+                    <div><span class="path-node">Classification dataset</span><span class="path-node">Sinusoidal, square and triangular waves</span><span class="path-node">Labeled sequences</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The classification dataset provided an opportunity to investigate how different models recognize the shape of a sequence.</p>
+              <p>The forecasting dataset allowed me to investigate their numerical predictive accuracy.</p>
+            </section>
+
+            <section id="windows">
+              <h3>Transforming numerical sequences into training data</h3>
+              <p>A raw time series isn't immediately suitable for conventional supervised learning.</p>
+              <p>The model needs input examples paired with corresponding targets.</p>
+              <p>For forecasting, I implemented a sliding-window approach.</p>
+              <p>Consider a sequence containing the following observations.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Observations 10, 12, 15, 18, 21, 24, 28, 31"><mrow><mrow><mo>[</mo><mn>10</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>15</mn><mo>,</mo><mn>18</mn><mo>,</mo><mn>21</mn><mo>,</mo><mn>24</mn><mo>,</mo><mn>28</mn><mo>,</mo><mn>31</mn><mo>]</mo></mrow></mrow></math></div>
+              <p>Using a window size of four produces the following training examples.</p>
+              <div class="story-table">
+                <table id="windows-data" aria-label="Four-step windows and targets">
+                  <thead>
+                    <tr><th scope="col">Input window</th><th scope="col">Target</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">[10, 12, 15, 18]</th><td>21</td></tr>
+                    <tr><th scope="row">[12, 15, 18, 21]</th><td>24</td></tr>
+                    <tr><th scope="row">[15, 18, 21, 24]</th><td>28</td></tr>
+                    <tr><th scope="row">[18, 21, 24, 28]</th><td>31</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Each example contains a fixed amount of historical information and the observation immediately following it.</p>
+              <figure class="study-demo" id="window-lab" hidden>
+                <figcaption>Move the input window one step at a time</figcaption>
+                <p class="study-note">Four consecutive observations form the input. The next value is the prediction target.</p>
+                <div class="window-values" aria-hidden="true"></div>
+                <div class="study-key"><span>Input window</span><span>Target</span></div>
+                <div class="range-label"><label for="window-start">Training example</label><output for="window-start"></output></div>
+                <input id="window-start" type="range" min="1" max="4" step="1" value="1" />
+                <p class="study-result" role="status"></p>
+              </figure>
+              <p>A simplified implementation looks like this.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>import</b> numpy <b>as</b> np
+
+<b>def</b> create_sliding_windows(series, window_size):
+    X, y = [], []
+    <b>for</b> i <b>in</b> range(len(series) - window_size):
+        X.append(series[i:i + window_size])
+        y.append(series[i + window_size])
+    <b>return</b> np.array(X), np.array(y)</code></pre>
+              </div>
+              <p>The initial documented synthetic configuration produced the following dataset structure.</p>
+              <div class="story-table compact-table">
+                <table aria-label="Initial synthetic datasets">
+                  <thead>
+                    <tr><th scope="col">Dataset property</th><th scope="col">Forecasting</th><th scope="col">Classification</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Original observations or sequences</th><td data-heading="Forecasting">1,000</td><td data-heading="Classification">500</td></tr>
+                    <tr><th scope="row">Initial sequence length</th><td data-heading="Forecasting">10</td><td data-heading="Classification">50</td></tr>
+                    <tr><th scope="row">Supervised samples</th><td data-heading="Forecasting">990</td><td data-heading="Classification">500</td></tr>
+                    <tr><th scope="row">Training samples</th><td data-heading="Forecasting">792</td><td data-heading="Classification">400</td></tr>
+                    <tr><th scope="row">Testing samples</th><td data-heading="Forecasting">198</td><td data-heading="Classification">100</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Additional experiments explored longer forecasting contexts, including 50-step sequences.</p>
+              <h4>Why chronological splitting matters</h4>
+              <p>During conventional machine learning experiments, randomly dividing observations into training and testing partitions is often a reasonable starting point.</p>
+              <p>Time-series forecasting introduces a different consideration.</p>
+              <p>If future observations appear in the training dataset while earlier observations appear in the testing dataset, the resulting performance may fail to represent a realistic forecasting scenario.</p>
+              <p>I used chronological splitting for the continuous forecasting data so that earlier observations were available for training and later observations were reserved for evaluation.</p>
+              <figure class="story-flow">
+                <figcaption>Forecasting in chronological order</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Ordered time series</span>
+                  <span class="path-node">Create sliding windows</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Earlier 80%</span><span class="path-node">Train model</span></div>
+                    <div><span class="path-node">Later 20%</span><span class="path-node">Unseen forecast targets</span></div>
+                  </div>
+                  <span class="path-node">Generate forecasts</span>
+                  <span class="path-node">Evaluate predictions</span>
+                </div>
+              </figure>
+              <p class="study-aside">The documented preprocessing implementation uses training and testing partitions. A separate validation partition and walk-forward evaluation would strengthen subsequent experiments.</p>
+            </section>
+
+            <section id="lstm">
+              <h3>Establishing the LSTM baseline</h3>
+              <p>I started with a Long Short-Term Memory network.</p>
+              <p>LSTM networks have an interesting relationship with sequential data because they contain an internal memory mechanism designed to preserve information across multiple time steps.</p>
+              <p>Consider the following sequence of electricity consumption measurements.</p>
+              <div class="story-table">
+                <table aria-label="Hourly consumption example">
+                  <thead>
+                    <tr><th scope="col">Hour</th><th scope="col">Consumption</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">8 AM</th><td>120</td></tr>
+                    <tr><th scope="row">9 AM</th><td>135</td></tr>
+                    <tr><th scope="row">10 AM</th><td>148</td></tr>
+                    <tr><th scope="row">11 AM</th><td>159</td></tr>
+                    <tr><th scope="row">12 PM</th><td>172</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>When predicting the next observation, the previous value is useful.</p>
+              <p>However, the progression of measurements over several hours may provide additional information about the rate of change.</p>
+              <p>An LSTM processes these observations sequentially and maintains an internal representation of previously encountered information.</p>
+              <h4>Understanding how an LSTM remembers information</h4>
+              <p>An LSTM contains three primary gates that regulate the movement of information through its memory.</p>
+              <h5>Forget gate</h5>
+              <p>The forget gate determines how much information from the previous cell state should be retained.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Forget gate"><mrow><msub><mi>f</mi><mi>t</mi></msub><mo>=</mo><mi>σ</mi><mrow><mo>(</mo><msub><mi>W</mi><mi>f</mi></msub><mrow><mo>[</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo>]</mo></mrow><mo>+</mo><msub><mi>b</mi><mi>f</mi></msub><mo>)</mo></mrow></mrow></math></div>
+              <h5>Input gate</h5>
+              <p>The input gate determines how much new information should be introduced into the cell state.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Input gate"><mrow><msub><mi>i</mi><mi>t</mi></msub><mo>=</mo><mi>σ</mi><mrow><mo>(</mo><msub><mi>W</mi><mi>i</mi></msub><mrow><mo>[</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo>]</mo></mrow><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo>)</mo></mrow></mrow></math></div>
+              <h5>Output gate</h5>
+              <p>The output gate determines how much of the updated memory contributes to the current hidden representation.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Output gate"><mrow><msub><mi>o</mi><mi>t</mi></msub><mo>=</mo><mi>σ</mi><mrow><mo>(</mo><msub><mi>W</mi><mi>o</mi></msub><mrow><mo>[</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo>]</mo></mrow><mo>+</mo><msub><mi>b</mi><mi>o</mi></msub><mo>)</mo></mrow></mrow></math></div>
+              <p>These operations allow the network to learn which observations are useful for a particular prediction.</p>
+              <figure class="story-flow">
+                <figcaption>How information flows through an LSTM cell</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches">
+                    <div><span class="path-node">Previous hidden state</span></div>
+                    <div><span class="path-node">Current observation</span></div>
+                  </div>
+                  <span class="path-node">LSTM cell</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Forget gate</span><span class="path-node">Retain prior memory</span></div>
+                    <div><span class="path-node">Input gate</span><span class="path-node">Write new information</span></div>
+                    <div><span class="path-node">Output gate</span><span class="path-node">Control what passes on</span></div>
+                  </div>
+                  <span class="path-node">Updated cell state</span>
+                  <span class="path-node">New hidden state</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Next time step</span></div>
+                    <div><span class="path-node">Prediction layer</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>For forecasting, the final representation can be passed into a linear layer that produces a continuous numerical prediction.</p>
+              <p>For classification, the output layer can produce a score for each waveform category.</p>
+              <p>A simplified PyTorch implementation would look like this.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>import</b> torch
+<b>import</b> torch.nn <b>as</b> nn
+
+<b>class</b> LSTMForecaster(nn.Module):
+    <b>def</b> __init__(self, input_size=1, hidden_size=64):
+        super().__init__()
+        self.lstm = nn.LSTM(
+            input_size=input_size,
+            hidden_size=hidden_size,
+            batch_first=True
+        )
+        self.fc = nn.Linear(hidden_size, 1)
+
+    <b>def</b> forward(self, x):
+        output, _ = self.lstm(x)
+        last_hidden = output[:, -1, :]
+        <b>return</b> self.fc(last_hidden)</code></pre>
+              </div>
+              <p>The LSTM established a learned numerical baseline against which I could compare the remaining approaches.</p>
+            </section>
+
+            <section id="methods">
+              <h3>What happens when numbers are treated like language?</h3>
+              <p>This was the part of the project that originally motivated the benchmark.</p>
+              <p>Language models operate on sequences of tokens.</p>
+              <p>A sentence is transformed into smaller representations, which are processed to learn relationships between different parts of the input.</p>
+              <p>Numerical time-series data also contains sequential relationships.</p>
+              <p>I wanted to investigate whether some of the ideas associated with language processing could be adapted to represent and analyze numerical sequences.</p>
+              <p>I developed three primary offline approaches.</p>
+              <div class="story-table text-table">
+                <table aria-label="Three offline strategies">
+                  <thead>
+                    <tr><th scope="col">Method</th><th scope="col">Core idea</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Direct Query</th><td>Estimate predictions using recent values and observable patterns</td></tr>
+                    <tr><th scope="row">Prompt Design</th><td>Use structured statistical information and predefined reasoning rules</td></tr>
+                    <tr><th scope="row">Tokenization</th><td>Convert continuous measurements into symbolic representations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These methods allowed me to investigate different ways of describing and interpreting a numerical sequence.</p>
+            </section>
+
+            <section id="direct">
+              <h3>Method 1 — Direct Query</h3>
+              <p>The most straightforward approach was to examine the numerical sequence directly and estimate how it might continue.</p>
+              <p>Imagine providing the following instruction to a prediction system.</p>
+              <div class="story-code prompt-example">
+                <pre tabindex="0" aria-label="Prompt example"><code>Given the following time-series sequence:
+[12.1, 13.4, 14.2, 15.6, 16.8]
+Predict the next numerical observation.</code></pre>
+              </div>
+              <p>For the offline forecasting implementation, I used a simple extrapolation strategy based on the two most recent observations.</p>
+              <p>The underlying calculation can be expressed as:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Forecast the last value plus the most recent change"><mrow><msub><mover><mi>x</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mrow><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></mrow></math></div>
+              <p>Or equivalently:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Twice the last observation minus the previous one"><mrow><msub><mover><mi>x</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>2</mn><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></math></div>
+              <p>Using the previous example:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="16.8 plus the difference between 16.8 and 15.6 equals 18.0"><mrow><msub><mover><mi>x</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>16.8</mn><mo>+</mo><mrow><mo>(</mo><mn>16.8</mn><mo>−</mo><mn>15.6</mn><mo>)</mo></mrow><mo>=</mo><mn>18.0</mn></mrow></math></div>
+              <p>The Python implementation is surprisingly simple.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>def</b> direct_forecast(sequence):
+    last_value = sequence[-1]
+    previous_value = sequence[-2]
+    recent_change = last_value - previous_value
+    <b>return</b> last_value + recent_change</code></pre>
+              </div>
+              <p>For classification, the Direct Query approach incorporated pattern-based comparisons and class prototypes in its fitted execution path.</p>
+              <p>I initially considered this method a relatively simple reference point.</p>
+              <p>However, it became surprisingly competitive in some of the forecasting experiments.</p>
+              <p>That was an early indication that the complexity of an algorithm doesn't necessarily determine its usefulness for a particular time series.</p>
+            </section>
+
+            <section id="prompts">
+              <h3>Method 2 — Prompt Design</h3>
+              <p>The second approach involved providing a more structured description of the sequence.</p>
+              <p>Instead of relying exclusively on the raw values, I experimented with statistical information that could describe the behavior of the sequence.</p>
+              <p>For example:</p>
+              <div class="story-code prompt-example">
+                <pre tabindex="0" aria-label="Prompt example"><code>Time-series observations:
+[12.1, 13.4, 14.2, 15.6, 16.8]
+
+Sequence characteristics:
+Mean = 14.42
+Minimum = 12.1
+Maximum = 16.8
+Recent trend = Increasing
+Last observation = 16.8
+Recent change = 1.2
+
+Estimate the next numerical value.</code></pre>
+              </div>
+              <p>The motivation was to investigate whether explicitly representing characteristics such as trend, range, magnitude, and variability could improve prediction.</p>
+              <p>The offline implementation uses engineered features, statistical rules, and pattern comparisons to simulate aspects of this process.</p>
+              <p>This also gave me an opportunity to compare different prompt-inspired strategies.</p>
+              <h4>Zero-shot prediction</h4>
+              <p>The zero-shot approach performs prediction using the supplied sequence and predefined task logic without incorporating demonstrations.</p>
+              <h4>Few-shot prediction</h4>
+              <p>The few-shot approach introduces example patterns that help guide the prediction strategy.</p>
+              <h4>Chain-of-thought-inspired prediction</h4>
+              <p>This approach decomposes the prediction task into intermediate calculations involving characteristics such as trend direction, recent changes, and sequence structure.</p>
+              <figure class="story-flow">
+                <figcaption>Three offline prompt strategies</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Input sequence</span>
+                  <span class="path-node">Extract statistical information</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Zero-shot strategy</span></div>
+                    <div><span class="path-node">Few-shot strategy</span></div>
+                    <div><span class="path-node">Multi-step reasoning rules</span></div>
+                  </div>
+                  <span class="path-node">Generate prediction</span>
+                  <span class="path-node">Evaluate performance</span>
+                </div>
+              </figure>
+              <p>These experiments helped me investigate how explicitly defined information and prediction rules influenced performance.</p>
+              <p>They also revealed some of the limitations of using manually designed reasoning strategies for numerical prediction.</p>
+            </section>
+
+            <section id="tokens">
+              <h3>Method 3 — Numerical tokenization</h3>
+              <p>Tokenization was one of the approaches I found most interesting.</p>
+              <p>The idea was to convert continuous numerical observations into symbolic categories.</p>
+              <p>Consider the following normalized sequence.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Normalized sequence 0.10, 0.20, 0.35, 0.65, 0.82, 0.95"><mrow><mrow><mo>[</mo><mn>0.10</mn><mo>,</mo><mn>0.20</mn><mo>,</mo><mn>0.35</mn><mo>,</mo><mn>0.65</mn><mo>,</mo><mn>0.82</mn><mo>,</mo><mn>0.95</mn><mo>]</mo></mrow></mrow></math></div>
+              <p>I could divide the available numerical range into several intervals and assign a token to each interval.</p>
+              <div class="story-table text-table">
+                <table id="intervals" aria-label="Five illustrative token intervals">
+                  <thead>
+                    <tr><th scope="col">Numerical range</th><th scope="col">Token</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">0.00–0.19</th><td>A</td></tr>
+                    <tr><th scope="row">0.20–0.39</th><td>B</td></tr>
+                    <tr><th scope="row">0.40–0.59</th><td>C</td></tr>
+                    <tr><th scope="row">0.60–0.79</th><td>D</td></tr>
+                    <tr><th scope="row">0.80–1.00</th><td>E</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The original sequence would then become:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Token sequence A, B, B, D, E, E"><mrow><mrow><mo>[</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>D</mi><mo>,</mo><mi>E</mi><mo>,</mo><mi>E</mi><mo>]</mo></mrow></mrow></math></div>
+              <p>This creates a symbolic representation of the underlying numerical pattern.</p>
+              <p>Different waveform families produce different token distributions, transitions, and recurring patterns.</p>
+              <figure class="story-flow">
+                <figcaption>From measurements to symbols</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Continuous numerical sequence</span>
+                  <span class="path-node">Normalize values</span>
+                  <span class="path-node">Discretize into bins</span>
+                  <span class="path-node">Generate symbolic tokens</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Token frequencies</span></div>
+                    <div><span class="path-node">Transition patterns</span></div>
+                    <div><span class="path-node">Sequence similarity</span></div>
+                  </div>
+                  <span class="path-node">Pattern representation</span>
+                  <span class="path-node">Classification or forecasting</span>
+                </div>
+              </figure>
+              <p>For classification, these symbolic patterns can preserve enough information to distinguish between different waveform shapes.</p>
+              <p>Forecasting introduces a more significant challenge.</p>
+              <p>Consider two values:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="0.81 and 0.99"><mrow><mn>0.81</mn><mtext>  and  </mtext><mn>0.99</mn></mrow></math></div>
+              <p>Using the illustrative tokenization strategy, both are represented by the same token.</p>
+              <p>The original difference of 0.18 disappears.</p>
+              <p>That loss of numerical precision eventually became important when interpreting the forecasting results.</p>
+              <figure class="study-demo" id="token-lab" hidden>
+                <figcaption>What gets lost in a token?</figcaption>
+                <p class="study-note">Adjust the final value in the six-number example and watch its letter. The other five values stay fixed.</p>
+                <div class="token-values" aria-hidden="true"></div>
+                <div class="range-label"><label for="token-value">Final observation</label><output for="token-value"></output></div>
+                <input id="token-value" type="range" min="0" max="100" step="1" value="95" />
+                <div class="token-bins" aria-hidden="true"></div>
+                <p class="study-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="classification">
+              <h3>The first set of results surprised me</h3>
+              <p>After running the initial synthetic classification experiments, I obtained the following results.</p>
+              <h4>Synthetic time-series classification</h4>
+              <div class="story-table compact-table results-table">
+                <table id="synthetic-classes" aria-label="Synthetic waveform classification">
+                  <thead>
+                    <tr><th scope="col">Method</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-score</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">LSTM</th><td data-heading="Accuracy">100.00%</td><td data-heading="Precision">1.0000</td><td data-heading="Recall">1.0000</td><td data-heading="F1-score">1.0000</td></tr>
+                    <tr><th scope="row">Tokenization</th><td data-heading="Accuracy">100.00%</td><td data-heading="Precision">1.0000</td><td data-heading="Recall">1.0000</td><td data-heading="F1-score">1.0000</td></tr>
+                    <tr><th scope="row">Direct Query</th><td data-heading="Accuracy">97.00%</td><td data-heading="Precision">0.9702</td><td data-heading="Recall">0.9700</td><td data-heading="F1-score">0.9700</td></tr>
+                    <tr><th scope="row">Prompt Design</th><td data-heading="Accuracy">77.00%</td><td data-heading="Precision">0.8173</td><td data-heading="Recall">0.7700</td><td data-heading="F1-score">0.7766</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Both LSTM and Tokenization achieved perfect classification accuracy on the saved synthetic testing experiment.</p>
+              <p>Direct Query correctly classified 97% of the observations.</p>
+              <p>Prompt Design achieved 77%.</p>
+              <p>At first glance, achieving 100% accuracy sounds like a significant accomplishment.</p>
+              <p>However, these results made me question the difficulty of the dataset itself.</p>
+              <p class="story-question">If a comparatively simple symbolic representation could classify the same sequences as effectively as a trained recurrent neural network, how much complexity did the classification task actually require?</p>
+              <p>The synthetic waveform classes contained highly distinguishable structural characteristics.</p>
+              <p>Square waves produced abrupt changes.</p>
+              <p>Sinusoidal waves produced smooth transitions.</p>
+              <p>Triangular and sawtooth patterns produced distinctive directional changes.</p>
+              <p>The tokenization approach retained enough of that structure to separate the classes.</p>
+              <p>This was an interesting finding because it demonstrated how much information about a sequence can survive discretization.</p>
+              <p>The next question was whether the same approach would remain competitive when asked to predict exact numerical values.</p>
+            </section>
+
+            <section id="forecasting">
+              <h3>Forecasting told a different story</h3>
+              <p>For forecasting, I evaluated the models using four regression metrics.</p>
+              <h4>Mean Absolute Error</h4>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Mean absolute error is the mean of the absolute differences between actual and predicted values"><mrow><mi>MAE</mi><mo>=</mo><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo>|</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><mo>|</mo></mrow></mrow></mrow></math></div>
+              <p>MAE measures the average magnitude of the prediction errors.</p>
+              <h4>Mean Squared Error</h4>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Mean squared error is the mean of the squared differences between actual and predicted values"><mrow><mi>MSE</mi><mo>=</mo><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></mrow></math></div>
+              <p>MSE places a greater penalty on larger prediction errors.</p>
+              <h4>Root Mean Squared Error</h4>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Root mean squared error is the square root of mean squared error"><mrow><mi>RMSE</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math></div>
+              <h4>Mean Absolute Percentage Error</h4>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Mean absolute percentage error is 100 times the mean absolute error relative to each actual value"><mrow><mi>MAPE</mi><mo>=</mo><mrow><mfrac><mn>100</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo>|</mo><mfrac><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><msub><mi>y</mi><mi>i</mi></msub></mfrac><mo>|</mo></mrow></mrow></mrow></math></div>
+              <p>MAPE provides a percentage-based representation of forecasting error, although it becomes sensitive to target values approaching zero.</p>
+              <h4>Synthetic forecasting results</h4>
+              <div class="story-table compact-table results-table">
+                <table id="individual" aria-label="Individual synthetic forecasting experiments">
+                  <thead>
+                    <tr><th scope="col">Method</th><th scope="col">MAE ↓</th><th scope="col">RMSE ↓</th><th scope="col">MSE ↓</th><th scope="col">MAPE ↓</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">LSTM</th><td data-heading="MAE ↓">0.0239</td><td data-heading="RMSE ↓">0.0296</td><td data-heading="MSE ↓">0.0009</td><td data-heading="MAPE ↓">5.0918%</td></tr>
+                    <tr><th scope="row">Direct Query</th><td data-heading="MAE ↓">0.0286</td><td data-heading="RMSE ↓">0.0352</td><td data-heading="MSE ↓">0.0012</td><td data-heading="MAPE ↓">5.7113%</td></tr>
+                    <tr><th scope="row">Prompt Design</th><td data-heading="MAE ↓">0.0319</td><td data-heading="RMSE ↓">0.0377</td><td data-heading="MSE ↓">0.0014</td><td data-heading="MAPE ↓">6.1126%</td></tr>
+                    <tr><th scope="row">Tokenization</th><td data-heading="MAE ↓">0.0402</td><td data-heading="RMSE ↓">0.0478</td><td data-heading="MSE ↓">0.0023</td><td data-heading="MAPE ↓">7.6472%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">Results from the repository's saved <a href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs/tables">individual-method forecasting experiments</a>.</p>
+              <p>The LSTM achieved the lowest forecasting error across all four metrics in this experiment.</p>
+              <p>The tokenization method, which had previously achieved 100% classification accuracy, produced the highest forecasting error.</p>
+              <p>Comparing the MAE values revealed the following differences.</p>
+              <div class="story-table">
+                <table aria-label="Reduction in MAE">
+                  <thead>
+                    <tr><th scope="col">Comparison</th><th scope="col">Reduction in MAE using LSTM</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">LSTM vs. Direct Query</th><td>16.43%</td></tr>
+                    <tr><th scope="row">LSTM vs. Prompt Design</th><td>25.08%</td></tr>
+                    <tr><th scope="row">LSTM vs. Tokenization</th><td>40.55%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These results provided one of the clearest insights from the benchmark.</p>
+              <p class="story-question">Recognizing the structure of a sequence and accurately predicting its next numerical value require different information.</p>
+              <p>Tokenization preserved the general shape of the waveform while sacrificing some of its numerical resolution.</p>
+              <p>The LSTM could learn using the continuous numerical representation directly.</p>
+            </section>
+
+            <section id="repeat">
+              <h3>Something interesting happened when I repeated the experiments</h3>
+              <p>One of the advantages of maintaining separate experiment outputs was that I could compare how results changed between executions.</p>
+              <p>The repository contains another aggregate forecasting benchmark with the following recorded results.</p>
+              <div class="story-table compact-table results-table">
+                <table id="aggregate" aria-label="Aggregate forecasting run">
+                  <thead>
+                    <tr><th scope="col">Method</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">Runtime</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Direct Query</th><td data-heading="MAE">0.0286</td><td data-heading="RMSE">0.0352</td><td data-heading="Runtime">0.0049 sec</td></tr>
+                    <tr><th scope="row">Prompt Design</th><td data-heading="MAE">0.0319</td><td data-heading="RMSE">0.0377</td><td data-heading="Runtime">0.0215 sec</td></tr>
+                    <tr><th scope="row">LSTM</th><td data-heading="MAE">0.0348</td><td data-heading="RMSE">0.0404</td><td data-heading="Runtime">7.5942 sec</td></tr>
+                    <tr><th scope="row">Tokenization</th><td data-heading="MAE">0.0448</td><td data-heading="RMSE">0.0587</td><td data-heading="Runtime">0.1522 sec</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>In this particular run, Direct Query outperformed the LSTM.</p>
+              <p>A relatively simple extrapolation algorithm produced a lower forecasting error and completed its recorded benchmark execution considerably faster.</p>
+              <p>This became an important reminder of why baseline models deserve serious attention.</p>
+              <p>When recent observations contain enough information to estimate the immediate future, a simple mathematical relationship can be surprisingly effective.</p>
+              <p>The difference between the two recorded LSTM results also highlighted the importance of experiment configuration, preprocessing, sequence length, training conditions, and reproducibility.</p>
+              <p class="study-aside">It would be misleading to combine the strongest results from multiple runs and present them as a single controlled comparison.</p>
+              <p>For that reason, I kept these experiments separate when interpreting the benchmark.</p>
+              <figure class="study-demo" id="runs-lab" hidden>
+                <figcaption>Which method leads in each forecasting run?</figcaption>
+                <p class="study-note">Choose one saved experiment at a time. The bars share a zero baseline within each view. Shorter bars mean less error.</p>
+                <div class="study-options" role="group" aria-label="Forecasting experiment">
+                  <button type="button" aria-pressed="true">Individual runs</button>
+                  <button type="button" aria-pressed="false">Aggregate run</button>
+                  <button type="button" aria-pressed="false">Electricity</button>
+                </div>
+                <div class="study-options" role="group" aria-label="Forecasting metric">
+                  <button type="button" aria-pressed="true">MAE</button>
+                  <button type="button" aria-pressed="false">RMSE</button>
+                </div>
+                <div class="study-bars"></div>
+                <p class="study-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="strategies">
+              <h3>Does better prompting improve time-series prediction?</h3>
+              <p>After the initial experiments, I wanted to investigate whether more elaborate prompt-inspired strategies could improve performance.</p>
+              <p>I evaluated zero-shot, few-shot, and chain-of-thought-inspired approaches across forecasting and classification.</p>
+              <h4>Prompt strategy comparison</h4>
+              <div class="story-table compact-table results-table">
+                <table id="original-rules" aria-label="Original strategy comparison">
+                  <thead>
+                    <tr><th scope="col">Strategy</th><th scope="col">Forecasting MAE ↓</th><th scope="col">Forecasting RMSE ↓</th><th scope="col">Classification accuracy ↑</th><th scope="col">F1-score ↑</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Zero-shot</th><td data-heading="Forecasting MAE ↓">0.1864</td><td data-heading="Forecasting RMSE ↓">0.2250</td><td data-heading="Classification accuracy ↑">53.00%</td><td data-heading="F1-score ↑">0.4340</td></tr>
+                    <tr><th scope="row">Few-shot</th><td data-heading="Forecasting MAE ↓">0.4748</td><td data-heading="Forecasting RMSE ↓">0.5420</td><td data-heading="Classification accuracy ↑">53.00%</td><td data-heading="F1-score ↑">0.4340</td></tr>
+                    <tr><th scope="row">Chain-of-thought-inspired</th><td data-heading="Forecasting MAE ↓">0.1448</td><td data-heading="Forecasting RMSE ↓">0.1794</td><td data-heading="Classification accuracy ↑">34.00%</td><td data-heading="F1-score ↑">0.2223</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The multi-step reasoning strategy achieved the lowest forecasting error among these three prompt experiments.</p>
+              <p>However, it also produced the weakest classification performance.</p>
+              <p>Few-shot prediction achieved the same classification accuracy as zero-shot prediction while introducing substantially higher forecasting error.</p>
+              <p>I then experimented with revised versions of these strategies.</p>
+              <div class="story-table compact-table">
+                <table id="revised-rules" aria-label="Revised strategies">
+                  <thead>
+                    <tr><th scope="col">Strategy</th><th scope="col">Revised forecasting MAE</th><th scope="col">Revised classification accuracy</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Improved zero-shot</th><td data-heading="Revised forecasting MAE">0.3740</td><td data-heading="Revised classification accuracy">35.00%</td></tr>
+                    <tr><th scope="row">Improved few-shot</th><td data-heading="Revised forecasting MAE">0.5319</td><td data-heading="Revised classification accuracy">17.00%</td></tr>
+                    <tr><th scope="row">Improved chain-of-thought</th><td data-heading="Revised forecasting MAE">0.2818</td><td data-heading="Revised classification accuracy">16.00%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The revised strategies produced worse results across these recorded comparisons.</p>
+              <p>This was particularly interesting because I had expected additional structure and more informative instructions to improve performance.</p>
+              <p>Instead, the experiments suggested that adding more manually designed reasoning rules could introduce additional assumptions that didn't match the underlying data.</p>
+              <p>The classification results were especially revealing.</p>
+              <p>With three available classes, a uniform random classifier would have an expected accuracy of approximately 33.33%.</p>
+              <p>Several revised strategies performed below that reference point.</p>
+              <p class="study-aside">These findings describe the behavior of my offline prompt-inspired algorithms. A direct evaluation involving pretrained language models would be required to establish whether similar limitations occur in actual LLM-based forecasting.</p>
+              <figure class="study-demo" id="prompt-lab" hidden>
+                <figcaption>Did revising the rules help?</figcaption>
+                <p class="study-note">Compare the original and revised offline strategies on the same metric. These are the reported heuristic experiments.</p>
+                <div class="study-options" role="group" aria-label="Prompt experiment metric">
+                  <button type="button" aria-pressed="true">Forecast MAE</button>
+                  <button type="button" aria-pressed="false">Classification accuracy</button>
+                </div>
+                <div class="study-key"><span>Original</span><span>Revised</span></div>
+                <div class="paired-bars"></div>
+                <p class="study-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="transformer">
+              <h3>Introducing Transformers into the benchmark</h3>
+              <p>At this point, I had compared several numerical and symbolic prediction strategies.</p>
+              <p>However, there was still an architecture I wanted to investigate.</p>
+              <p>The Transformer.</p>
+              <p>One of the most interesting characteristics of Transformers is their ability to model relationships between different positions within a sequence through self-attention.</p>
+              <p>An LSTM processes observations sequentially and updates its internal memory.</p>
+              <p>A Transformer can establish relationships between observations across the available input window through attention operations.</p>
+              <p>For example, when predicting electricity consumption at a particular hour, the observations immediately preceding that hour might be useful.</p>
+              <p>But the corresponding hour from a previous day could also contain valuable information.</p>
+              <p>Attention provides a mechanism through which a model can learn relationships between these positions.</p>
+              <h4>Understanding self-attention in time-series data</h4>
+              <p>The fundamental attention operation can be represented as:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Attention is softmax of Q times K transpose divided by the square root of the key dimension, multiplied by V"><mrow><mi>Attention</mi><mrow><mo>(</mo><mi>Q</mi><mo>,</mo><mi>K</mi><mo>,</mo><mi>V</mi><mo>)</mo></mrow><mo>=</mo><mi>softmax</mi><mrow><mo>(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>)</mo></mrow><mi>V</mi></mrow></math></div>
+              <p>Where:</p>
+              <ul>
+                <li>Query (Q) represents information used to determine relevance.</li>
+                <li>Key (K) represents information against which relevance is calculated.</li>
+                <li>Value (V) represents the information combined using attention weights.</li>
+                <li><math><msub><mi>d</mi><mi>k</mi></msub></math> represents the key dimension.</li>
+              </ul>
+              <p>For numerical time series, each observation can be projected into an embedding space.</p>
+              <p>Positional information allows the architecture to distinguish observations according to their location within the sequence.</p>
+              <figure class="story-flow">
+                <figcaption>One Transformer encoder, two prediction tasks</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Time-series input</span>
+                  <span class="path-node">Input projection</span>
+                  <span class="path-node">Positional information</span>
+                  <span class="path-node">Multi-head self-attention</span>
+                  <span class="path-node">Residual connection and normalization</span>
+                  <span class="path-node">Feed-forward network</span>
+                  <span class="path-node">Encoded sequence</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Classification head</span><span class="path-node">Predicted class</span></div>
+                    <div><span class="path-node">Forecasting head</span><span class="path-node">Predicted value</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>I introduced Transformer experiments to investigate whether this architecture could improve both waveform recognition and numerical forecasting.</p>
+            </section>
+
+            <section id="comparison">
+              <h3>LSTM versus Transformer</h3>
+              <p>I conducted a dedicated comparison experiment involving the LSTM and attention-based Transformer.</p>
+              <p>The results were particularly interesting.</p>
+              <div class="story-table compact-table results-table">
+                <table id="architecture-data" aria-label="Dedicated LSTM and Transformer comparison">
+                  <thead>
+                    <tr><th scope="col">Model</th><th scope="col">Classification accuracy</th><th scope="col">F1-score</th><th scope="col">Forecasting MAE ↓</th><th scope="col">Forecasting RMSE ↓</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">LSTM</th><td data-heading="Classification accuracy">66.67%</td><td data-heading="F1-score">0.6588</td><td data-heading="Forecasting MAE ↓">0.1884</td><td data-heading="Forecasting RMSE ↓">0.2302</td></tr>
+                    <tr><th scope="row">Transformer</th><td data-heading="Classification accuracy">100.00%</td><td data-heading="F1-score">1.0000</td><td data-heading="Forecasting MAE ↓">0.2018</td><td data-heading="Forecasting RMSE ↓">0.2452</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">Results from the <a href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs/attention_lstm_transformer_comparison">dedicated attention comparison experiment</a>, which uses a separate experimental configuration from the earlier benchmark.</p>
+              <p>The Transformer achieved perfect classification accuracy.</p>
+              <p>The LSTM achieved approximately 66.67% classification accuracy in this particular experiment.</p>
+              <p>However, the LSTM produced a lower forecasting error.</p>
+              <p>Its MAE was approximately 6.64% lower than the Transformer's MAE.</p>
+              <p>Once again, a model that performed exceptionally well at classification didn't necessarily produce the strongest forecasting results.</p>
+              <p>The Transformer appeared particularly effective at recognizing the distinct structural characteristics of the synthetic waveform classes.</p>
+              <p>The LSTM remained competitive when estimating the next continuous numerical observation.</p>
+              <p>This made me increasingly interested in understanding what each architecture was learning from the sequence.</p>
+              <figure class="study-demo" id="architecture-lab" hidden>
+                <figcaption>The same two models, two different tasks</figcaption>
+                <p class="study-note">Only the dedicated LSTM and Transformer comparison is shown here.</p>
+                <div class="study-options" role="group" aria-label="Architecture comparison metric">
+                  <button type="button" aria-pressed="true">Accuracy</button>
+                  <button type="button" aria-pressed="false">F1-score</button>
+                  <button type="button" aria-pressed="false">MAE</button>
+                  <button type="button" aria-pressed="false">RMSE</button>
+                </div>
+                <div class="study-bars"></div>
+                <p class="study-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="electricity">
+              <h3>Moving beyond synthetic data</h3>
+              <p>By this point, several of my synthetic classification experiments had achieved perfect accuracy.</p>
+              <p>While satisfying, I wanted to understand how much of that performance depended on the simplicity of the data generation process.</p>
+              <p>Real-world time series contain irregularities that are difficult to reproduce completely through synthetic signal generation.</p>
+              <p>Weather conditions change.</p>
+              <p>Electricity demand fluctuates according to human activity.</p>
+              <p>Unexpected events introduce abrupt changes.</p>
+              <p>Relationships between variables may evolve over time.</p>
+              <p>I extended the benchmark using a real-world dataset containing weather measurements and electricity consumption information.</p>
+              <p>This introduced a multivariate prediction problem.</p>
+              <p>Instead of processing a single numerical value at each time step, the model could receive several measurements simultaneously.</p>
+              <p>The processed forecasting dataset contained the following structure.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="X has 1,383 samples by 50 time steps by five features"><mrow><mi>X</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>1383</mn><mo>×</mo><mn>50</mn><mo>×</mo><mn>5</mn></mrow></msup></mrow></math></div>
+              <div class="story-table compact-table text-table">
+                <table aria-label="Shape of the electricity dataset">
+                  <thead>
+                    <tr><th scope="col">Dimension</th><th scope="col">Value</th><th scope="col">Meaning</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Samples</th><td data-heading="Value">1,383</td><td data-heading="Meaning">Available input windows</td></tr>
+                    <tr><th scope="row">Sequence length</th><td data-heading="Value">50</td><td data-heading="Meaning">Historical time steps</td></tr>
+                    <tr><th scope="row">Features</th><td data-heading="Value">5</td><td data-heading="Meaning">Measurements per time step</td></tr>
+                    <tr><th scope="row">Values per window</th><td data-heading="Value">250</td><td data-heading="Meaning">Combined numerical observations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Each input window therefore contained 250 numerical values available for modeling.</p>
+              <p>The forecasting objective was to estimate electricity consumption using the historical weather and electricity measurements.</p>
+              <p>For classification, the electricity consumption observations were grouped into three categories.</p>
+              <div class="story-table">
+                <table aria-label="Consumption class counts">
+                  <thead>
+                    <tr><th scope="col">Consumption category</th><th scope="col">Samples</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Low</th><td>470</td></tr>
+                    <tr><th scope="row">Medium</th><td>462</td></tr>
+                    <tr><th scope="row">High</th><td>451</td></tr>
+                    <tr><th scope="row">Total</th><td>1,383</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The categories were relatively balanced, providing a useful environment for examining how well the different approaches could distinguish consumption levels.</p>
+            </section>
+
+            <section id="real-forecasts">
+              <h3>Real-world forecasting results</h3>
+              <p>This was where the benchmark produced one of its most unexpected outcomes.</p>
+              <div class="story-table compact-table results-table">
+                <table id="demand-errors" aria-label="Electricity forecasting scores">
+                  <thead>
+                    <tr><th scope="col">Method</th><th scope="col">MAE ↓</th><th scope="col">RMSE ↓</th><th scope="col">MSE ↓</th><th scope="col">MAPE ↓</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Prompt Design</th><td data-heading="MAE ↓">0.0599</td><td data-heading="RMSE ↓">0.0856</td><td data-heading="MSE ↓">0.0073</td><td data-heading="MAPE ↓">33.2493%</td></tr>
+                    <tr><th scope="row">LSTM</th><td data-heading="MAE ↓">0.0775</td><td data-heading="RMSE ↓">0.1011</td><td data-heading="MSE ↓">0.0102</td><td data-heading="MAPE ↓">52.6137%</td></tr>
+                    <tr><th scope="row">Tokenization</th><td data-heading="MAE ↓">0.0842</td><td data-heading="RMSE ↓">0.1202</td><td data-heading="MSE ↓">0.0144</td><td data-heading="MAPE ↓">40.5584%</td></tr>
+                    <tr><th scope="row">Direct Query</th><td data-heading="MAE ↓">0.1080</td><td data-heading="RMSE ↓">0.1479</td><td data-heading="MSE ↓">0.0219</td><td data-heading="MAPE ↓">50.5483%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The Prompt Design heuristic achieved the lowest forecasting error across all four metrics in the saved real-world experiment.</p>
+              <p>Its MAE was approximately 22.71% lower than the LSTM's.</p>
+              <p>This was particularly interesting because the same approach had produced weaker results in the earlier synthetic forecasting experiment.</p>
+              <p>One possible explanation is that the relationships captured by the engineered forecasting rules happened to align more closely with the characteristics of this particular dataset.</p>
+              <p>The result also demonstrated that model rankings can change substantially depending on the underlying data distribution.</p>
+              <p>An approach that performs well on a controlled synthetic signal may behave differently on electricity consumption data.</p>
+              <p class="study-aside">I would want to repeat these experiments across multiple chronological partitions before concluding that the heuristic offers a consistent forecasting advantage.</p>
+              <p>The reported percentage errors also remained considerable across the models, reinforcing the need to investigate how the target distribution and scaling affected evaluation.</p>
+            </section>
+
+            <section id="real-classes">
+              <h3>Real-world classification results</h3>
+              <p>The classification experiment produced a different ranking.</p>
+              <div class="story-table compact-table results-table">
+                <table id="demand-classes" aria-label="Electricity classification scores">
+                  <thead>
+                    <tr><th scope="col">Method</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-score</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">LSTM</th><td data-heading="Accuracy">60.29%</td><td data-heading="Precision">0.6058</td><td data-heading="Recall">0.6029</td><td data-heading="F1-score">0.6021</td></tr>
+                    <tr><th scope="row">Tokenization</th><td data-heading="Accuracy">51.26%</td><td data-heading="Precision">0.5147</td><td data-heading="Recall">0.5126</td><td data-heading="F1-score">0.5129</td></tr>
+                    <tr><th scope="row">Prompt Design</th><td data-heading="Accuracy">37.18%</td><td data-heading="Precision">0.2443</td><td data-heading="Recall">0.3718</td><td data-heading="F1-score">0.2396</td></tr>
+                    <tr><th scope="row">Direct Query</th><td data-heading="Accuracy">27.08%</td><td data-heading="Precision">0.2845</td><td data-heading="Recall">0.2708</td><td data-heading="F1-score">0.2552</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The LSTM achieved the strongest classification results across all four metrics.</p>
+              <p>However, its accuracy was considerably lower than the 100% achieved in the original synthetic classification experiment.</p>
+              <p>Tokenization experienced a similar reduction.</p>
+              <h4>Comparing synthetic and real-world classification</h4>
+              <div class="story-table compact-table results-table">
+                <table aria-label="Comparison across different classification tasks">
+                  <thead>
+                    <tr><th scope="col">Method</th><th scope="col">Synthetic accuracy</th><th scope="col">Real-world accuracy</th><th scope="col">Difference</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">LSTM</th><td data-heading="Synthetic accuracy">100.00%</td><td data-heading="Real-world accuracy">60.29%</td><td data-heading="Difference">−39.71 pp</td></tr>
+                    <tr><th scope="row">Tokenization</th><td data-heading="Synthetic accuracy">100.00%</td><td data-heading="Real-world accuracy">51.26%</td><td data-heading="Difference">−48.74 pp</td></tr>
+                    <tr><th scope="row">Direct Query</th><td data-heading="Synthetic accuracy">97.00%</td><td data-heading="Real-world accuracy">27.08%</td><td data-heading="Difference">−69.92 pp</td></tr>
+                    <tr><th scope="row">Prompt Design</th><td data-heading="Synthetic accuracy">77.00%</td><td data-heading="Real-world accuracy">37.18%</td><td data-heading="Difference">−39.82 pp</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="study-aside">These are different classification tasks, so the differences describe benchmark outcomes rather than controlled estimates of generalization loss.</p>
+              <p>The synthetic classes were constructed from distinct waveform families.</p>
+              <p>The real-world classification problem involved distinguishing electricity consumption categories that could share considerably more similar historical patterns.</p>
+              <p>A sequence associated with medium electricity consumption might look almost identical to one associated with high consumption when the target lies close to the classification boundary.</p>
+              <p>That makes the separation problem substantially more challenging.</p>
+              <p>This was one of the reasons I found the real-world experiments more informative than the perfect synthetic classification results.</p>
+              <figure class="study-demo" id="classes-lab" hidden>
+                <figcaption>From waveform shapes to electricity demand</figcaption>
+                <p class="study-note">The two datasets have different class definitions. Compare the results within each task.</p>
+                <div class="study-options" role="group" aria-label="Classification task">
+                  <button type="button" aria-pressed="true">Waveform family</button>
+                  <button type="button" aria-pressed="false">Demand category</button>
+                </div>
+                <div class="study-options" role="group" aria-label="Classification score">
+                  <button type="button" aria-pressed="true">Accuracy</button>
+                  <button type="button" aria-pressed="false">Precision</button>
+                  <button type="button" aria-pressed="false">Recall</button>
+                  <button type="button" aria-pressed="false">F1-score</button>
+                </div>
+                <div class="study-bars"></div>
+                <p class="study-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="explain">
+              <h3>Understanding which time steps influence a prediction</h3>
+              <p>One area of machine learning that I've consistently been interested in is explainability.</p>
+              <p>In my medical imaging projects, I used Grad-CAM to investigate which regions of a chest X-ray contributed to a classification decision.</p>
+              <p>In my loneliness prediction research, I explored SHAP to investigate the contribution of smartphone and wearable measurements.</p>
+              <p>For this project, I wanted to ask a slightly different question.</p>
+              <p class="story-question">When a model receives 50 historical observations, which of those observations contribute most strongly to its prediction?</p>
+              <p>I explored this through two complementary approaches.</p>
+              <ul>
+                <li>SHAP-based temporal feature attribution.</li>
+                <li>Transformer attention visualization.</li>
+              </ul>
+              <h4>Applying SHAP to time-series forecasting</h4>
+              <p>SHAP provides a framework for estimating how individual input features contribute to a particular model output relative to a reference prediction.</p>
+              <p>For a time-series model, individual positions within the historical window can be investigated as features.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="The forecast equals the baseline plus the sum of all time step contributions"><mrow><mi>f</mi><mrow><mo>(</mo><mi>X</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>φ</mi><mn>0</mn></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>φ</mi><mi>t</mi></msub></mrow></math></div>
+              <p>Where:</p>
+              <ul>
+                <li><math><msub><mi>φ</mi><mn>0</mn></msub></math> represents the baseline output.</li>
+                <li><math><msub><mi>φ</mi><mi>t</mi></msub></math> represents the contribution associated with a particular time step.</li>
+                <li><math><mi>T</mi></math> represents the sequence length.</li>
+              </ul>
+              <p>After performing the SHAP analysis, I identified the following highly ranked historical observations.</p>
+              <div class="story-table compact-table">
+                <table id="shap-data" aria-label="Five highest-ranked historical observations">
+                  <thead>
+                    <tr><th scope="col">Rank</th><th scope="col">Historical time step</th><th scope="col">Mean absolute SHAP value</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">1</th><td data-heading="Historical time step">t−48</td><td data-heading="Mean absolute SHAP value">0.0220</td></tr>
+                    <tr><th scope="row">2</th><td data-heading="Historical time step">t−5</td><td data-heading="Mean absolute SHAP value">0.0217</td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Historical time step">t−4</td><td data-heading="Mean absolute SHAP value">0.0197</td></tr>
+                    <tr><th scope="row">4</th><td data-heading="Historical time step">t−23</td><td data-heading="Mean absolute SHAP value">0.0196</td></tr>
+                    <tr><th scope="row">5</th><td data-heading="Historical time step">t−46</td><td data-heading="Mean absolute SHAP value">0.0183</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>What immediately caught my attention was the importance of observations located relatively far back in the historical window.</p>
+              <p>The most influential position in this analysis was t−48.</p>
+              <p>Recent observations such as t−4 and t−5 were also prominent, but earlier positions contributed considerably as well.</p>
+              <p>This raised several interesting questions.</p>
+              <div class="study-questions">
+                <p>Was the model identifying periodic relationships?</p>
+                <p>Did earlier observations contain information about recurring patterns?</p>
+                <p>Was the model using recent values to estimate local momentum while drawing additional information from earlier cycles?</p>
+              </div>
+              <p>The SHAP results provided evidence that different temporal positions contributed unequally to the predictions.</p>
+              <p>Establishing whether those positions consistently represent particular periodic relationships would require additional experiments, including removing selected observations and evaluating the impact on forecasting error.</p>
+              <figure class="story-flow">
+                <figcaption>Comparing attributions across the input window</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Historical input window</span>
+                  <span class="path-node">Trained forecasting model</span>
+                  <span class="path-node">Predicted value</span>
+                  <span class="path-node">SHAP analysis</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Earlier observations</span></div>
+                    <div><span class="path-node">Intermediate observations</span></div>
+                    <div><span class="path-node">Recent observations</span></div>
+                  </div>
+                  <span class="path-node">Temporal importance ranking</span>
+                  <span class="path-node">Investigate learned dependencies</span>
+                </div>
+              </figure>
+            </section>
+
+            <section id="attention">
+              <h3>Visualizing Transformer attention</h3>
+              <p>The Transformer architecture provided another opportunity to investigate temporal relationships.</p>
+              <p>I extracted attention information and examined how the distribution of attention changed across the synthetic waveform classes.</p>
+              <p>The strongest class-specific attention peaks were recorded at the following sequence positions.</p>
+              <div class="story-table compact-table">
+                <table id="peaks" aria-label="Attention peaks by class">
+                  <thead>
+                    <tr><th scope="col">Waveform class</th><th scope="col">Peak attention position</th><th scope="col">Attention weight</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Class 0 — Sinusoidal</th><td data-heading="Peak attention position">46</td><td data-heading="Attention weight">0.0379</td></tr>
+                    <tr><th scope="row">Class 1 — Square</th><td data-heading="Peak attention position">47</td><td data-heading="Attention weight">0.0381</td></tr>
+                    <tr><th scope="row">Class 2 — Triangular</th><td data-heading="Peak attention position">46</td><td data-heading="Attention weight">0.0725</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The results showed that the strongest attention peaks occurred near the end of the 50-step input sequences.</p>
+              <p>The third waveform class also demonstrated a considerably larger peak attention weight than the other two categories.</p>
+              <p>I found this interesting because it suggested that the architecture distributed attention differently depending on the observed sequence.</p>
+              <p>The triangular or sawtooth patterns appeared to produce a more concentrated attention peak in this analysis.</p>
+              <p class="study-aside">However, attention weights alone cannot establish why a model made a particular prediction. They describe how information was weighted within the architecture, and additional intervention-based experiments are needed to establish the importance of specific observations.</p>
+              <p>That distinction is particularly important when interpreting attention visualizations as explanations.</p>
+              <figure class="study-demo" id="lags-lab" hidden>
+                <figcaption>Where in the 50-step window do the peaks fall?</figcaption>
+                <p class="study-note">Only the five reported SHAP positions or the three reported attention peaks are marked. Unmarked positions have no value reported here.</p>
+                <div class="study-options" role="group" aria-label="Explanation type">
+                  <button type="button" aria-pressed="true">SHAP ranking</button>
+                  <button type="button" aria-pressed="false">Attention peaks</button>
+                </div>
+                <div class="lag-strip" aria-hidden="true"></div>
+                <div class="lag-labels" aria-hidden="true"></div>
+                <div class="study-options lag-choices" role="group" aria-label="Choose a reported position"></div>
+                <div class="study-stats" aria-hidden="true"></div>
+                <p class="study-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="framework">
+              <h3>Bringing the entire benchmarking framework together</h3>
+              <p>By the end of the project, I had developed a modular framework supporting several independent experimental workflows.</p>
+              <figure class="story-flow">
+                <figcaption>The complete benchmark</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Time-series benchmark</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Synthetic data</span></div>
+                    <div><span class="path-node">Real weather and electricity data</span></div>
+                  </div>
+                  <span class="path-node">Data preprocessing</span>
+                  <span class="path-node">Normalization and windowing</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Forecasting task</span></div>
+                    <div><span class="path-node">Classification task</span></div>
+                  </div>
+                  <span class="path-node">Model benchmarking</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Neural models</span><span class="path-node">LSTM and Transformer</span></div>
+                    <div><span class="path-node">Offline heuristics</span><span class="path-node">Direct Query, Prompt Design and Tokenization</span></div>
+                  </div>
+                  <span class="path-node">Evaluation</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Performance tables</span></div>
+                    <div><span class="path-node">Prediction visualizations</span></div>
+                    <div><span class="path-node">Explainability analysis</span><span class="path-node">SHAP and attention maps</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The project stores processed datasets, model outputs, evaluation metrics, predictions, experimental logs, and visualizations separately.</p>
+              <p>This structure made it easier to introduce additional experiments without having to rewrite the original pipeline.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Benchmark files and directories">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>configs/</code></th><td>Experiment configuration</td></tr>
+                    <tr><th scope="row"><code>data/processed/</code></th><td>Prepared numerical datasets</td></tr>
+                    <tr><th scope="row"><code>src/preprocessing/</code></th><td>Loading, normalization and window creation</td></tr>
+                    <tr><th scope="row"><code>src/methods/</code></th><td>Direct Query, Prompt Design and Tokenization</td></tr>
+                    <tr><th scope="row"><code>src/comparison_experiments/</code></th><td>LSTM and Transformer comparisons</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs/tables"><code>outputs/tables/</code></a></th><td>Classification and forecasting metrics</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs/real_weather"><code>outputs/real_weather/</code></a></th><td>Real-world experiment results</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs/attention_lstm_transformer_comparison"><code>outputs/attention_lstm_transformer_comparison/</code></a></th><td>Attention-based experiments and visualizations</td></tr>
+                    <tr><th scope="row"><code>benchmark_output.log</code></th><td>Experiment execution logs</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md"><code>PROJECT_UNDERSTANDING_REPORT.md</code></a></th><td>Technical documentation and implementation analysis</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Separating these components also allowed me to revisit individual experiments after discovering unexpected differences in performance.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I learned from comparing these approaches</h3>
+              <p>After working through the different experiments, several conclusions became particularly clear to me.</p>
+              <h4>1. Perfect classification accuracy can reveal an easy dataset</h4>
+              <p>Achieving 100% accuracy on synthetic waveform classification initially felt like an excellent result.</p>
+              <p>However, seeing multiple fundamentally different approaches achieve the same performance suggested that the underlying classes were highly separable.</p>
+              <p>The considerably weaker real-world classification results provided a more challenging assessment of the methods.</p>
+              <h4>2. Numerical representation matters</h4>
+              <p>Tokenization performed exceptionally well at preserving recognizable waveform structures.</p>
+              <p>However, converting continuous observations into discrete categories introduced a loss of numerical information.</p>
+              <p>That loss became more significant when the task required precise numerical forecasting.</p>
+              <h4>3. Simple baselines deserve more attention</h4>
+              <p>The Direct Query extrapolation method was competitive with the LSTM in several synthetic experiments and outperformed it in one recorded benchmark run.</p>
+              <p>This reinforced the importance of establishing meaningful mathematical baselines before introducing more expensive architectures.</p>
+              <h4>4. More elaborate prompting doesn't guarantee better results</h4>
+              <p>The revised prompt-inspired experiments demonstrated that adding additional rules and examples can introduce assumptions that reduce predictive performance.</p>
+              <p>The effectiveness of a representation depends on how well it captures the relationships relevant to the task.</p>
+              <h4>5. Transformers and LSTMs demonstrated different strengths</h4>
+              <p>The Transformer achieved perfect classification accuracy in the dedicated comparison experiment.</p>
+              <p>The LSTM achieved lower forecasting error in that same comparison and produced the strongest real-world classification result among the four methods evaluated there.</p>
+              <p>The most effective architecture depended on the prediction objective.</p>
+              <h4>6. Explainability introduced new research questions</h4>
+              <p>The SHAP analysis highlighted contributions from both recent and relatively distant observations.</p>
+              <p>The Transformer attention analysis revealed concentrated patterns near particular sequence positions.</p>
+              <p>These results made me interested in investigating how models learn short-term and long-term dependencies.</p>
+            </section>
+
+            <section id="scope">
+              <h3>An important distinction about the LLM experiments</h3>
+              <p>One thing I want to make clear about this research is the difference between language-model-inspired algorithms and pretrained language models.</p>
+              <p>The current implementation explores several concepts associated with language modeling.</p>
+              <ul>
+                <li>Symbolic tokenization.</li>
+                <li>Structured prompting.</li>
+                <li>Zero-shot-inspired prediction.</li>
+                <li>Few-shot-inspired prediction.</li>
+                <li>Multi-step reasoning strategies.</li>
+                <li>Transformer self-attention.</li>
+              </ul>
+              <p>However, the prompt-based methods use locally implemented numerical heuristics and pattern comparisons.</p>
+              <p>The Transformer is trained for the benchmark's numerical tasks.</p>
+              <p class="study-aside">These experiments therefore cannot establish that an LSTM outperforms GPT, Gemini, Claude, or another pretrained language model at time-series forecasting.</p>
+              <p>What they do establish is a reproducible starting point for comparing several possible ways of representing and learning from numerical sequences.</p>
+              <p>The distinction also defines the next stage of the research.</p>
+            </section>
+
+            <section id="future">
+              <h3>Where I want to take this project next</h3>
+              <h4>1. Integrating actual large language models</h4>
+              <p>The most immediate extension would be to introduce pretrained language models into the existing benchmark.</p>
+              <p>I would like to evaluate several different numerical representations while keeping the underlying test sequences consistent.</p>
+              <div class="story-table text-table">
+                <table aria-label="Proposed input representations">
+                  <thead>
+                    <tr><th scope="col">Representation</th><th scope="col">Example</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Raw numerical sequence</th><td>12.1, 13.4, 14.2, 15.6</td></tr>
+                    <tr><th scope="row">Normalized sequence</th><td>0.12, 0.28, 0.45, 0.71</td></tr>
+                    <tr><th scope="row">Symbolic representation</th><td>A B C D</td></tr>
+                    <tr><th scope="row">Statistical representation</th><td>Mean, variance, slope and range</td></tr>
+                    <tr><th scope="row">Contextual representation</th><td>Historical observations with weather information</td></tr>
+                    <tr><th scope="row">Demonstration-based prompting</th><td>Example sequences and corresponding targets</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This would allow me to investigate how actual generative models respond to numerical representation, context length, scaling, and prompt design.</p>
+              <p>I would also measure response consistency, inference latency, token consumption, and computational cost.</p>
+              <h4>2. Benchmarking time-series foundation models</h4>
+              <p>Another direction I would like to explore is integrating pretrained models specifically designed for time-series forecasting.</p>
+              <p>Potential candidates include:</p>
+              <ul>
+                <li>Chronos</li>
+                <li>TimesFM</li>
+                <li>Moirai</li>
+                <li>TimeGPT</li>
+                <li>PatchTST as an additional forecasting architecture</li>
+              </ul>
+              <p>This would create an opportunity to compare conventional recurrent networks, supervised Transformers, general-purpose language models, and specialized time-series foundation models within a common experimental framework.</p>
+              <h4>3. Moving from single-step to multi-step forecasting</h4>
+              <p>Most of the current forecasting experiments focus on estimating the next observation.</p>
+              <p>Real-world applications frequently require predictions across considerably longer horizons.</p>
+              <p>I would like to investigate forecasting performance across several horizons.</p>
+              <div class="story-table text-table">
+                <table aria-label="Forecast horizons">
+                  <thead>
+                    <tr><th scope="col">Forecast horizon</th><th scope="col">Prediction objective</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">1 step</th><td>Immediate next observation</td></tr>
+                    <tr><th scope="row">6 steps</th><td>Short-range prediction</td></tr>
+                    <tr><th scope="row">12 steps</th><td>Intermediate forecasting</td></tr>
+                    <tr><th scope="row">24 steps</th><td>Extended forecasting</td></tr>
+                    <tr><th scope="row">48 steps</th><td>Longer-range forecasting</td></tr>
+                    <tr><th scope="row">96 steps</th><td>Long-horizon forecasting</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>One question I find particularly interesting is whether the relative advantages of LSTMs and Transformers change as the forecasting horizon increases.</p>
+              <h4>4. Introducing walk-forward validation</h4>
+              <p>A single chronological testing partition provides a useful starting point, but it doesn't necessarily capture how model performance changes under different temporal conditions.</p>
+              <p>Walk-forward validation would allow the model to be evaluated across multiple successive forecasting periods.</p>
+              <div class="story-table compact-table">
+                <table id="folds" aria-label="Illustrative expanding windows">
+                  <thead>
+                    <tr><th scope="col">Experiment</th><th scope="col">Training observations</th><th scope="col">Testing observations</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Fold 1</th><td data-heading="Training observations">1–500</td><td data-heading="Testing observations">501–600</td></tr>
+                    <tr><th scope="row">Fold 2</th><td data-heading="Training observations">1–600</td><td data-heading="Testing observations">601–700</td></tr>
+                    <tr><th scope="row">Fold 3</th><td data-heading="Training observations">1–700</td><td data-heading="Testing observations">701–800</td></tr>
+                    <tr><th scope="row">Fold 4</th><td data-heading="Training observations">1–800</td><td data-heading="Testing observations">801–900</td></tr>
+                    <tr><th scope="row">Fold 5</th><td data-heading="Training observations">1–900</td><td data-heading="Testing observations">901–1000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">Illustrative expanding-window evaluation.</p>
+              <figure class="study-demo" id="walk-lab" hidden>
+                <figcaption>Advance the training cutoff</figcaption>
+                <p class="study-note">This proposed evaluation uses a growing history and a fixed 100-observation test period. No model scores were reported for these folds.</p>
+                <div class="walk-track" aria-hidden="true"></div>
+                <div class="study-key"><span>Training</span><span>Testing</span></div>
+                <div class="range-label"><label for="walk-fold">Fold</label><output for="walk-fold"></output></div>
+                <input id="walk-fold" type="range" min="1" max="5" step="1" value="1" />
+                <div class="study-stats" aria-hidden="true"></div>
+                <p class="study-result" role="status"></p>
+              </figure>
+              <p>This would help establish whether the rankings remain consistent across different periods and reduce dependence on individual experimental runs.</p>
+              <p>I would also ensure that all learned preprocessing transformations are fitted exclusively on the corresponding historical training partition.</p>
+              <h4>5. Investigating whether explanations reflect actual model dependence</h4>
+              <p>The SHAP and attention results revealed several interesting temporal positions.</p>
+              <p>The next step would be to investigate what happens when those observations are modified or removed.</p>
+              <p>For example, I could compare forecasting performance after masking:</p>
+              <ul>
+                <li>The five highest-ranked SHAP positions.</li>
+                <li>The five least influential positions.</li>
+                <li>Five randomly selected positions.</li>
+                <li>The most recent five observations.</li>
+                <li>Earlier observations associated with potential periodic behavior.</li>
+              </ul>
+              <p>If removing the most highly ranked observations consistently produces larger forecasting errors, that would provide stronger evidence that the explanation is identifying information the model depends on.</p>
+              <h4>6. Applying the framework to healthcare time series</h4>
+              <p>This is perhaps the extension I'm personally most interested in.</p>
+              <p>Several of my previous research projects involved sequential health information, including physiological measurements, daily loneliness observations, sleep patterns, and wearable activity data.</p>
+              <p>The same benchmarking framework could potentially be adapted to investigate tasks such as:</p>
+              <ul>
+                <li>Forecasting physiological measurements.</li>
+                <li>Predicting daily behavioral changes.</li>
+                <li>Identifying unusual sleep patterns.</li>
+                <li>Modeling changes in self-reported well-being.</li>
+                <li>Investigating patient deterioration trajectories.</li>
+                <li>Analyzing longitudinal medical observations.</li>
+              </ul>
+              <p>The challenge would be adapting the framework to handle irregular sampling, missing measurements, participant-level separation, and the considerably higher consequences associated with healthcare predictions.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Final thoughts</h3>
+              <p>I started this project with a question about whether techniques inspired by language models could help us understand numerical sequences.</p>
+              <p>I expected much of the experimentation to revolve around model architectures and prompt engineering.</p>
+              <p>Instead, some of the most interesting findings came from understanding the relationships between the data representation, the prediction objective, and the evaluation methodology.</p>
+              <p>A symbolic tokenization approach achieved perfect synthetic classification accuracy while producing the highest forecasting error in the same group of saved individual-method experiments.</p>
+              <p>A Transformer perfectly recognized synthetic waveform classes while an LSTM produced stronger numerical forecasting results in their dedicated comparison.</p>
+              <p>A simple extrapolation algorithm became unexpectedly competitive with a recurrent neural network.</p>
+              <p>And a Prompt Design heuristic produced the lowest forecasting error when I introduced real-world weather and electricity consumption data.</p>
+              <p>Each result challenged a different assumption I had when starting the project.</p>
+              <p>The experience also reinforced why I enjoy building benchmarking frameworks.</p>
+              <p>A single successful model gives you a result.</p>
+              <p>A collection of carefully designed experiments gives you an opportunity to investigate why that result occurred, when it changes, and where the underlying approach begins to break down.</p>
+              <p class="story-question">I started by asking whether a model could predict the next number in a sequence. I ended up becoming much more interested in understanding what information a model needs to make that prediction correctly.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a glance</h3>
+              <div class="story-table text-table">
+                <table aria-label="Project overview">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project</th><td>LLM Time Series Benchmark</td></tr>
+                    <tr><th scope="row">Research domain</th><td>Time-Series Analysis and Deep Learning</td></tr>
+                    <tr><th scope="row">Programming language</th><td>Python</td></tr>
+                    <tr><th scope="row">Deep learning framework</th><td>PyTorch</td></tr>
+                    <tr><th scope="row">Prediction tasks</th><td>Classification and forecasting</td></tr>
+                    <tr><th scope="row">Primary modeling approaches</th><td>5</td></tr>
+                    <tr><th scope="row">Neural architectures</th><td>LSTM and Transformer</td></tr>
+                    <tr><th scope="row">Offline strategies</th><td>Direct Query, Prompt Design and Tokenization</td></tr>
+                    <tr><th scope="row">Synthetic waveform classes</th><td>3</td></tr>
+                    <tr><th scope="row">Real-world domain</th><td>Weather and electricity consumption</td></tr>
+                    <tr><th scope="row">Real-world input windows</th><td>1,383</td></tr>
+                    <tr><th scope="row">Extended sequence length</th><td>50</td></tr>
+                    <tr><th scope="row">Real-world input features</th><td>5</td></tr>
+                    <tr><th scope="row">Best synthetic classification accuracy</th><td>100%</td></tr>
+                    <tr><th scope="row">Best individual synthetic forecasting MAE</th><td>0.0239</td></tr>
+                    <tr><th scope="row">Best real-world classification accuracy</th><td>60.29%</td></tr>
+                    <tr><th scope="row">Best real-world forecasting MAE</th><td>0.0599</td></tr>
+                    <tr><th scope="row">Explainability</th><td>SHAP and attention visualization</td></tr>
+                    <tr><th scope="row">Pretrained LLM integration</th><td>Planned extension</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer">
+              <p><strong>Technologies used:</strong> Python, PyTorch, NumPy, Pandas, Scikit-learn, Matplotlib, Seaborn, LSTM, Transformers, Self-Attention, SHAP, Numerical Tokenization, Prompt Engineering, Time-Series Forecasting, Multivariate Classification, Explainable AI, Statistical Analysis.</p>
+              <p><strong>GitHub:</strong> <a href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark">LLM Time Series Benchmark</a></p>
+              <p><strong>Technical documentation:</strong> <a href="https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md">Project Understanding Report</a></p>
+              <p><strong>Experimental outputs:</strong> <a href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs">Benchmark Results and Visualizations</a></p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
           </div>
-        </article>
-      </section>
+        </div>
+      </article>
     </main>
   </body>
 </html>

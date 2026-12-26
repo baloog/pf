@@ -1,0 +1,170 @@
+/* NutriQuest uses the shared article palette, reading layout and study controls. */
+.nutriquest-story .story-table code { overflow-wrap: anywhere; }
+.nutriquest-story .story-copy .study-demo { overflow-wrap: anywhere; }
+.nutriquest-story .study-demo > :last-child { margin-bottom: 0; }
+.nutriquest-story .study-note { margin-bottom: 1rem; }
+.nutriquest-story .study-result:empty { display: none; }
+.nutriquest-story .study-links { margin: 1.25rem 0 0; }
+.nutriquest-story .quest-back { display: inline-block; font-size: 0.94rem; font-weight: 600; }
+.nutriquest-story .study-demo > .quest-back { margin-top: 1.25rem; }
+.nutriquest-story .study-demo :is(button, select, input:not([type="range"])), .nutriquest-story .quest-actions a {
+  border: 1px solid var(--rule);
+  border-radius: 0.7rem;
+  background: var(--panel);
+  color: var(--text);
+  min-height: 44px;
+  font: 600 0.94rem/1.4 system-ui, sans-serif;
+  padding: 0.65rem 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nutriquest-story .study-demo button:disabled { cursor: default; opacity: 0.55; }
+.nutriquest-story .study-demo button:not(:disabled):hover,
+.nutriquest-story .quest-actions a:not(.btn):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--tint);
+}
+.nutriquest-story .quest-actions :is(button, a:not(.btn)).quest-primary {
+  color: var(--panel);
+  background: var(--accent);
+  border-color: transparent;
+}
+.nutriquest-story .quest-actions .quest-primary:is(a:not(.btn), button):hover { background: var(--signal); color: var(--panel); }
+.quest-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.15rem; }
+.quest-actions > * { display: grid; align-items: center; text-align: center; flex: 1 auto; }
+.nutriquest-story progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  background: var(--faint);
+  border: none;
+  border-radius: 1rem;
+  height: 0.8rem;
+  overflow: hidden;
+  accent-color: var(--signal);
+}
+.nutriquest-story progress::-webkit-progress-bar { background: transparent; }
+.nutriquest-story progress::-webkit-progress-value { background: var(--signal); border-radius: 1rem; }
+.nutriquest-story progress::-moz-progress-bar { background: var(--signal); border-radius: 1rem; }
+
+/* The SVG portrait is assembled from the player's current settings. */
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+  gap: clamp(1rem, 2vw, 2rem);
+  align-items: center;
+}
+.avatar-stage {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--rule);
+  background:
+    radial-gradient(var(--faint) 1px, transparent 1.5px) center / 15px 15px,
+    linear-gradient(145deg, var(--tint), var(--wash));
+}
+.avatar-stage svg { width: min(95%, 16rem); display: block; margin: 0.4rem 0 -0.3rem; }
+.player-status { display: grid; grid-template-columns: 4.1rem 1fr; gap: 1rem; align-items: center; margin: 1.2rem 0; }
+.player-status .small-portrait { display: block; overflow: hidden; background: var(--tint); border-radius: 50%; }
+.small-portrait svg { display: block; width: 100%; }
+.player-title { display: block; font-size: 1.16rem; line-height: 1.3; }
+#play .small-portrait { display: none; }
+#play .player-status { display: block; margin: 0 0 1.25rem; }
+#play .player-title { font-size: 1.55rem; }
+.player-record, .round-board, #meal-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 0.8rem;
+  padding: 1rem;
+  gap: 0.9rem;
+  background: var(--tint);
+}
+.player-record > div, .round-board > div, #meal-totals > div { display: grid; gap: 0.25rem; }
+.player-record span, .round-board span, #meal-totals span { font-size: 0.84rem; color: var(--text-muted); }
+.player-record strong, .round-board strong { font-size: 1.4rem; line-height: 1.2; }
+.round-board, #meal-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+.level-meter > div { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: space-between; margin: 0.45rem 0; font-size: 0.9rem; }
+.level-meter span { color: var(--signal); font-weight: 600; }
+.level-preview { margin-top: 1.3rem; }
+.avatar-fields { display: grid; gap: 0.8rem; min-width: 0; }
+.avatar-field, .skin-label { display: block; font-size: 0.88rem; font-weight: 650; }
+.avatar-field :is(input, select) { display: block; width: 100%; margin-top: 0.3rem; }
+.nutriquest-story .avatar-field input:not([type="range"]) { cursor: text; }
+.tone-row { display: flex; justify-content: space-between; gap: 0.35rem; max-width: 18rem; margin-top: 0.4rem; }
+.nutriquest-story .study-demo .tone-row button {
+  flex: 1;
+  min-width: 0;
+  max-width: 2.75rem;
+  padding: 0.18rem;
+  border-radius: 50%;
+  min-height: 0;
+  aspect-ratio: 1;
+  background: transparent;
+  border: 2px solid transparent;
+}
+.tone-row button::before { content: ""; display: block; background: var(--skin); height: 100%; border-radius: 50%; }
+.nutriquest-story .study-demo .tone-row [aria-pressed="true"] { border-color: var(--signal); }
+
+/* Food previews and timed selections */
+.food-options, .food-deck { display: grid; gap: 0.55rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.food-deck { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1rem; }
+.nutriquest-story .study-demo :is(.food-options, .food-deck) button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  position: relative;
+  padding: 0.8rem 0.3rem;
+  gap: 0.3rem;
+}
+.nutriquest-story .food-options button[aria-pressed="true"] {
+  background: var(--wash);
+  border-color: var(--signal);
+  color: var(--signal);
+  box-shadow: inset 0 -3px var(--signal);
+}
+.food-art { display: block; width: min(85%, 3.5rem); }
+.food-art svg { width: 100%; display: block; }
+.food-preview { padding: 1rem; margin: 1rem 0; background: var(--wash); border-radius: 0.8rem; }
+.nutriquest-story .food-preview strong, .nutriquest-story .round-board div:nth-child(2) strong { color: var(--signal); }
+.food-preview p, .meal-log p { margin: 0.3rem 0; }
+.food-preview small, #meal-names { font-size: 0.9rem; }
+.meal-log { padding-top: 1rem; border-top: 1px solid var(--rule); }
+#meal-names { max-height: 6.5rem; overflow: auto; margin-bottom: 1rem; }
+#meal-lab .study-note, #arcade .study-note { margin-top: 0.9rem; }
+#round-progress { margin-top: 0.8rem; height: 0.5rem; }
+.food-deck .food-art { width: min(90%, 5.25rem); }
+.food-deck kbd { align-self: start; font: 600 0.8rem/1.4 system-ui, sans-serif; color: var(--accent); }
+.food-deck button > span:last-child { font-size: 0.9rem; font-weight: 450; }
+.nutriquest-story .study-demo .food-deck button:disabled { opacity: 0.8; }
+#arcade .study-result { margin-top: 0.8rem; }
+.frame-track { height: 1.6rem; background: var(--faint); position: relative; border-radius: 0.3rem; margin: 0.6rem 0 1rem; }
+.frame-track span { width: var(--work); display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.frame-track i { position: absolute; border-left: 4px solid var(--signal); left: var(--budget); inset-block: -0.3rem; }
+.rule-list > div { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; padding: 0.8rem 0; border-block-start: 1px solid var(--rule); }
+.rule-active span { color: var(--signal); font-weight: 650; }
+.profile-json { margin-top: 1.2rem; }
+.profile-json summary { color: var(--accent); cursor: pointer; font-weight: 650; }
+.profile-json pre { font-size: 0.88rem; max-height: 24rem; overflow: auto; white-space: pre-wrap; }
+@media (max-width: 620px), (min-width: 921px) and (max-width: 1020px) {
+  .profile-layout { grid-template-columns: 1fr; }
+  .avatar-stage svg { width: 10rem; }
+  .food-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .food-deck, .food-options { gap: 0.4rem; }
+  .nutriquest-story .study-demo .avatar-field :is(input:not([type="range"]), select) { font-size: 1rem; }
+  .nutriquest-story .story-copy .quest-actions > * { font-size: 0.88rem; padding-inline: 0.55rem; }
+  .player-status { gap: 0.65rem; grid-template-columns: 3.3rem 1fr; }
+  .player-record, .round-board, #meal-totals { gap: 0.45rem; padding: 0.75rem; }
+}
+@media (max-width: 440px) {
+  .nutriquest-story .study-demo :is(.food-options, .food-deck) button { font-size: 0.78rem; padding-inline: 0.08rem; }
+  .food-deck button > span:last-child, .round-board span { font-size: 0.78rem; }
+  .round-board strong { font-size: 1.1rem; }
+  #meal-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .level-meter > div { margin-top: 0.3rem; font-size: 0.82rem; }
+  .nutriquest-story .story-table :is(th, td) { overflow-wrap: anywhere; }
+  .nutriquest-story .story-equation { padding-inline: 0.2rem; }
+  .nutriquest-story #scoring .story-equation { font-size: clamp(0.69rem, 3.2vw, 0.9rem); }
+}

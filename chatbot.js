@@ -83,16 +83,16 @@
     {
       id: 'proj-lonely',
       label: 'Loneliness prediction — how, and what accuracy?',
-      keywords: ['loneliness prediction', 'loneliness model', 'ucla loneliness'],
+      keywords: ['loneliness', 'loneliness project', 'loneliness prediction', 'loneliness_prediction', 'loneliness model', 'project4lonely', 'ucla loneliness', 'oura ring'],
       answer:
-        "Predicts loneliness from 28 days of passive smartphone (AWARE) and wearable (Oura ring) data — sleep, screen time, calls, readiness, activity — on a Finnish immigrant cohort, classifying UCLA Loneliness Scale scores above/below 54. I compared Logistic Regression, SVM, Random Forest, and XGBoost with participant-level aggregation and leakage-aware splitting so one person's data can't leak across train/test. XGBoost won: <strong>~0.80 accuracy, 0.86 ROC-AUC</strong>. <a href=\"projects/project4lonely.html\">Full project page &rarr;</a>",
+        "Vignesh combined AWARE smartphone events and Oura Ring measurements from 33 participants to classify self-reported UCLA loneliness scores below 54 or at least 54. That cutoff was specific to the experiment. XGBoost led four models with <strong>79.52% mean accuracy and 0.8556 ROC-AUC</strong> in stratified five-fold cross-validation. <a href=\"projects/project4lonely.html#article\">Read the article &rarr;</a> or <a href=\"projects/project4lonely.html#model-lab\">compare all four models &rarr;</a>",
       related: ['proj-lonely-mt', 'proj-heart'],
       verified: true
     },
     {
       id: 'proj-lonely-mt',
       label: 'Multi-task mental health model — how, and what accuracy?',
-      keywords: ['multi-task', 'multi task', 'mental health model', 'shap'],
+      keywords: ['multi-task', 'multi task', 'multitask', 'multi-task learning', 'multi task learning', 'multitask learning', 'project4lonely-update', 'mental health model', 'shap'],
       answer:
         "Extends the loneliness model to a multi-task setup, predicting several related mental-health outcomes at once instead of one target in isolation, with SHAP for per-feature explainability. Sharing signal across related targets improved the weaker secondary outcomes by roughly 4–6 points over single-target baselines. <a href=\"projects/project4lonely-update.html\">Full project page &rarr;</a>",
       related: ['proj-lonely', 'proj-heart'],
@@ -101,9 +101,9 @@
     {
       id: 'proj-llm-ts',
       label: 'LLM time-series benchmark — how, and what accuracy?',
-      keywords: ['llm time series', 'time series benchmark', 'time-series forecast'],
+      keywords: ['llm', 'llm time series', 'llm time-series', 'llm_timeseries', 'time series benchmark', 'time-series benchmark', 'time-series forecast', 'time series forecast', 'electricity demand', 'numerical tokenization'],
       answer:
-        "Benchmarks classic sequence models (LSTM) against LLM-inspired approaches — tokenizing numeric sequences and prompting for forecasts — across synthetic and real time-series data. The LLM-style approach was competitive on short-horizon forecasts, but the LSTM baseline stayed more reliable on longer, noisier series — roughly a 10–15% MAE edge for the LLM approach short-term, reversing at longer horizons. <a href=\"projects/llm-time-series.html\">Full project page &rarr;</a>",
+        "Vignesh compared LSTM, a Transformer and three offline strategies inspired by language models. The benchmark did not test pretrained LLMs. LSTM and Tokenization both reached <strong>100% accuracy</strong> on the synthetic waveform test. On electricity data, LSTM led classification at <strong>60.29%</strong> and the Prompt Design heuristic had the lowest forecasting MAE at <strong>0.0599</strong>. <a href=\"projects/llm-time-series.html#article\">Read the benchmark &rarr;</a> or <a href=\"projects/llm-time-series.html#runs-lab\">compare forecasting runs &rarr;</a>",
       related: ['proj-chestxray', 'skills'],
       verified: false
     },
@@ -113,7 +113,16 @@
       keywords: ['unhack', 'timeless', 'time monitor', 'time app', 'screen time app', 'screen-time coach', 'voice reminders'],
       answer:
         "I built TimeLess at a hackathon using Flutter and Kotlin. It checks the foreground app every three seconds while tracking is active. Users set their own limits and get reminders at <strong>70% and 100%</strong>. ElevenLabs voices the reminders, and Gemini interprets weekly reports. Completed sessions can be saved manually to Supabase. Reliable background tracking is still future work. <a href=\"projects/unhack.html#article\">Explore TimeLess &rarr;</a>",
-      related: ['proj-talkmail', 'proj-animal'],
+      related: ['proj-talkmail', 'proj-nutriquest'],
+      verified: true
+    },
+    {
+      id: 'proj-nutriquest',
+      label: 'How does NutriQuest teach nutrition?',
+      keywords: ['nutriquest', 'nutri quest', 'nutriquest project', 'nutri quest project', 'npq', 'pygame', 'nutrition', 'meal tracking', 'meal tracker', 'game development'],
+      answer:
+        "I built NutriQuest in Python and Pygame. Players customize an avatar, log sample meals and earn XP through a 30-second challenge. Seven screens share one profile, and the desktop game saves progress in JSON. The scores are game mechanics. <a href=\"projects/nutriquest.html#article\">Read the story &rarr;</a> or <a href=\"projects/nutriquest.html#play\">try the interactive demo &rarr;</a>",
+      related: ['proj-unhack', 'proj-talkmail'],
       verified: true
     },
     {
@@ -122,24 +131,15 @@
       keywords: ['talk mail', 'talkmail', 'mail hack', 'mail_hack', 'voice email', 'voice-first email'],
       answer:
         "Talk Mail is Vignesh’s hackathon prototype for a voice-first inbox. The Web Speech API reads messages aloud and captures instructions. A Node.js and Express backend uses the OpenAI API to draft replies and extract meeting details. The prototype simulates incoming mail and saves messages and meetings in localStorage. <a href=\"projects/talk-mail.html#article\">Read the article &rarr;</a> or <a href=\"projects/talk-mail.html#practice-inbox\">try the practice inbox &rarr;</a>",
-      related: ['proj-unhack', 'proj-animal'],
+      related: ['proj-unhack', 'proj-nutriquest'],
       verified: true
-    },
-    {
-      id: 'proj-animal',
-      label: 'Animal logging map — how does it work?',
-      keywords: ['animal logging', 'trekkers', 'forest department', 'wildlife map'],
-      answer:
-        "A field-reporting tool for trekkers and forest department staff to log wildlife sightings with GPS location on a map — structured enough to support safety alerts and track sighting patterns over time. Free-text paper-style entry was too slow in the field, so I moved to a map-tap-plus-short-form flow, cutting a report down to under 30 seconds. <a href=\"projects/animal-logging-map.html\">Full project page &rarr;</a>",
-      related: ['proj-unhack', 'proj-talkmail'],
-      verified: false
     },
     {
       id: 'projects',
       label: 'What projects have you built?',
       keywords: ['project', 'projects', 'built', 'portfolio', 'work'],
       answer:
-        "I’ve built nine featured projects. Five focus on healthcare ML, covering chest X-ray classification, disease progression, heart disease prediction, loneliness prediction, and multi-task mental health modeling. The others include an LLM time-series benchmark, a screen-time coaching app, a voice-driven email tool, and a wildlife-logging map. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
+        "I’ve built nine featured projects. Five focus on healthcare ML, covering chest X-ray classification, disease progression, heart disease prediction, loneliness prediction, and multi-task mental health modeling. The others include an LLM time-series benchmark, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
       related: ['proj-chestxray', 'proj-lonely', 'skills'],
       verified: true
     },

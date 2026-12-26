@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What If Eating Healthy Was a Video Game? Building NutriQuest with Python | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="How I combined game development, nutrition tracking, character customization, and reward-based learning to turn everyday food choices into an interactive experience." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="nutriquest.css" />
+    <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="nutriquest.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#project-main">Skip to project content</a>
+    <main id="project-main">
+      <section class="hero reveal-on-scroll">
+        <div class="hero-image-layer" aria-hidden="true">
+          <img class="hero-image" src="../assets/banner/nutriquest.png" alt="NutriQuest banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <div class="image-placeholder" aria-hidden="true">Project banner unavailable</div>
+        </div>
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+          <p class="eyebrow">Project Detail</p>
+          <h1 class="hero__title">NutriQuest</h1>
+          <p class="hero__headline">Gamified Nutrition Education and Meal Tracking System</p>
+        </div>
+      </section>
+      <article class="section section--soft nutriquest-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Software Engineering / Game Development</span>
+          <h2 id="article-title">What If Eating Healthy Was a Video Game? <span>Building NutriQuest with Python</span></h2>
+          <a class="research-link" href="https://github.com/baloog/npq#readme">View the NutriQuest README</a>
+          <p class="story-deck">How I combined game development, nutrition tracking, character customization, and reward-based learning to turn everyday food choices into an interactive experience.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#overview">The idea</a></li>
+                <li><a href="#motivation">Why gamification?</a></li>
+                <li><a href="#mechanics">Game mechanics</a></li>
+                <li><a href="#pygame">Python and Pygame</a></li>
+                <li><a href="#player">Player profile</a></li>
+                <li><a href="#customization">Character design</a></li>
+                <li><a href="#loop">The game loop</a></li>
+                <li><a href="#screens">Seven screens</a></li>
+                <li><a href="#foods">Food database</a></li>
+                <li><a href="#scoring">XP formula</a></li>
+                <li><a href="#example">Worked examples</a></li>
+                <li><a href="#meals">Meal tracking</a></li>
+                <li><a href="#levels">Level progression</a></li>
+                <li><a href="#challenge">Timed challenge</a></li>
+                <li><a href="#random">Random selection</a></li>
+                <li><a href="#clicks">Collision detection</a></li>
+                <li><a href="#timer">Countdown timer</a></li>
+                <li><a href="#rewards">Score to XP</a></li>
+                <li><a href="#powerups">Power-ups</a></li>
+                <li><a href="#feedback">Feedback rules</a></li>
+                <li><a href="#persistence">Saving progress</a></li>
+                <li><a href="#architecture">Game architecture</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#future">Future experiments</a></li>
+                <li><a href="#conclusion">Final thoughts</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+
+          <div class="story-copy">
+            <div id="overview">
+              <p>There is something interesting about the way we approach video games.</p>
+              <p>Give someone a character with zero experience points, a few challenges, and the opportunity to unlock new levels, and suddenly they're willing to spend hours working towards a goal that exists entirely inside a virtual environment.</p>
+              <p>Now ask the same person to consistently track their meals for a week.</p>
+              <p>That might be a considerably harder task.</p>
+              <p>I've always found this difference fascinating.</p>
+              <p>Games are incredibly good at making repetitive activities feel rewarding. They give us immediate feedback, visible progress, achievable milestones, and a reason to return.</p>
+              <p>Many everyday activities that require consistency, including maintaining a balanced diet, involve a much longer wait before we notice their benefits.</p>
+              <p>That made me wonder whether some of the mechanics that make video games engaging could be applied to nutrition education.</p>
+              <p class="story-question">What if the food you selected influenced the progression of a virtual character?</p>
+              <p>What if tracking a meal earned experience points? What if learning about nutrition became a mini-game? What if maintaining a food diary felt a little more like completing a daily quest?</p>
+              <p>That was the idea behind NutriQuest, a Python-based educational game I developed using Pygame to explore the intersection of nutrition awareness, interactive software, and gamification.</p>
+              <figure class="study-demo" id="play" hidden>
+                <figcaption>Try NutriQuest</figcaption>
+                <p class="study-note">Create a character, record a sample meal or play a timed round. These examples share a player profile until you reload the page.</p>
+                <div class="profile-layout">
+                  <div class="avatar-stage" aria-hidden="true"></div>
+                  <div class="player-panel">
+                    <div class="player-status"></div>
+                    <div class="player-record"></div>
+                  </div>
+                </div>
+                <nav class="quest-actions" aria-label="Try the NutriQuest examples"><a href="#avatar-lab">Edit avatar</a><a href="#meal-lab">Track a meal</a><a class="quest-primary" href="#arcade">Play 30 seconds</a></nav>
+                <nav class="study-links" aria-label="Player profile tools"><a href="#advice-lab">See feedback</a><a href="#save-lab">Inspect save data</a></nav>
+              </figure>
+            </div>
+
+            <section id="motivation">
+              <h3>Why I wanted to gamify nutrition</h3>
+              <p>Most nutrition tracking applications follow a relatively familiar structure.</p>
+              <p>You enter the food you've consumed, specify the quantity, and receive information about calories, carbohydrates, protein, and fat.</p>
+              <p>Over time, the application builds a history of your dietary habits.</p>
+              <p>These features are useful, particularly for people who already understand nutritional measurements and have specific dietary goals.</p>
+              <p>However, I wanted to explore how someone might interact with nutritional information through a more playful experience.</p>
+              <p>Imagine opening an application and being greeted by a character you created.</p>
+              <p>Your character has a name, a level, an experience bar, and a history of the meals you've recorded.</p>
+              <p>You select a food item, explore its nutritional information, add it to your meal history, and receive experience points.</p>
+              <p>As you accumulate more points, your character progresses through different levels.</p>
+              <p>You can also participate in a timed mini-game, compete against your previous high score, and receive educational suggestions based on the information you've entered.</p>
+              <p>That was the experience I wanted NutriQuest to provide.</p>
+              <p>The underlying concept was relatively simple.</p>
+              <p class="story-question">Take an activity that normally involves recording information and introduce a visible progression system that responds to the user's actions.</p>
+            </section>
+
+            <section id="mechanics">
+              <h3>Designing NutriQuest around gamification</h3>
+              <p>Before implementing the individual screens, I identified several game mechanics that could translate naturally into a nutrition education application.</p>
+              <div class="story-table text-table">
+                <table aria-label="Game mechanics and their implementation">
+                  <thead>
+                    <tr><th scope="col">Game mechanic</th><th scope="col">NutriQuest implementation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Character creation</th><td>Personalized player avatar</td></tr>
+                    <tr><th scope="row">Experience points</th><td>Rewards for recording meals and playing challenges</td></tr>
+                    <tr><th scope="row">Character progression</th><td>Increasing player levels</td></tr>
+                    <tr><th scope="row">Progress tracking</th><td>XP bar and nutritional statistics</td></tr>
+                    <tr><th scope="row">Challenges</th><td>Timed food-selection mini-game</td></tr>
+                    <tr><th scope="row">Achievements</th><td>Personal high scores</td></tr>
+                    <tr><th scope="row">Feedback</th><td>Nutrition-related suggestions</td></tr>
+                    <tr><th scope="row">Saved progress</th><td>Persistent player information</td></tr>
+                    <tr><th scope="row">Replayability</th><td>Randomized food challenges</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I wanted the experience to create a continuous interaction between learning, completing activities, and observing progress.</p>
+              <figure class="story-flow">
+                <figcaption>How activities change a player’s progress</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Create character</span>
+                  <span class="path-node">Explore dashboard</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Track a meal</span><span class="path-node">Review nutritional information</span><span class="path-node">Earn meal XP</span></div>
+                    <div><span class="path-node">Play mini-game</span><span class="path-node">Complete challenge</span><span class="path-node">Earn challenge XP</span></div>
+                    <div><span class="path-node">Explore nutrition advice</span><span class="path-node">Review feedback</span><span class="path-node">Return to dashboard</span></div>
+                  </div>
+                  <span class="path-node">Level threshold reached?</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>Yes</b>Level up</span></div>
+                    <div><span class="path-node"><b>No</b>Keep current level</span></div>
+                  </div>
+                  <span class="path-node">Update progress</span>
+                </div>
+              </figure>
+              <p>This became the central gameplay loop of the project.</p>
+              <p>The player could move between activities while maintaining a shared character profile and accumulated progress.</p>
+            </section>
+
+            <section id="pygame">
+              <h3>Why I chose Python and Pygame</h3>
+              <p>Python has been the primary language behind many of my machine learning, data science, and research projects.</p>
+              <p>For NutriQuest, I wanted to explore a different side of Python development.</p>
+              <p>Game development introduces several programming concepts that don't appear as frequently in conventional data analysis workflows.</p>
+              <p>You have to continuously monitor input events, update application state, draw graphical elements, manage timers, handle collisions, and ensure that the interface remains responsive.</p>
+              <p>Pygame provided the functionality I needed to experiment with these concepts.</p>
+              <div class="story-table text-table">
+                <table aria-label="Tools and responsibilities">
+                  <thead>
+                    <tr><th scope="col">Technology</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Python</th><td>Core application and game logic</td></tr>
+                    <tr><th scope="row">Pygame</th><td>Graphics rendering and event handling</td></tr>
+                    <tr><th scope="row">JSON</th><td>Player progress persistence</td></tr>
+                    <tr><th scope="row">Random</th><td>Randomized food selection and gameplay</td></tr>
+                    <tr><th scope="row">Math</th><td>Mathematical and graphical calculations</td></tr>
+                    <tr><th scope="row">Datetime</th><td>Time-related application information</td></tr>
+                    <tr><th scope="row">Python dictionaries</th><td>Player profiles and food records</td></tr>
+                    <tr><th scope="row">Pygame Rect</th><td>Interactive regions and collision detection</td></tr>
+                    <tr><th scope="row">Pygame Clock</th><td>Frame-rate management</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I particularly liked the level of control Pygame provided over the interface.</p>
+              <p>Every button, character, progress indicator, food selection, and interaction could be implemented directly through Python.</p>
+              <p>That also meant I had to build many of the interface components myself.</p>
+            </section>
+
+            <section id="player">
+              <h3>Starting with the player</h3>
+              <p>One of the first components I designed was the player profile.</p>
+              <p>Since the application revolves around progression, I needed a centralized representation of everything associated with an individual player.</p>
+              <p>That included their identity, appearance, experience points, current level, recorded meals, accumulated nutrients, and personal high score.</p>
+              <p>A simplified representation of the player data looks like this.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>player = {
+    <span>"name"</span>: <span>"Vignesh"</span>,
+    <span>"level"</span>: 1,
+    <span>"xp"</span>: 0,
+    <span>"high_score"</span>: 0,
+    <span>"meals"</span>: [],
+    <span>"nutrients"</span>: {
+        <span>"calories"</span>: 0,
+        <span>"protein"</span>: 0,
+        <span>"carbs"</span>: 0,
+        <span>"fat"</span>: 0,
+        <span>"vitamins"</span>: 0
+    }
+}</code></pre>
+              </div>
+              <p>This dictionary became a shared source of information throughout the application.</p>
+              <p>When the player recorded a new meal, the nutritional values would be updated.</p>
+              <p>When they completed a mini-game, their experience points and potentially their high score would change.</p>
+              <p>When they returned to the dashboard, the interface could display the updated information.</p>
+              <p>Maintaining a centralized player state made it considerably easier to connect different parts of the game.</p>
+            </section>
+
+            <section id="customization">
+              <h3>Building a character customization system</h3>
+              <p>I wanted players to have some degree of ownership over their experience.</p>
+              <p>Character customization was one way to introduce that.</p>
+              <p>I implemented an avatar creation system with configurable appearance options, including skin colors, hairstyles, and clothing styles.</p>
+              <p>The modular player implementation contains structured customization options such as:</p>
+              <div class="story-table text-table">
+                <table aria-label="Avatar customization options">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Available options</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Skin colors</th><td>Fair, light, medium, dark and deep</td></tr>
+                    <tr><th scope="row">Short hairstyles</th><td>Buzz, pixie and crew</td></tr>
+                    <tr><th scope="row">Medium hairstyles</th><td>Bob, layered and wavy</td></tr>
+                    <tr><th scope="row">Long hairstyles</th><td>Straight, curly and braided</td></tr>
+                    <tr><th scope="row">Casual outfits</th><td>T-shirt and jeans, hoodie and sweater</td></tr>
+                    <tr><th scope="row">Sporty outfits</th><td>Tracksuit, jersey and athletic wear</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="avatar-lab" hidden>
+                <figcaption>Build your player</figcaption>
+                <p class="study-note">Change the portrait using the options above. The same character appears in the dashboard, meal tracker and game.</p>
+                <div class="profile-layout">
+                  <div class="avatar-stage" aria-hidden="true"></div>
+                  <div class="avatar-fields">
+                    <label class="avatar-field">Player name<input id="player-name" value="Vignesh" maxlength="22" autocomplete="off" placeholder="Player" /></label>
+                    <div><span class="skin-label">Skin tone</span><div class="tone-row" role="group" aria-label="Skin tone"></div></div>
+                    <label class="avatar-field">Hairstyle<select id="player-hair"><option>Buzz</option><option>Pixie</option><option>Crew</option><option>Bob</option><option>Layered</option><option>Wavy</option><option>Straight</option><option>Curly</option><option>Braided</option></select></label>
+                    <label class="avatar-field">Outfit<select id="player-outfit"><option>T-shirt and jeans</option><option>Hoodie</option><option>Sweater</option><option>Tracksuit</option><option>Jersey</option><option>Athletic wear</option></select></label>
+                  </div>
+                </div>
+                <div class="quest-actions"><button type="button" id="original-avatar">Reset appearance</button><a class="quest-primary" href="#meal-lab">Try meal tracking</a></div>
+                <a class="quest-back" href="#play">↑ Player dashboard</a>
+              </figure>
+              <p>I organized these options using nested Python dictionaries.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>AVATAR_OPTIONS = {
+    <span>"skin_colors"</span>: {
+        <span>"fair"</span>: (255, 220, 178),
+        <span>"light"</span>: (234, 192, 134),
+        <span>"medium"</span>: (198, 134, 66),
+        <span>"dark"</span>: (141, 85, 36),
+        <span>"deep"</span>: (83, 53, 10)
+    },
+    <span>"hairstyles"</span>: {
+        <span>"short"</span>: [<span>"buzz"</span>, <span>"pixie"</span>, <span>"crew"</span>],
+        <span>"medium"</span>: [<span>"bob"</span>, <span>"layered"</span>, <span>"wavy"</span>],
+        <span>"long"</span>: [<span>"straight"</span>, <span>"curly"</span>, <span>"braided"</span>]
+    }
+}</code></pre>
+              </div>
+              <p class="story-note">Simplified representation of the available customization options.</p>
+              <p>The advantage of this approach was that the character's appearance could be represented through configuration values.</p>
+              <p>Instead of maintaining a separate image for every possible character combination, individual visual characteristics could be selected and rendered programmatically.</p>
+              <p>Pygame's drawing functions provided a way to construct graphical components using circles, rectangles, polygons, and other geometric primitives.</p>
+              <p>For example, a simplified character face could be constructed using the following operations.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><span># Draw the character's face</span>
+pygame.draw.circle(
+    screen,
+    skin_color,
+    (x, y),
+    50
+)
+
+<span># Draw the eyes</span>
+pygame.draw.circle(
+    screen,
+    BLACK,
+    (x - 15, y - 10),
+    5
+)
+pygame.draw.circle(
+    screen,
+    BLACK,
+    (x + 15, y - 10),
+    5
+)</code></pre>
+              </div>
+              <p>The same drawing approach could be extended to hairstyles, clothing, facial expressions, and accessories.</p>
+              <p>I found this particularly enjoyable because relatively simple geometric operations could be combined to create a character that felt personal to the player.</p>
+            </section>
+
+            <section id="loop">
+              <h3>Learning how a game actually runs</h3>
+              <p>One of the biggest differences between developing a conventional Python script and developing a game is how the application executes.</p>
+              <p>A typical Python script might load a dataset, perform calculations, generate results, and terminate.</p>
+              <p>A game needs to remain active.</p>
+              <p>It continuously waits for interactions, updates the state of the application, and redraws the screen.</p>
+              <p>This is accomplished through a game loop.</p>
+              <p>I used a Pygame clock to regulate the main loop with a target of 60 frames per second.</p>
+              <p>A simplified implementation looks like this.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>import</b> pygame
+
+pygame.init()
+clock = pygame.time.Clock()
+running = <b>True</b>
+
+<b>while</b> running:
+    <span># Process input events</span>
+    <b>for</b> event <b>in</b> pygame.event.get():
+        <b>if</b> event.type == pygame.QUIT:
+            running = <b>False</b>
+
+    <span># Update game information</span>
+    update_game()
+
+    <span># Render the current screen</span>
+    draw_screen()
+
+    <span># Refresh the display</span>
+    pygame.display.flip()
+
+    <span># Limit the frame rate</span>
+    clock.tick(60)
+
+pygame.quit()</code></pre>
+              </div>
+              <p>At a target of 60 frames per second, the application has approximately 16.67 milliseconds available per frame.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Frame time is one thousand divided by sixty"><mrow><mtext>Frame time</mtext><mo>=</mo><mfrac><mn>1000</mn><mn>60</mn></mfrac></mrow></math></div>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Approximately 16.67 milliseconds"><mrow><mo>≈</mo><mn>16.67</mn><mtext> milliseconds</mtext></mrow></math></div>
+              <figure class="study-demo" id="frame-lab" hidden>
+                <figcaption>How much time fits in one frame?</figcaption>
+                <div class="range-label"><label for="quest-fps">Target frames per second</label><output for="quest-fps"></output></div>
+                <input type="range" id="quest-fps" min="15" max="120" value="60" step="15" />
+                <div class="range-label"><label for="quest-work">Illustrative work per frame</label><output for="quest-work"></output></div>
+                <input type="range" id="quest-work" min="1" max="40" value="12" step="1" />
+                <div class="frame-track" aria-hidden="true"><span></span><i></i></div>
+                <div class="study-key"><span>Work per frame</span><span>Time budget</span></div>
+                <p class="study-result" id="frame-result" role="status"></p>
+              </figure>
+              <p>Every graphical update, event check, timer calculation, and gameplay operation contributes to that execution cycle.</p>
+              <figure class="story-flow">
+                <figcaption>One pass through the game loop</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Initialize Pygame</span>
+                  <span class="path-node">Load player data</span>
+                  <span class="path-node">Read input events</span>
+                  <span class="path-node">Update application state</span>
+                  <span class="path-node">Process game logic</span>
+                  <span class="path-node">Render current screen</span>
+                  <span class="path-node">Refresh display</span>
+                  <span class="path-node">Regulate frame rate</span>
+                  <span class="path-node">Exit requested?</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>No</b>Read the next input events</span></div>
+                    <div><span class="path-node"><b>Yes</b>Save player progress</span><span class="path-node">Close application</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>Understanding this execution model helped me think differently about interactive software.</p>
+              <p>Even something as simple as clicking a button requires coordination between event detection, state updates, and rendering.</p>
+            </section>
+
+            <section id="screens">
+              <h3>Managing seven different application screens</h3>
+              <p>As the project grew, NutriQuest developed into several interconnected screens.</p>
+              <div class="story-table text-table">
+                <table aria-label="Seven game screens">
+                  <thead>
+                    <tr><th scope="col">Screen</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Welcome</th><td>Introduces the game</td></tr>
+                    <tr><th scope="row">Create Avatar</th><td>Configures the player's identity and appearance</td></tr>
+                    <tr><th scope="row">Home</th><td>Displays player information and available activities</td></tr>
+                    <tr><th scope="row">Track Meal</th><td>Presents available foods and nutritional information</td></tr>
+                    <tr><th scope="row">Mini-Game</th><td>Runs the timed food-selection challenge</td></tr>
+                    <tr><th scope="row">Level Up</th><td>Displays progression feedback</td></tr>
+                    <tr><th scope="row">Advice</th><td>Presents nutrition-related suggestions</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The challenge was determining which screen should be displayed at any particular moment and how the player should transition between them.</p>
+              <p>I implemented a state-based navigation architecture.</p>
+              <p>Each screen corresponds to an application state, and the main game loop determines which interface and interaction logic should run.</p>
+              <figure class="story-flow">
+                <figcaption>Moving between the seven screens</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Welcome</span>
+                  <span class="path-node">Create Avatar</span>
+                  <span class="path-node">Home</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Track Meal</span><span class="path-node">Level Up if earned</span></div>
+                    <div><span class="path-node">Mini-Game</span><span class="path-node">Level Up if earned</span></div>
+                    <div><span class="path-node">Advice</span><span class="path-node">Review feedback</span></div>
+                  </div>
+                  <span class="path-node">Return to Home</span>
+                </div>
+              </figure>
+              <p>Conceptually, this is a finite-state machine.</p>
+              <p>The application's behavior depends on its current state and the event received from the player.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>if</b> current_state == WELCOME:
+    draw_welcome()
+<b>elif</b> current_state == CREATE_AVATAR:
+    draw_create_avatar()
+<b>elif</b> current_state == HOME:
+    draw_home()
+<b>elif</b> current_state == TRACK_MEAL:
+    draw_track_meal()
+<b>elif</b> current_state == MINI_GAME:
+    draw_mini_game()
+<b>elif</b> current_state == LEVEL_UP:
+    draw_level_up()
+<b>elif</b> current_state == ADVICE:
+    draw_advice()</code></pre>
+              </div>
+              <p>This approach helped separate the responsibilities of individual screens.</p>
+              <p>The mini-game could maintain its own timers and scoring logic, while the meal-tracking screen could focus on food selection and nutritional calculations.</p>
+              <p>Both could still interact with the same player profile.</p>
+            </section>
+
+            <section id="foods">
+              <h3>Building the food database</h3>
+              <p>The next major component was the nutritional information system.</p>
+              <p>I needed a way to associate each available food with a collection of numerical attributes that the game could display and process.</p>
+              <p>I implemented a local food database using Python dictionaries.</p>
+              <p>Each food entry contained five main attributes.</p>
+              <ul>
+                <li>Calories</li>
+                <li>Protein</li>
+                <li>Carbohydrates</li>
+                <li>Fat</li>
+                <li>Vitamins</li>
+              </ul>
+              <p>The following values are examples taken directly from the project's food database.</p>
+              <div class="story-table compact-table results-table">
+                <table id="food-records" aria-label="Example game food records">
+                  <thead>
+                    <tr><th scope="col">Food</th><th scope="col">Calories</th><th scope="col">Protein</th><th scope="col">Carbs</th><th scope="col">Fat</th><th scope="col">Vitamin score</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Apple</th><td data-heading="Calories">95</td><td data-heading="Protein">0.5</td><td data-heading="Carbs">25</td><td data-heading="Fat">0.3</td><td data-heading="Vitamin score">8</td></tr>
+                    <tr><th scope="row">Banana</th><td data-heading="Calories">105</td><td data-heading="Protein">1.3</td><td data-heading="Carbs">27</td><td data-heading="Fat">0.4</td><td data-heading="Vitamin score">9</td></tr>
+                    <tr><th scope="row">Broccoli</th><td data-heading="Calories">55</td><td data-heading="Protein">3.7</td><td data-heading="Carbs">11</td><td data-heading="Fat">0.6</td><td data-heading="Vitamin score">15</td></tr>
+                    <tr><th scope="row">Nuts</th><td data-heading="Calories">170</td><td data-heading="Protein">6</td><td data-heading="Carbs">5</td><td data-heading="Fat">14</td><td data-heading="Vitamin score">7</td></tr>
+                    <tr><th scope="row">Yogurt</th><td data-heading="Calories">120</td><td data-heading="Protein">10</td><td data-heading="Carbs">8</td><td data-heading="Fat">4</td><td data-heading="Vitamin score">8</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">Values represent the game's internal food records. The vitamin score is a custom gameplay attribute.</p>
+              <p>The underlying structure was relatively straightforward.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>food_database = {
+    <span>"apple"</span>: {
+        <span>"calories"</span>: 95,
+        <span>"protein"</span>: 0.5,
+        <span>"carbs"</span>: 25,
+        <span>"fat"</span>: 0.3,
+        <span>"vitamins"</span>: 8
+    },
+    <span>"banana"</span>: {
+        <span>"calories"</span>: 105,
+        <span>"protein"</span>: 1.3,
+        <span>"carbs"</span>: 27,
+        <span>"fat"</span>: 0.4,
+        <span>"vitamins"</span>: 9
+    },
+    <span>"broccoli"</span>: {
+        <span>"calories"</span>: 55,
+        <span>"protein"</span>: 3.7,
+        <span>"carbs"</span>: 11,
+        <span>"fat"</span>: 0.6,
+        <span>"vitamins"</span>: 15
+    }
+}</code></pre>
+              </div>
+              <p>Using a dictionary allowed the application to retrieve food information directly using its name.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>selected_food = <span>"apple"</span>
+food_data = food_database[selected_food]
+print(food_data[<span>"calories"</span>])
+print(food_data[<span>"protein"</span>])</code></pre>
+              </div>
+              <p>The same information could then be reused throughout the application.</p>
+              <p>The meal tracker could display the nutritional values, the scoring system could calculate experience points, and the mini-game could use the food records to generate challenges.</p>
+            </section>
+
+            <section id="scoring">
+              <h3>Turning nutritional information into experience points</h3>
+              <p>This was probably the most interesting design problem in NutriQuest.</p>
+              <p class="story-question">How do you convert nutritional information into something that feels meaningful within a game?</p>
+              <p>I needed a scoring mechanism that could take several numerical attributes and produce an immediate reward.</p>
+              <p>I designed a weighted scoring algorithm that assigns different contributions to protein, vitamins, fat, and carbohydrates.</p>
+              <p>The implementation looks like this.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>def</b> calculate_nutritional_score(food):
+    score = 0
+    score += food[<span>"protein"</span>] * 3
+    score += food[<span>"vitamins"</span>] * 4
+    score -= food[<span>"fat"</span>]
+
+    <b>if</b> food[<span>"carbs"</span>] &gt; 30:
+        score -= (food[<span>"carbs"</span>] - 30) / 2
+
+    <b>return</b> max(5, score)</code></pre>
+              </div>
+              <p>The mathematical representation of the scoring function is:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="The score is at least five. Add three times protein and four times vitamin score, then subtract fat and half of carbs above thirty."><mrow><mi>S</mi><mo>=</mo><mrow><mi>max</mi><mrow><mo>(</mo><mn>5</mn><mo>,</mo><mrow><mn>3</mn><mi>P</mi><mo>+</mo><mn>4</mn><mi>V</mi><mo>−</mo><mi>F</mi><mo>−</mo><mfrac><mrow><mi>max</mi><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mrow><mi>C</mi><mo>−</mo><mn>30</mn></mrow><mo>)</mo></mrow></mrow><mn>2</mn></mfrac></mrow><mo>)</mo></mrow></mrow></mrow></math></div>
+              <p>Where:</p>
+              <ul>
+                <li><math><mi>P</mi></math> represents protein.</li>
+                <li><math><mi>V</mi></math> represents the game's vitamin score.</li>
+                <li><math><mi>F</mi></math> represents fat.</li>
+                <li><math><mi>C</mi></math> represents carbohydrates.</li>
+                <li><math><mi>S</mi></math> represents the resulting game score.</li>
+              </ul>
+              <p>I assigned a minimum reward of five points so that the scoring function would retain a positive reward for tracking an available food.</p>
+              <p>The single-file prototype converts the resulting score into an integer when awarding XP.</p>
+            </section>
+
+            <section id="example">
+              <h3>Let's calculate a real example from the game</h3>
+              <p>Suppose the player selects an apple.</p>
+              <p>Using its recorded nutritional attributes:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Protein 0.5, vitamin score 8, fat 0.3, carbohydrates 25"><mrow><mi>P</mi><mo>=</mo><mn>0.5</mn><mo>,</mo><mi>V</mi><mo>=</mo><mn>8</mn><mo>,</mo><mi>F</mi><mo>=</mo><mn>0.3</mn><mo>,</mo><mi>C</mi><mo>=</mo><mn>25</mn></mrow></math></div>
+              <p>The scoring algorithm calculates:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="0.5 times three plus 8 times four minus 0.3"><mrow><mi>S</mi><mo>=</mo><mrow><mo>(</mo><mn>0.5</mn><mo>×</mo><mn>3</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>8</mn><mo>×</mo><mn>4</mn><mo>)</mo></mrow><mo>−</mo><mn>0.3</mn></mrow></math></div>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="1.5 plus 32 minus 0.3"><mrow><mi>S</mi><mo>=</mo><mn>1.5</mn><mo>+</mo><mn>32</mn><mo>−</mo><mn>0.3</mn></mrow></math></div>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Score equals 33.2"><mrow><mi>S</mi><mo>=</mo><mn>33.2</mn></mrow></math></div>
+              <p>After integer conversion, the player receives 33 XP.</p>
+              <p>Now consider broccoli.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="3.7 times three plus 15 times four minus 0.6"><mrow><mi>S</mi><mo>=</mo><mrow><mo>(</mo><mn>3.7</mn><mo>×</mo><mn>3</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>15</mn><mo>×</mo><mn>4</mn><mo>)</mo></mrow><mo>−</mo><mn>0.6</mn></mrow></math></div>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="11.1 plus 60 minus 0.6"><mrow><mi>S</mi><mo>=</mo><mn>11.1</mn><mo>+</mo><mn>60</mn><mo>−</mo><mn>0.6</mn></mrow></math></div>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Score equals 70.5"><mrow><mi>S</mi><mo>=</mo><mn>70.5</mn></mrow></math></div>
+              <p>The player receives 70 XP.</p>
+              <p>Applying the same formula to several available foods produces the following results.</p>
+              <div class="story-table compact-table results-table">
+                <table id="xp-records" aria-label="Food score contributions and XP">
+                  <thead>
+                    <tr><th scope="col">Food</th><th scope="col">Protein contribution</th><th scope="col">Vitamin contribution</th><th scope="col">Fat deduction</th><th scope="col">Final XP</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Apple</th><td data-heading="Protein contribution">1.5</td><td data-heading="Vitamin contribution">32</td><td data-heading="Fat deduction">0.3</td><td data-heading="Final XP">33</td></tr>
+                    <tr><th scope="row">Banana</th><td data-heading="Protein contribution">3.9</td><td data-heading="Vitamin contribution">36</td><td data-heading="Fat deduction">0.4</td><td data-heading="Final XP">39</td></tr>
+                    <tr><th scope="row">Broccoli</th><td data-heading="Protein contribution">11.1</td><td data-heading="Vitamin contribution">60</td><td data-heading="Fat deduction">0.6</td><td data-heading="Final XP">70</td></tr>
+                    <tr><th scope="row">Nuts</th><td data-heading="Protein contribution">18</td><td data-heading="Vitamin contribution">28</td><td data-heading="Fat deduction">14</td><td data-heading="Final XP">32</td></tr>
+                    <tr><th scope="row">Yogurt</th><td data-heading="Protein contribution">30</td><td data-heading="Vitamin contribution">32</td><td data-heading="Fat deduction">4</td><td data-heading="Final XP">58</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This created a direct relationship between food selection and character progression.</p>
+              <p class="study-aside">However, the scoring algorithm is a gameplay heuristic. Its weights were designed for experimentation with game mechanics and don't represent a scientifically validated assessment of food quality.</p>
+              <p>In particular, penalizing fat or carbohydrates without considering serving size, food composition, and individual dietary needs oversimplifies nutrition considerably.</p>
+              <p>That's an area I would redesign in a future version.</p>
+            </section>
+
+            <section id="meals">
+              <h3>Building the meal-tracking experience</h3>
+              <p>The meal-tracking screen brings the food database, nutritional information, and experience system together.</p>
+              <p>When a player selects an available food, the application retrieves its nutritional attributes and calculates the potential experience reward.</p>
+              <p>The player can review the information before recording the food.</p>
+              <p>Once confirmed, the selected food is added to their meal history and the corresponding nutritional measurements are accumulated.</p>
+              <figure class="story-flow">
+                <figcaption>From food selection to a recorded meal</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Select food</span>
+                  <span class="path-node">Retrieve food record</span>
+                  <span class="path-node">Display nutritional details</span>
+                  <span class="path-node">Calculate potential XP</span>
+                  <span class="path-node">Confirm meal?</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>Cancel</b>Leave profile unchanged</span></div>
+                    <div><span class="path-node"><b>Confirm</b>Add to meal history</span><span class="path-node">Update nutrient totals</span><span class="path-node">Award experience points</span><span class="path-node">Level threshold reached?</span><span class="path-node"><b>Yes</b>Level up<br><b>No</b>Keep current level</span></div>
+                  </div>
+                  <span class="path-node">Return home</span>
+                </div>
+              </figure>
+              <p>Consider a player who records an apple, a banana, and yogurt.</p>
+              <p>The game would accumulate the following values from its internal food database.</p>
+              <div class="story-table compact-table results-table">
+                <table aria-label="Cumulative values for the example trio">
+                  <thead>
+                    <tr><th scope="col">Nutrient</th><th scope="col">Apple</th><th scope="col">Banana</th><th scope="col">Yogurt</th><th scope="col">Total</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Calories</th><td data-heading="Apple">95</td><td data-heading="Banana">105</td><td data-heading="Yogurt">120</td><td data-heading="Total">320</td></tr>
+                    <tr><th scope="row">Protein</th><td data-heading="Apple">0.5</td><td data-heading="Banana">1.3</td><td data-heading="Yogurt">10</td><td data-heading="Total">11.8</td></tr>
+                    <tr><th scope="row">Carbohydrates</th><td data-heading="Apple">25</td><td data-heading="Banana">27</td><td data-heading="Yogurt">8</td><td data-heading="Total">60</td></tr>
+                    <tr><th scope="row">Fat</th><td data-heading="Apple">0.3</td><td data-heading="Banana">0.4</td><td data-heading="Yogurt">4</td><td data-heading="Total">4.7</td></tr>
+                    <tr><th scope="row">Vitamin score</th><td data-heading="Apple">8</td><td data-heading="Banana">9</td><td data-heading="Yogurt">8</td><td data-heading="Total">25</td></tr>
+                    <tr><th scope="row">XP</th><td data-heading="Apple">33</td><td data-heading="Banana">39</td><td data-heading="Yogurt">58</td><td data-heading="Total">130</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This player would have accumulated enough experience to progress beyond the first level.</p>
+              <p>That interaction was exactly what I wanted to explore when designing NutriQuest.</p>
+              <p>The player could observe the relationship between their recorded choices, nutritional information, and progression within the game.</p>
+              <figure class="study-demo" id="meal-lab" hidden>
+                <figcaption>Track a sample meal</figcaption>
+                <p class="study-note">Choose one of the game’s food records and preview its score. The values and rewards illustrate the prototype’s rules. They are not dietary guidance.</p>
+                <div class="player-status"></div>
+                <div class="food-options" role="group" aria-label="Preview a food"></div>
+                <div class="food-preview" aria-live="polite"></div>
+                <div class="quest-actions"><button type="button" id="record-food" class="quest-primary">Record food</button><button type="button" id="record-example">Add example trio</button><button type="button" id="undo-food">Undo last food</button></div>
+                <p class="study-note">The example trio adds an apple, a banana and yogurt. Each entry uses the game’s quantities.</p>
+                <div class="meal-log"><strong>Meal history</strong><p id="meal-names"></p><div id="meal-totals"></div></div>
+                <p class="study-result" id="meal-result" role="status"></p>
+                <nav class="study-links" aria-label="After recording a meal"><a href="#advice-lab">Check feedback</a><a href="#arcade">Play a round</a><a class="quest-back" href="#play">↑ Player dashboard</a></nav>
+              </figure>
+            </section>
+
+            <section id="levels">
+              <h3>Designing a level progression system</h3>
+              <p>A progression system becomes less interesting if every level requires exactly the same amount of effort.</p>
+              <p>I wanted early levels to feel achievable while gradually increasing the amount of experience required to progress.</p>
+              <p>I used a linear experience threshold.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Next level requires one hundred times the current level in XP"><mrow><msub><mi>XP</mi><mtext>required</mtext></msub><mo>=</mo><mn>100</mn><mo>×</mo><mi>L</mi></mrow></math></div>
+              <p>Where <math><mi>L</mi></math> represents the player's current level.</p>
+              <div class="story-table compact-table">
+                <table aria-label="Per-level and cumulative XP requirements">
+                  <thead>
+                    <tr><th scope="col">Current level</th><th scope="col">XP required for next level</th><th scope="col">Cumulative XP to complete level</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Level 1</th><td data-heading="XP required for next level">100</td><td data-heading="Cumulative XP to complete level">100</td></tr>
+                    <tr><th scope="row">Level 2</th><td data-heading="XP required for next level">200</td><td data-heading="Cumulative XP to complete level">300</td></tr>
+                    <tr><th scope="row">Level 3</th><td data-heading="XP required for next level">300</td><td data-heading="Cumulative XP to complete level">600</td></tr>
+                    <tr><th scope="row">Level 4</th><td data-heading="XP required for next level">400</td><td data-heading="Cumulative XP to complete level">1,000</td></tr>
+                    <tr><th scope="row">Level 5</th><td data-heading="XP required for next level">500</td><td data-heading="Cumulative XP to complete level">1,500</td></tr>
+                    <tr><th scope="row">Level 6</th><td data-heading="XP required for next level">600</td><td data-heading="Cumulative XP to complete level">2,100</td></tr>
+                    <tr><th scope="row">Level 7</th><td data-heading="XP required for next level">700</td><td data-heading="Cumulative XP to complete level">2,800</td></tr>
+                    <tr><th scope="row">Level 8</th><td data-heading="XP required for next level">800</td><td data-heading="Cumulative XP to complete level">3,600</td></tr>
+                    <tr><th scope="row">Level 9</th><td data-heading="XP required for next level">900</td><td data-heading="Cumulative XP to complete level">4,500</td></tr>
+                    <tr><th scope="row">Level 10</th><td data-heading="XP required for next level">1,000</td><td data-heading="Cumulative XP to complete level">5,500</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Although the individual level requirement increases linearly, cumulative experience grows quadratically.</p>
+              <p>The total experience required to reach level <math><mi>L</mi></math> is:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Total experience to reach level L equals 50 times L times L minus one in parentheses"><mrow><msub><mi>XP</mi><mtext>total</mtext></msub><mo>=</mo><mn>50</mn><mi>L</mi><mrow><mo>(</mo><mi>L</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow></math></div>
+              <p>For example, reaching Level 10 requires:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Fifty times ten times nine equals four thousand five hundred"><mrow><mn>50</mn><mo>×</mo><mn>10</mn><mo>×</mo><mn>9</mn><mo>=</mo><mn>4500</mn></mrow></math></div>
+              <p>The modular implementation also handles situations where a player earns enough experience to progress through multiple levels simultaneously.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>def</b> add_xp(amount):
+    player[<span>"xp"</span>] += amount
+    level_threshold = player[<span>"level"</span>] * 100
+    level_up = <b>False</b>
+
+    <b>while</b> player[<span>"xp"</span>] &gt;= level_threshold:
+        player[<span>"level"</span>] += 1
+        player[<span>"xp"</span>] -= level_threshold
+        level_threshold = player[<span>"level"</span>] * 100
+        level_up = <b>True</b>
+
+    <b>return</b> level_up</code></pre>
+              </div>
+              <p>One small detail I particularly liked was preserving excess experience points.</p>
+              <p>Imagine a Level 1 player currently has 90 XP and earns another 33 XP from recording an apple.</p>
+              <p>Their total becomes 123 XP.</p>
+              <p>After completing the level, the application subtracts the required 100 XP and carries the remaining 23 XP into Level 2.</p>
+              <div class="story-table">
+                <table aria-label="Recording an apple at 90 XP">
+                  <thead>
+                    <tr><th scope="col">Player attribute</th><th scope="col">Before</th><th scope="col">After</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Level</th><td>1</td><td>2</td></tr>
+                    <tr><th scope="row">Available XP</th><td>90</td><td>23</td></tr>
+                    <tr><th scope="row">XP earned</th><td>—</td><td>33</td></tr>
+                    <tr><th scope="row">Next level requirement</th><td>100</td><td>200</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This ensures that progress accumulated beyond a level threshold remains available to the player.</p>
+              <figure class="study-demo" id="level-lab" hidden>
+                <figcaption>Where does the extra XP go?</figcaption>
+                <p class="study-note">Explore a separate example without changing your player. Each level costs another 100 XP to complete.</p>
+                <div class="range-label"><label for="xp-total">Lifetime XP</label><output for="xp-total"></output></div>
+                <input type="range" id="xp-total" min="0" max="5500" value="123" step="1" />
+                <div class="quest-actions" aria-label="Example XP totals"><button type="button" id="level-before">Before apple · 90</button><button type="button" id="level-after">After apple · 123</button><button type="button" id="level-ten">Level 10 · 4,500</button></div>
+                <div class="level-preview"></div>
+                <p class="study-result" id="level-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="challenge">
+              <h3>Making nutrition education playable</h3>
+              <p>At this stage, NutriQuest already contained character creation, meal tracking, experience points, and a leveling system.</p>
+              <p>However, I wanted to introduce an activity that felt more like a traditional arcade game.</p>
+              <p>That led me to develop a timed food-selection mini-game.</p>
+              <p>The player is presented with randomized food items and has a limited amount of time to interact with them.</p>
+              <p>The objective is to recognize the items rewarded by the game's classification rules while avoiding those that introduce penalties.</p>
+              <p>The original playable implementation uses the following mechanics.</p>
+              <div class="story-table text-table">
+                <table aria-label="Timed game rules">
+                  <thead>
+                    <tr><th scope="col">Game mechanic</th><th scope="col">Configuration</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Initial round duration</th><td>30 seconds</td></tr>
+                    <tr><th scope="row">Positive selection</th><td>+10 points</td></tr>
+                    <tr><th scope="row">Negative selection</th><td>−5 points</td></tr>
+                    <tr><th scope="row">XP conversion</th><td>Final score divided by 2, rounded down</td></tr>
+                    <tr><th scope="row">Food generation</th><td>Randomized</td></tr>
+                    <tr><th scope="row">Personal high score</th><td>Recorded in player profile</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The 30-second duration created a short challenge that could be replayed without requiring a significant time commitment.</p>
+              <p>The player could attempt to beat their previous score while earning additional experience points.</p>
+              <figure class="study-demo" id="arcade" hidden>
+                <figcaption>Play the 30-second challenge</figcaption>
+                <p class="study-note">Choose a card below 200 game calories for +10 points. A card at or above 200 costs 5 points. This is a game rule, not a measure of food quality.</p>
+                <div class="player-status"></div>
+                <div class="round-board"><div><span>Time left</span><strong id="round-clock">30 s</strong></div><div><span>Score</span><strong id="round-score">0</strong></div><div><span>Best</span><strong id="round-best">0</strong></div></div>
+                <progress id="round-progress" aria-label="Seconds left" max="30" value="30"></progress>
+                <div class="food-deck" role="group" aria-label="Choose a food card"></div>
+                <div class="quest-actions"><button type="button" id="start-round" class="quest-primary">Start round</button><button type="button" id="pause-round">Pause</button></div>
+                <p class="study-note">Use the buttons or keys 1, 2 and 3 while focused in the game. The demo applies the proposed zero-XP minimum. A round pauses if you leave the game.</p>
+                <p class="study-result" id="round-result" role="status"></p>
+                <a class="quest-back" href="#play">↑ Player dashboard</a>
+              </figure>
+            </section>
+
+            <section id="random">
+              <h3>Generating randomized food challenges</h3>
+              <p>I used Python's random module to select food items from the available database.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>import</b> random
+
+food_name = random.choice(
+    list(food_database.keys())
+)
+food_data = food_database[food_name]</code></pre>
+              </div>
+              <p>This allowed the same collection of food records to generate different gameplay experiences.</p>
+              <p>Each generated item could be associated with an interactive region, its corresponding nutritional information, and a scoring outcome.</p>
+              <p>The standalone prototype uses a simplified calorie-based threshold to determine which items receive positive or negative points.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>if</b> food_data[<span>"calories"</span>] &lt; 200:
+    mini_game_score += 10
+<b>else</b>:
+    mini_game_score -= 5</code></pre>
+              </div>
+              <p>The simplicity of this implementation made it easy to prototype and test the gameplay mechanics.</p>
+              <p>However, it also revealed one of the limitations of translating nutrition into binary game rules.</p>
+              <p class="study-aside">A food containing more than 200 calories can still be an appropriate part of a balanced meal. Similarly, a lower-calorie food doesn't automatically provide greater nutritional value.</p>
+              <p>This particular rule should be understood as an early gameplay simplification.</p>
+              <p>In a future version, I'd replace it with challenges based on nutritional knowledge, food groups, portion awareness, and meal composition.</p>
+            </section>
+
+            <section id="clicks">
+              <h3>Detecting player interactions</h3>
+              <p>Pygame provides a useful mechanism for detecting whether a mouse interaction occurs within a graphical element.</p>
+              <p>The pygame.Rect object defines a rectangular region using its position, width, and height.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>food_rect = pygame.Rect(
+    food_x,
+    food_y,
+    food_width,
+    food_height
+)</code></pre>
+              </div>
+              <p>When the player clicks on the screen, the application can examine whether the mouse position falls within that rectangle.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>if</b> food_rect.collidepoint(mouse_pos):
+    mini_game_score += 10</code></pre>
+              </div>
+              <p>This relatively simple geometric operation became the foundation of several interactive components.</p>
+              <p>I could use the same approach for:</p>
+              <ul>
+                <li>Food selection.</li>
+                <li>Navigation buttons.</li>
+                <li>Menu interactions.</li>
+                <li>Character customization.</li>
+                <li>Starting mini-games.</li>
+                <li>Confirming meal entries.</li>
+                <li>Continuing after completing a challenge.</li>
+              </ul>
+              <p>It was interesting to see how a single collision-detection concept could support so many different interactions throughout the application.</p>
+            </section>
+
+            <section id="timer">
+              <h3>Implementing the countdown timer</h3>
+              <p>The mini-game required a reliable way to calculate how much time remained in each round.</p>
+              <p>One approach would have been to decrement a counter on every frame.</p>
+              <p>However, that would make the duration dependent on the actual frame rate achieved by the computer.</p>
+              <p>Instead, I used Pygame's elapsed-time functionality.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>mini_game_start_time = pygame.time.get_ticks()</code></pre>
+              </div>
+              <p>During gameplay, the application calculates how much time has passed since the round began.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>elapsed_time = (
+    pygame.time.get_ticks()
+    - mini_game_start_time
+) // 1000
+
+time_left = max(
+    0,
+    mini_game_time - elapsed_time
+)</code></pre>
+              </div>
+              <p>Mathematically:</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Remaining time equals duration minus elapsed time, with a minimum of zero"><mrow><msub><mi>T</mi><mtext>remaining</mtext></msub><mo>=</mo><mrow><mi>max</mi><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mrow><msub><mi>T</mi><mtext>duration</mtext></msub><mo>−</mo><msub><mi>T</mi><mtext>elapsed</mtext></msub></mrow><mo>)</mo></mrow></mrow></mrow></math></div>
+              <p>This allows the countdown to follow elapsed time even when the rendering frame rate changes.</p>
+              <p>Once the timer reaches zero, the application displays the final score and updates the player's personal best when appropriate.</p>
+            </section>
+
+            <section id="rewards">
+              <h3>Connecting mini-game performance with character progression</h3>
+              <p>I wanted players to benefit from completing challenges in the same way they benefited from recording meals.</p>
+              <p>The mini-game therefore converts the final score into experience points.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>xp_gained = mini_game_score // 2
+level_up = add_xp(xp_gained)</code></pre>
+              </div>
+              <p>Imagine the player completes a round with the following results.</p>
+              <div class="story-table compact-table">
+                <table aria-label="Example challenge score">
+                  <thead>
+                    <tr><th scope="col">Interaction</th><th scope="col">Count</th><th scope="col">Points</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Rewarded selections</th><td data-heading="Count">15</td><td data-heading="Points">+150</td></tr>
+                    <tr><th scope="row">Penalized selections</th><td data-heading="Count">4</td><td data-heading="Points">−20</td></tr>
+                    <tr><th scope="row">Final score</th><td data-heading="Count">—</td><td data-heading="Points">130</td></tr>
+                    <tr><th scope="row">Experience gained</th><td data-heading="Count">—</td><td data-heading="Points">65 XP</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This creates a relationship between the arcade component and the player's longer-term progression.</p>
+              <figure class="story-flow">
+                <figcaption>Inside a timed round</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Start mini-game</span>
+                  <span class="path-node">Initialize 30-second timer</span>
+                  <span class="path-node">Generate food items</span>
+                  <span class="path-node">Detect player interaction</span>
+                  <span class="path-node">Selection category</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>Rewarded</b>Add 10 points</span></div>
+                    <div><span class="path-node"><b>Penalized</b>Subtract 5 points</span></div>
+                  </div>
+                  <span class="path-node">Time remaining?</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>Yes</b>Generate the next items</span></div>
+                    <div><span class="path-node"><b>No</b>Calculate final score</span><span class="path-node">Update high score</span><span class="path-node">Convert score to XP</span><span class="path-node">Update character level</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>There is also an interesting edge case in the original implementation.</p>
+              <p class="study-aside">Because incorrect selections can reduce the score below zero, the experience conversion can potentially produce negative XP.</p>
+              <p>A refinement I would make is to prevent the final experience reward from becoming negative.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>xp_gained = max(0, mini_game_score // 2)</code></pre>
+              </div>
+              <p>Small implementation details like this can have a considerable impact on how rewarding or frustrating a game feels.</p>
+              <figure class="study-demo" id="score-lab" hidden>
+                <figcaption>Can a round take XP away?</figcaption>
+                <p class="study-note">Compare the original conversion with the proposed minimum. This calculation is independent of your player.</p>
+                <div class="range-label"><label for="hits">Rewarded selections</label><output for="hits"></output></div>
+                <input type="range" id="hits" min="0" max="30" value="15" step="1" />
+                <div class="range-label"><label for="misses">Penalized selections</label><output for="misses"></output></div>
+                <input type="range" id="misses" min="0" max="30" value="4" step="1" />
+                <div class="study-stats" id="award-values"></div>
+                <p class="study-result" id="award-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="powerups">
+              <h3>Experimenting with more advanced mini-game mechanics</h3>
+              <p>While developing the modular version of NutriQuest, I began experimenting with additional arcade mechanics.</p>
+              <p>The modular mini-game code introduces concepts such as a player-controlled basket, falling food items, visual particles, floating score indicators, and power-ups.</p>
+              <p>I wanted to move towards an experience that involved movement, timing, and decision-making.</p>
+              <p>Three power-up types were included in the design.</p>
+              <div class="story-table text-table">
+                <table aria-label="Proposed power-up effects">
+                  <thead>
+                    <tr><th scope="col">Power-up</th><th scope="col">Intended effect</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Time bonus</th><td>Adds five seconds to the round</td></tr>
+                    <tr><th scope="row">Double points</th><td>Temporarily increases scoring rewards</td></tr>
+                    <tr><th scope="row">Magnet</th><td>Attracts food items towards the player</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These additions introduced several new programming challenges.</p>
+              <p>For instance, a temporary power-up needs to maintain information about its activation time, duration, current effect, and expiration.</p>
+              <figure class="story-flow">
+                <figcaption>Lifecycle of a power-up in the enhanced design</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Available</span>
+                  <span class="path-node">Collect power-up</span>
+                  <span class="path-node">Activated</span>
+                  <span class="path-node">Active effect</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>Duration remaining</b>Keep the effect active</span></div>
+                    <div><span class="path-node"><b>Time elapsed</b>Expired</span><span class="path-node">Normal gameplay</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The same game loop that handles food movement and player interaction also needs to monitor these temporary effects.</p>
+              <p>I also explored visual feedback through particle effects and floating text.</p>
+              <p>When a player successfully collects an item, an immediate visual response can communicate the result without requiring them to constantly look at the score display.</p>
+              <p class="study-aside">These mechanics are part of the enhanced modular prototype. Some still require integration and testing before they can be considered complete gameplay features.</p>
+            </section>
+
+            <section id="feedback">
+              <h3>Building a nutrition advice system</h3>
+              <p>Alongside the interactive game components, I wanted NutriQuest to provide feedback based on the information accumulated through meal tracking.</p>
+              <p>For the initial version, I implemented a rule-based advice system.</p>
+              <p>The application examines the player's recorded nutrient totals and identifies conditions that correspond to predefined messages.</p>
+              <p>For example, the standalone implementation contains checks involving protein, vitamin scores, and accumulated calories.</p>
+              <p>A simplified representation looks like this.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>def</b> get_nutrition_advice():
+    advice_list = []
+    nutrients = player[<span>"nutrients"</span>]
+
+    <b>if</b> nutrients[<span>"protein"</span>] &lt; 50:
+        advice_list.append(
+            <span>"Explore different protein sources."</span>
+        )
+
+    <b>if</b> nutrients[<span>"vitamins"</span>] &lt; 30:
+        advice_list.append(
+            <span>"Explore fruits and vegetables."</span>
+        )
+
+    <b>if</b> <b>not</b> advice_list:
+        advice_list.append(
+            <span>"Keep exploring different foods."</span>
+        )
+
+    <b>return</b> random.choice(advice_list)</code></pre>
+              </div>
+              <p class="story-note">Illustrative version of the rule-based feedback mechanism.</p>
+              <p>This approach allowed me to generate different messages depending on the current player data.</p>
+              <p>The system follows a basic rule-based architecture.</p>
+              <figure class="story-flow">
+                <figcaption>How the prototype selects a message</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Recorded meals</span>
+                  <span class="path-node">Accumulated nutritional values</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Evaluate protein rule</span></div>
+                    <div><span class="path-node">Evaluate vitamin rule</span></div>
+                    <div><span class="path-node">Evaluate other conditions</span></div>
+                  </div>
+                  <span class="path-node">Candidate messages</span>
+                  <span class="path-node">Select feedback</span>
+                  <span class="path-node">Display Advice screen</span>
+                </div>
+              </figure>
+              <p>One advantage of this implementation is transparency.</p>
+              <p>Every suggestion can be traced back to a particular condition in the application.</p>
+              <p>However, fixed thresholds cannot account for an individual's age, dietary requirements, medical history, lifestyle, or even whether they've finished recording their meals for the day.</p>
+              <p class="study-aside">The feedback is educational game content. Personalized nutritional recommendations would require validated data, appropriate professional input, and a substantially more sophisticated approach.</p>
+              <figure class="study-demo" id="advice-lab" hidden>
+                <figcaption>Which feedback rules are active?</figcaption>
+                <p class="study-note">This walkthrough shows the messages available to the fictional player under the two sample conditions. The thresholds are game settings.</p>
+                <div class="rule-list"></div>
+                <p class="study-result" id="game-message" role="status"></p>
+                <div class="quest-actions"><button type="button" id="pick-message">Next message</button><a href="#meal-lab">Edit meals</a></div>
+                <a class="quest-back" href="#play">↑ Player dashboard</a>
+              </figure>
+            </section>
+
+            <section id="persistence">
+              <h3>Making sure progress wasn't lost</h3>
+              <p>Imagine spending several rounds collecting experience points, customizing your character, and improving your high score, only to discover that everything disappears when you close the application.</p>
+              <p>Persistent progression was an essential part of the experience I wanted to create.</p>
+              <p>For NutriQuest, I used JSON-based local storage.</p>
+              <p>Python's built-in JSON module made it relatively straightforward to serialize the player dictionary into a file.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>import</b> json
+
+<b>def</b> save_game():
+    <b>with</b> open(<span>"nutriquest_save.json"</span>, <span>"w"</span>) <b>as</b> file:
+        json.dump(player, file)</code></pre>
+              </div>
+              <p>When the application starts again, the previously saved information can be loaded.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>def</b> load_game():
+    <b>try</b>:
+        <b>with</b> open(
+            <span>"nutriquest_save.json"</span>, <span>"r"</span>
+        ) <b>as</b> file:
+            player.update(json.load(file))
+    <b>except</b> FileNotFoundError:
+        <b>pass</b></code></pre>
+              </div>
+              <p>This approach allowed the application to preserve the player's previous progress without requiring an external database or internet connection.</p>
+              <figure class="story-flow">
+                <figcaption>Saving a player across two sessions</figcaption>
+                <ol class="messages">
+                  <li><span>Player <span aria-hidden="true">→</span> NutriQuest</span>Launch game</li>
+                  <li><span>NutriQuest <span aria-hidden="true">→</span> JSON save file</span>Load saved profile</li>
+                  <li><span>JSON save file <span aria-hidden="true">→</span> NutriQuest</span>Return previous progress</li>
+                  <li><span>Player <span aria-hidden="true">→</span> NutriQuest</span>Record meals</li>
+                  <li><span>Player <span aria-hidden="true">→</span> NutriQuest</span>Complete mini-game</li>
+                  <li><span>NutriQuest <span aria-hidden="true">→</span> Player</span>Update XP and level</li>
+                  <li><span>Player <span aria-hidden="true">→</span> NutriQuest</span>Exit application</li>
+                  <li><span>NutriQuest <span aria-hidden="true">→</span> JSON save file</span>Save updated profile</li>
+                  <li><span>Player <span aria-hidden="true">→</span> NutriQuest</span>Launch again</li>
+                  <li><span>NutriQuest <span aria-hidden="true">→</span> JSON save file</span>Retrieve progress</li>
+                  <li><span>NutriQuest <span aria-hidden="true">→</span> Player</span>Restore player information</li>
+                </ol>
+              </figure>
+              <p>For a single-player desktop game, JSON provided a convenient starting point.</p>
+              <p>Future versions could introduce multiple player profiles, historical meal records, automatic saving, and more robust recovery from corrupted save files.</p>
+              <figure class="study-demo" id="save-lab" hidden>
+                <figcaption>Save a copy of your player</figcaption>
+                <p class="study-note">The Python game writes a JSON file. This browser example keeps a snapshot in this tab only. Reloading clears both the player and the snapshot.</p>
+                <div class="player-status"></div>
+                <div class="quest-actions"><button type="button" id="save-copy" class="quest-primary">Save snapshot</button><button type="button" id="restore-copy">Restore snapshot</button></div>
+                <details class="profile-json"><summary>Inspect current JSON</summary><pre tabindex="0" aria-label="Current demo profile"><code></code></pre></details>
+                <p class="study-result" id="save-result" role="status"></p>
+                <nav class="study-links" aria-label="Change the active profile"><a href="#avatar-lab">Change appearance</a><a href="#meal-lab">Add a sample meal</a><a class="quest-back" href="#play">↑ Player dashboard</a></nav>
+              </figure>
+            </section>
+
+            <section id="architecture">
+              <h3>Moving from a single Python file to modular architecture</h3>
+              <p>One of the most valuable software engineering experiences from this project was working through the transition from a large standalone Python implementation into smaller, dedicated modules.</p>
+              <p>During early development, keeping everything inside a single file made experimentation relatively convenient.</p>
+              <p>I could modify a drawing function, update a scoring rule, or introduce a new button without navigating between multiple files.</p>
+              <p>As the number of features increased, the responsibilities inside that file grew considerably.</p>
+              <p>The application contained:</p>
+              <ul>
+                <li>Player information.</li>
+                <li>Food records.</li>
+                <li>Nutritional calculations.</li>
+                <li>Avatar rendering.</li>
+                <li>Menu navigation.</li>
+                <li>Event processing.</li>
+                <li>Mini-game mechanics.</li>
+                <li>Progression logic.</li>
+                <li>Save and load functionality.</li>
+              </ul>
+              <p>I began separating these responsibilities into dedicated modules.</p>
+              <p>The repository contains both the standalone prototype and the modular implementation.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Standalone and modular game files">
+                  <thead>
+                    <tr><th scope="col">File</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/temp.py"><code>temp.py</code></a></th><td>Standalone game implementation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/NutriQuest/main.py"><code>NutriQuest/main.py</code></a></th><td>Main application loop and state management</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/NutriQuest/constants.py"><code>NutriQuest/constants.py</code></a></th><td>Shared display settings and constants</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/NutriQuest/player_data.py"><code>NutriQuest/player_data.py</code></a></th><td>Player information, avatar and experience management</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/NutriQuest/food_databse.py"><code>NutriQuest/food_databse.py</code></a></th><td>Food records and nutritional scoring</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/NutriQuest/save_load.py"><code>NutriQuest/save_load.py</code></a></th><td>JSON-based persistence</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/States/welcome.py"><code>States/welcome.py</code></a></th><td>Welcome screen</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/States/create_avatar.py"><code>States/create_avatar.py</code></a></th><td>Character creation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/States/home.py"><code>States/home.py</code></a></th><td>Player dashboard</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/States/track_meal.py"><code>States/track_meal.py</code></a></th><td>Meal selection interface</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/States/mini_game.py"><code>States/mini_game.py</code></a></th><td>Arcade gameplay and effects</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/States/level_up.py"><code>States/level_up.py</code></a></th><td>Character progression screen</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/blob/main/States/advice.py"><code>States/advice.py</code></a></th><td>Educational feedback</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/npq/tree/main/Assets"><code>Assets/</code></a></th><td>Graphical resources</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This separation established a clearer structure for continued development. <a href="https://github.com/baloog/npq">baloog/npq: Nutrition_Ques_Game · GitHub</a></p>
+              <figure class="story-flow">
+                <figcaption>How the modular implementation divides responsibilities</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Main game controller</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node"><b>Game states</b>Welcome and Avatar</span><span class="path-node">Home and Meal Tracking</span><span class="path-node">Mini-Game</span><span class="path-node">Advice and Level Up</span></div>
+                    <div><span class="path-node"><b>Shared game logic</b>Player data</span><span class="path-node">Food database</span><span class="path-node">Scoring algorithm</span></div>
+                    <div><span class="path-node"><b>Persistence</b>JSON save file</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The architectural advantage is that I can modify the experience calculation without redesigning the avatar screen or change the visual appearance of the dashboard without rewriting the food database.</p>
+              <p>It also highlighted one of the challenges of modularizing a game built around shared state.</p>
+              <p>Every module needs a consistent way to access player information, communicate navigation changes, and coordinate with the main execution loop.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I learned from game development</h3>
+              <p>A considerable amount of my previous programming experience involved web development, machine learning, and data processing.</p>
+              <p>NutriQuest introduced a different way of thinking about software.</p>
+              <h4>1. Every interaction is an event</h4>
+              <p>Clicking a button, selecting a food item, collecting a power-up, and closing the application are all events that require different responses.</p>
+              <p>Managing those interactions helped me develop a better understanding of event-driven programming.</p>
+              <h4>2. Application state determines the entire experience</h4>
+              <p>The same mouse click can produce completely different outcomes depending on whether the player is creating an avatar, recording a meal, or participating in a mini-game.</p>
+              <p>Designing around explicit application states made those relationships easier to understand.</p>
+              <h4>3. Small numerical decisions influence player behavior</h4>
+              <p>Changing an experience multiplier, a level threshold, or a scoring penalty can substantially alter how a game rewards particular actions.</p>
+              <p>A scoring system is effectively a collection of incentives.</p>
+              <p>If those incentives are poorly designed, players can become very good at maximizing points while missing the educational objective.</p>
+              <p>This was particularly relevant to NutriQuest because the subject involved real-world food choices.</p>
+              <h4>4. Immediate feedback makes software feel responsive</h4>
+              <p>An XP bar moving after recording a meal, a score changing after a successful click, or a level-up screen appearing after completing a challenge all communicate that the application has responded to the player's action.</p>
+              <p>These details influenced how I thought about user experience across other software projects as well.</p>
+              <h4>5. Educational games require careful simplification</h4>
+              <p>One of the hardest parts of building an educational game is deciding how much complexity to introduce.</p>
+              <p>A game needs understandable rules.</p>
+              <p>Nutrition involves considerably more context than a single score or calorie threshold can represent.</p>
+              <p>Finding a balance between accessible gameplay and accurate educational content is an area I would continue exploring.</p>
+            </section>
+
+            <section id="future">
+              <h3>Where I would take NutriQuest next</h3>
+              <p>The initial implementation established the core mechanics of a gamified nutrition application.</p>
+              <p>There are several ways I would like to extend it.</p>
+              <h4>1. Integrating a comprehensive nutrition database</h4>
+              <p>The current application relies on a locally defined food database.</p>
+              <p>A future version could incorporate a validated nutrition data source with standardized serving information, additional food categories, and more detailed nutritional measurements.</p>
+              <p>This would allow players to explore a considerably larger range of foods.</p>
+              <p>It would also provide an opportunity to introduce search functionality, portion selection, and ingredient-level meal composition.</p>
+              <h4>2. Developing a balanced meal challenge</h4>
+              <p>I would particularly like to introduce a mini-game where players construct meals using several available ingredients.</p>
+              <p>Imagine receiving a collection of food items and being asked to create a meal that includes a variety of food groups.</p>
+              <p>The player could experiment with different combinations and receive feedback explaining what each ingredient contributes.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed balanced meal challenge</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Generate meal challenge</span>
+                  <span class="path-node">Display available ingredients</span>
+                  <span class="path-node">Player builds a meal</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Analyze food groups</span></div>
+                    <div><span class="path-node">Evaluate ingredient variety</span></div>
+                    <div><span class="path-node">Review portion information</span></div>
+                  </div>
+                  <span class="path-node">Educational feedback</span>
+                  <span class="path-node">Award learning XP</span>
+                  <span class="path-node">Next challenge</span>
+                </div>
+              </figure>
+              <p>This would introduce more meaningful decision-making than the current calorie-based classification mechanic.</p>
+              <h4>3. Daily quests and achievement systems</h4>
+              <p>The existing experience system could be extended through optional daily challenges.</p>
+              <div class="story-table">
+                <table aria-label="Proposed quests and rewards">
+                  <thead>
+                    <tr><th scope="col">Proposed quest</th><th scope="col">Reward</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Explore three different food groups</th><td>25 XP</td></tr>
+                    <tr><th scope="row">Complete a nutrition quiz</th><td>30 XP</td></tr>
+                    <tr><th scope="row">Discover five new ingredients</th><td>40 XP</td></tr>
+                    <tr><th scope="row">Complete a balanced meal challenge</th><td>50 XP</td></tr>
+                    <tr><th scope="row">Beat your previous mini-game score</th><td>20 XP</td></tr>
+                    <tr><th scope="row">Complete a weekly learning challenge</th><td>100 XP</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">These are proposed gameplay rewards.</p>
+              <p class="study-aside">I would focus the reward system on learning and exploration while avoiding incentives that encourage food restriction, excessive tracking, or unnecessary consumption.</p>
+              <h4>4. Introducing adaptive difficulty</h4>
+              <p>The mini-game currently operates around predefined rules.</p>
+              <p>A future version could adjust its difficulty according to player performance.</p>
+              <p>For example, the application could monitor:</p>
+              <ul>
+                <li>Average response time.</li>
+                <li>Correct selection percentage.</li>
+                <li>Number of completed challenges.</li>
+                <li>Previous high scores.</li>
+                <li>Frequently misunderstood food categories.</li>
+              </ul>
+              <p>The game could then introduce more challenging activities as the player's understanding improves.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed difficulty adjustment</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Player completes challenge</span>
+                  <span class="path-node">Collect performance data</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Calculate accuracy</span></div>
+                    <div><span class="path-node">Measure response time</span></div>
+                    <div><span class="path-node">Identify difficult categories</span></div>
+                  </div>
+                  <span class="path-node">Difficulty adjustment</span>
+                  <span class="path-node">Generate next challenge</span>
+                </div>
+              </figure>
+              <p>Initially, this could be implemented using straightforward rules.</p>
+              <p>With sufficient gameplay data, it could develop into a machine learning problem involving personalized educational recommendations.</p>
+              <h4>5. Exploring computer vision for food recognition</h4>
+              <p>Given my interest in computer vision, another extension I would enjoy developing is an image-based food recognition feature.</p>
+              <p>Imagine taking a photograph of a meal and allowing NutriQuest to suggest possible food items.</p>
+              <p>The user could review and correct the detected ingredients before adding them to the game.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed photo-assisted meal entry</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Meal photograph</span>
+                  <span class="path-node">Image preprocessing</span>
+                  <span class="path-node">Food recognition model</span>
+                  <span class="path-node">Candidate food labels</span>
+                  <span class="path-node">Player confirmation</span>
+                  <span class="path-node">Food database lookup</span>
+                  <span class="path-node">Review serving information</span>
+                  <span class="path-node">Record meal</span>
+                  <span class="path-node">Update game progress</span>
+                </div>
+              </figure>
+              <p>This would bring together several areas of technology that I enjoy working with, including computer vision, interactive application development, data engineering, and explainable AI.</p>
+              <p>It would also introduce interesting research challenges involving mixed dishes, visually similar ingredients, portion estimation, and uncertainty in image classification.</p>
+              <h4>6. Measuring whether gamification improves learning</h4>
+              <p>One research question I would particularly like to investigate is whether the gamified experience improves nutritional knowledge and engagement.</p>
+              <p>I could compare different versions of the application under controlled conditions.</p>
+              <div class="story-table text-table">
+                <table aria-label="Proposed experimental groups">
+                  <thead>
+                    <tr><th scope="col">Experimental group</th><th scope="col">Experience</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Group A</th><td>Conventional food information interface</td></tr>
+                    <tr><th scope="row">Group B</th><td>Meal tracking with XP and levels</td></tr>
+                    <tr><th scope="row">Group C</th><td>Meal tracking with interactive mini-games</td></tr>
+                    <tr><th scope="row">Group D</th><td>Complete gamified learning experience</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The evaluation could examine:</p>
+              <ul>
+                <li>Nutrition knowledge before and after participation.</li>
+                <li>Challenge completion rates.</li>
+                <li>Voluntary return frequency.</li>
+                <li>Knowledge retention after several weeks.</li>
+                <li>User satisfaction.</li>
+                <li>Accuracy when identifying food groups.</li>
+                <li>Changes in understanding of meal composition.</li>
+              </ul>
+              <p>This would transform NutriQuest from a software development project into an opportunity to investigate educational technology and human-computer interaction.</p>
+              <p class="study-aside">The current prototype hasn't undergone a formal user study, so its effectiveness in changing dietary behavior or improving knowledge remains an open question.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Final thoughts</h3>
+              <p>When I started NutriQuest, I was curious about whether the mechanics that make video games enjoyable could be applied to something as ordinary as recording a meal.</p>
+              <p>By the end of the project, I had explored character customization, game loops, event-driven programming, nutritional calculations, randomized challenges, collision detection, experience systems, and persistent player data.</p>
+              <p>What I enjoyed most was seeing how these individual components influenced each other.</p>
+              <p>A relatively simple interaction like selecting an apple could update a food diary, change several nutritional measurements, award experience points, move a progress bar, and potentially trigger a character level-up.</p>
+              <p>Behind that single interaction was a collection of interconnected programming decisions.</p>
+              <p>The project also made me appreciate how much thought goes into designing meaningful reward systems.</p>
+              <p class="story-question">A player will naturally learn to optimize whatever the game rewards. When building educational software, that creates a responsibility to ensure that the rewarded behavior aligns with what you're trying to teach.</p>
+              <p>That's probably the biggest lesson I took away from NutriQuest.</p>
+              <p>I started by wondering whether eating healthy could feel like playing a video game. I ended up becoming equally interested in how the design of a game influences what people learn from it.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a glance</h3>
+              <div class="story-table text-table">
+                <table aria-label="Project overview">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project name</th><td>NutriQuest</td></tr>
+                    <tr><th scope="row">Project type</th><td>Educational desktop game</td></tr>
+                    <tr><th scope="row">Domain</th><td>Gamification and nutrition education</td></tr>
+                    <tr><th scope="row">Programming language</th><td>Python</td></tr>
+                    <tr><th scope="row">Game development framework</th><td>Pygame</td></tr>
+                    <tr><th scope="row">Application screens</th><td>7</td></tr>
+                    <tr><th scope="row">Target frame rate</th><td>60 FPS</td></tr>
+                    <tr><th scope="row">Mini-game duration</th><td>30 seconds</td></tr>
+                    <tr><th scope="row">Nutritional attributes</th><td>5</td></tr>
+                    <tr><th scope="row">Progression system</th><td>Experience points and levels</td></tr>
+                    <tr><th scope="row">Initial level requirement</th><td>100 XP</td></tr>
+                    <tr><th scope="row">Positive mini-game score</th><td>+10 points</td></tr>
+                    <tr><th scope="row">Negative mini-game score</th><td>−5 points</td></tr>
+                    <tr><th scope="row">Power-up types in enhanced design</th><td>3</td></tr>
+                    <tr><th scope="row">Character customization</th><td>Skin colors, hairstyles and outfits</td></tr>
+                    <tr><th scope="row">Persistence</th><td>JSON</td></tr>
+                    <tr><th scope="row">Architecture</th><td>State-based modular game design</td></tr>
+                    <tr><th scope="row">Development status</th><td>Educational game prototype</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer">
+              <p><strong>Technologies used:</strong> Python, Pygame, JSON, Event-Driven Programming, Finite-State Machines, Game Loop Architecture, Collision Detection, Procedural Graphics, Randomized Gameplay, Rule-Based Systems, Data Persistence, Gamification, UI/UX Design.</p>
+              <p><strong>GitHub:</strong> <a href="https://github.com/baloog/npq">NutriQuest — Gamified Nutrition Education</a></p>
+              <p><strong>Standalone implementation:</strong> <a href="https://github.com/baloog/npq/blob/main/temp.py">temp.py</a></p>
+              <p><strong>Player progression system:</strong> <a href="https://github.com/baloog/npq/blob/main/NutriQuest/player_data.py">player_data.py</a></p>
+              <p><strong>Mini-game implementation:</strong> <a href="https://github.com/baloog/npq/blob/main/States/mini_game.py">mini_game.py</a></p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/npq">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

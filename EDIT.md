@@ -98,8 +98,8 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - `project4lonely-update.png`
    - `llm-time-series.png`
    - `unhack.png`
+   - `nutriquest.png`
    - `talk-mail.png`
-   - `animal-logging-map.png`
 3. The project cards on the main page are now:
    - Chest X-ray AI Pipeline
    - Longitudinal Thoracic Disease Progression Analysis
@@ -108,8 +108,8 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - Project4Lonely_Update
    - LLM Time Series Benchmark
    - TimeLess (Unhhackathon)
+   - NutriQuest
    - Mail_Hack / Talk Mail
-   - Animal Logging Map for Trekkers and Forest Department
 4. To replace a banner image, copy the new file into `assets/banner/` using the exact file name.
 5. Recommended banner size is around 1600x900 pixels for good quality and fast loading.
 6. Project cards are in the `#projects` section of `index.html`.
@@ -129,8 +129,8 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - `project4lonely-update.html`
    - `llm-time-series.html`
    - `unhack.html`
+   - `nutriquest.html`
    - `talk-mail.html`
-   - `animal-logging-map.html`
 11. How to edit summaries, tech stacks, and highlights:
    - Open the relevant project card in `index.html`.
    - Update the `<p class="project-card__summary">`, `<p class="project-card__tech">`, and `<ul class="project-card__highlights">` entries.
@@ -183,6 +183,25 @@ The third visible project opens [Can Machine Learning Predict Heart Disease?](pr
 5. The threshold example uses the fixed `examples` array in the script. Each pair contains a score in hundredths and an observed binary label. If you change the number of examples, update the caption and cell count. The calibration example uses a separate hypothetical group of 100.
 6. After editing, run the [article checks](DOCUMENTATION.md#heart-disease-article). Keep the GitHub and UCI references and the clinical disclaimer intact. No build command or Flask server is required for the portfolio.
 
+### Editing the loneliness prediction article
+
+The fourth project opens [project4lonely.html](projects/project4lonely.html). The related multi-task project has a separate file named `project4lonely-update.html`. Keep the banner at `assets/banner/project4lonely.png` and the [repository link](https://github.com/baloog/Loneliness_Prediction).
+
+1. Edit the prose, native HTML tables, MathML, Python excerpts and seven workflow diagrams directly in the article. Keep the 25 chapter links in reading order with matching section IDs. Update each compact table’s `data-heading` labels when its column headings change.
+2. Use [project4lonely.css](projects/project4lonely.css) for the charts and paired opening example. The shared article files provide the palette, mobile tables, study controls, navigation, reading progress, code controls and diagram layout.
+3. [Project JavaScript](projects/project4lonely.js) reads the tables with IDs `sleep-data`, `source-data`, `selection-data`, `fold-data`, `model-data`, `ranking-data`, `trend-data` and `regression-data`. Keep their column order consistent with the script. Check the axis limits, comparison text and range controls after changing any values.
+4. Update the homepage card in [index.html](index.html) and the `proj-lonely` entry in [chatbot.js](chatbot.js) with any changes to the study summary. Keep the initial 33-person classifier results distinct from the later daily-report analysis. Use the [example checks](DOCUMENTATION.md#loneliness-prediction-article) to verify the page.
+
+### Editing the LLM time series benchmark article
+
+The sixth project uses [llm-time-series.html](projects/llm-time-series.html), [llm-time-series.css](projects/llm-time-series.css) and [llm-time-series.js](projects/llm-time-series.js). Keep the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark) as the GitHub destination and the [technical report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md) below the title.
+
+1. Edit the headings, article text, tables, MathML, code examples and workflow diagrams in the HTML. Keep chapter links aligned with section IDs. Each narrow table uses the corresponding `data-heading` labels for individual values.
+2. The next-value, window and token examples read the numeric MathML entries near them. Keep the window size, token intervals, slider limits and chart scales aligned with the article examples. The waveform demo uses illustrative signals and repeatable noise.
+3. The score comparisons read the HTML table bodies by ID. Keep the rows of `original-rules` and `revised-rules` in matching order. Preserve separate tables for `individual`, `aggregate`, `architecture-data` and `demand-errors`. The explanation view reads `shap-data` and `peaks`. The proposed validation timeline reads `folds`.
+4. Use [project-article.css](projects/project-article.css) for the shared study controls, table layout and article themes. Keep time-series charts and prompt styling in the page stylesheet.
+5. Update the card in [index.html](index.html) and the `proj-llm-ts` answer in [chatbot.js](chatbot.js) when results change. Distinguish the offline strategies from future pretrained model experiments. Follow the [example checks](DOCUMENTATION.md#llm-time-series-benchmark-article) after editing.
+
 ### Editing the TimeLess article
 
 The seventh project uses [unhack.html](projects/unhack.html), [unhack.css](projects/unhack.css) and [unhack.js](projects/unhack.js). Keep the existing `assets/banner/unhack.png` image, shared article styles and scripts, and the repository URL. The [test notes](DOCUMENTATION.md#timeless-article) list expected values.
@@ -193,9 +212,19 @@ The seventh project uses [unhack.html](projects/unhack.html), [unhack.css](proje
 4. The timer and duplicate-check example share the 30-minute limit and 70% rule. Update the table, control presets and sampled check times together if those thresholds change. If you change the quotations in `#near-message` or `#over-message`, replace the corresponding `assets/audio/timeless-near.wav` or `assets/audio/timeless-over.wav` demo. Keep each transcript associated with its player.
 5. Keep the card in [index.html](index.html) and the `proj-unhack` answer in [chatbot.js](chatbot.js) consistent with the prototype’s current capabilities. The web examples run locally without API keys.
 
+### Editing NutriQuest
+
+The eighth card and [project page](projects/nutriquest.html) share the [NutriQuest banner](assets/banner/nutriquest.png). Keep the same filename and 1920 × 1000 dimensions when updating the artwork.
+
+1. Edit the manuscript in [nutriquest.html](projects/nutriquest.html). Keep chapter IDs in sync with `.story-nav ol`, preserve indentation in the Python blocks and update the MathML and diagrams alongside the prose. Keep the [README link](https://github.com/baloog/npq#readme) under the title. The footer and module table link to the Python files.
+2. Use [nutriquest.css](projects/nutriquest.css) for page-specific styles. The article inherits its palette, navigation, tables, code blocks and theme switch from the common project template. Keep the interactive figures hidden until [nutriquest.js](projects/nutriquest.js) initializes them.
+3. The meal tracker reads `#food-records tbody` in the order food name, calories, protein, carbohydrates, fat and vitamin score. Use plain numbers. Keep `#xp-records`, the sample trio, `foodScore()`, the food artwork and the worked examples consistent. The three additional challenge cards in `penalties` use values from [temp.py](https://github.com/baloog/npq/blob/main/temp.py).
+4. The character controls and SVG artwork share option names. Update both together. The `progress()` function carries excess XP across levels. The round timer uses milliseconds. Keep its duration, reward threshold, points and `roundXP()` consistent with the challenge instructions and the independent score comparison.
+5. Test the [interactive examples](DOCUMENTATION.md#playing-the-browser-examples) on a narrow screen and with the keyboard. The demo profile and snapshot reset on reload. If the project changes, update the eighth card in [index.html](index.html) and the `proj-nutriquest` answer in [chatbot.js](chatbot.js).
+
 ### Editing the Talk Mail article
 
-The eighth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
+The ninth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
 
 1. Keep the 25 chapter links in reading order and match each fragment to its section ID. Edit the text and workflow labels directly in the HTML. The shared diagram rules in `project-article.css` also apply to TimeLess.
 2. The practice inbox reads the paragraphs in `#sarah-body`, `#sarah-task`, `#sarah-reply` and the corresponding `#interview-*` blocks. Edit those original examples to update the inbox. The interactive drafts and demo Sent list last only until the page reloads.

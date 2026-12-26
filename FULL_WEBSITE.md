@@ -24,13 +24,16 @@ No external or fabricated resume data was added beyond the provided specificatio
 - **About** presents three flip cards under **Professional summary**. Visitors can explore **Education & skills**, **Work experience**, and **My coding journey** in any order. Each card opens independently.
 - Education: Academic timeline entries for Quinnipiac University and SCSVMV University.
 - **Experience** opens with the volunteer AI Research Assistant role at Quinnipiac University (August 2024 – June 2026). The entry covers work with faculty on chest X-ray analysis, disease progression, and heart disease severity prediction. Roles at Goaira, Amazon, and Ijona follow. The Java IoT Developer role at Infogro Technologies in Chennai (March 2018 – April 2020) covers sensor data collection and robotics with Raspberry Pi and Arduino. The final entry, Android Application Developer at Green Technologies in Chennai (December 2016 – January 2018), covers Java development, production debugging, automated and device testing, APK releases, and documentation maintenance.
-- Projects: Cinematic project cards covering medical AI pipelines, healthcare ML, mental health modeling, AI research, mobile apps, voice assistants, and conservation mapping.
+- Projects: Cinematic project cards covering medical AI pipelines, healthcare ML, mental health modeling, AI research, mobile apps, game development, and voice assistants.
 - Project cards now include clickable banner images, consistent theme support, and dedicated detail pages in the `projects/` folder.
 - The first project opens [the explainable chest X-ray article](projects/chest-xray-pipeline.html#article). Its contents list links to the data, methods, validation results, Grad-CAM comparison, pipeline diagram and reflections.
 - The second project opens [What Changed Between Two X-Rays?](projects/thoracic-progression.html#article). Readers can compare model scores from five studies and see how intermediate visits change the interpretation of a patient's history.
 - The third project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Compare baseline models, change a decision threshold and explore why refitting on the full dataset affects the recorded score.
+- The fourth project opens [Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article). Compare four models, explore validation folds and trace daily ratings. The [article notes](DOCUMENTATION.md#loneliness-prediction-article) distinguish the original classification study from its follow-up experiments.
+- The sixth project opens [LLM Time Series Benchmark](projects/llm-time-series.html#article). Change a waveform, move a training window, compare recorded experiments and inspect temporal explanations. The [article notes](DOCUMENTATION.md#llm-time-series-benchmark-article) cover the benchmark scope and scores.
 - The seventh project opens [TimeLess](projects/unhack.html#article). Try the 30-minute limit, replay an hour of app usage and explore a 26-hour week. [Editing and testing notes](DOCUMENTATION.md#timeless-article) cover the local voice preview and the prototype’s limits.
-- The eighth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
+- The eighth project opens [NutriQuest](projects/nutriquest.html#article), a Python and Pygame article with a [playable example](projects/nutriquest.html#play). A single temporary player connects character customization, meal tracking, a timed challenge and a JSON snapshot. See the [feature notes](DOCUMENTATION.md#nutriquest) and [editing guide](EDIT.md#editing-nutriquest).
+- The ninth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
 - Each project has a **Dark mode** switch below the banner on the right. It shares the homepage preference. See [theme behavior](DOCUMENTATION.md#project-theme-switch).
 - Skills: Categorized technical skill cards for languages, frameworks, web development, databases, tools, and concepts.
 - Certifications & Workshops: Included as part of achievement and community-related mentions.
@@ -64,8 +67,8 @@ assets/
     project4lonely-update.png
     llm-time-series.png
     unhack.png
+    nutriquest.png
     talk-mail.png
-    animal-logging-map.png
 projects/
   project-article.css
   project-article.js
@@ -80,15 +83,21 @@ projects/
   heart-disease.css
   heart-disease.js
   project4lonely.html
+  project4lonely.css
+  project4lonely.js
   project4lonely-update.html
   llm-time-series.html
+  llm-time-series.css
+  llm-time-series.js
   unhack.html
   unhack.css
   unhack.js
+  nutriquest.html
+  nutriquest.css
+  nutriquest.js
   talk-mail.html
   talk-mail.css
   talk-mail.js
-  animal-logging-map.html
 index.html
 style.css
 script.js
@@ -251,3 +260,5 @@ This project demonstrates:
 - Added the [longitudinal research article](EDIT.md#editing-the-longitudinal-thoracic-article), two interactive study comparisons and six workflow diagrams. Both articles share reading styles and section navigation. The chatbot now reports separate classification and resolution metrics for this project.
 - Added the [heart disease case study](EDIT.md#editing-the-heart-disease-article) with eight interactive examples. The homepage and chatbot use the manuscript’s binary classification results and explain the evaluation leakage.
 - Added the [Talk Mail article](EDIT.md#editing-the-talk-mail-article) with a synchronized transcript, ten workflow diagrams and interactive examples. The project card and chatbot describe the simulated inbox.
+- Added the [loneliness prediction article](EDIT.md#editing-the-loneliness-prediction-article), eight interactive examples, seven diagrams and links to the paper, feature rankings and comparison report.
+- Added the [LLM time series benchmark article](EDIT.md#editing-the-llm-time-series-benchmark-article) with ten interactive examples, the technical report and links to the recorded outputs.

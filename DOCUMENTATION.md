@@ -356,6 +356,64 @@ The manuscript describes binary classification using 13 features from 303 Clevel
 
 The checks covered manuscript transcription, Python syntax, local references, both themes, keyboard input, navigation, all 101 cutoff values and Chrome layouts from 320 to 1440 pixels. The reported model results come from the author. Website testing did not reproduce the training experiments or establish clinical validity.
 
+## Loneliness prediction article
+
+[Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article) is the fourth visible project. It keeps the [original banner](assets/banner/project4lonely.png), existing page address and [GitHub repository](https://github.com/baloog/Loneliness_Prediction). The project card and the `proj-lonely` chatbot answer lead to this article. The [multi-task project](projects/project4lonely-update.html) has its own page.
+
+### Reading the results
+
+The [UCI dataset page](https://futurehealth.uci.edu/resources/dataset-loneliness-and-well-being-in-finnish-immigrants/) describes 39 study participants followed for 28 days. The author's baseline analysis uses one row for each of 33 people. The label indicates whether a UCLA score falls below 54 or reaches at least 54. This threshold belongs to this experiment. The reported scores are five-fold validation means, with XGBoost reaching 79.52% accuracy and 0.8556 ROC-AUC. The [project paper](https://github.com/baloog/Loneliness_Prediction/blob/main/outputs/reports/Predicting%20Loneliness.pdf), [model comparison](https://github.com/baloog/Loneliness_Prediction/blob/main/outputs/reports/model_comparison.csv) and [feature analysis](https://github.com/baloog/Loneliness_Prediction/blob/main/outputs/reports/top_features.csv) are linked from the article.
+
+The later sections describe separate work on multiple outcomes, SHAP and daily ratings. The temporal regression experiment uses 856 observations from 38 people and predicts a continuous score. Keep these figures separate from the classifier results. The page runs interactive illustrations locally, collects no participant data and offers no personal assessment.
+
+### Example checks
+
+| Example | Expected behavior |
+| --- | --- |
+| [Splitting repeated observations](projects/project4lonely.html#split-lab) | Splitting days leaves all three fictional people in both sets. Grouping by person removes overlap. |
+| [Sleep variability](projects/project4lonely.html#sleep-lab) | Both means stay at seven hours. Moving between the slider endpoints changes B’s sample standard deviation from 0 to 1.58 hours. |
+| [Predictor counts](projects/project4lonely.html#feature-lab) | Switch between 30 smartphone and 318 wearable features, then 15 retained and 333 removed. Positions illustrate counts only. |
+| [Five folds](projects/project4lonely.html#fold-lab) | Each of the 33 marks appears in validation once. One changed prediction shifts accuracy by 14.29 percentage points for seven people and 16.67 for six. |
+| [Classifier results](projects/project4lonely.html#model-lab) | Check all five metrics against the table. Three models tie at 75% recall. ROC-AUC uses a zero-to-one scale. |
+| [Feature rankings](projects/project4lonely.html#ranking-lab) | The largest absolute coefficient is −0.9042 for variation in previous-night readiness. The highest ANOVA F-score among the six shown is 19.7940 for minimum REM sleep score. |
+| [Daily trajectories](projects/project4lonely.html#trend-lab) | The two lines cross on day four. Their seven-day means are both 6 and both sample standard deviations are 2.16. |
+| [Temporal regression](projects/project4lonely.html#regression-lab) | Switching from MAE to R² shows the negative raw-sequence result. Engineered features reduce MAE from 5.0554 to 4.1213, with R² of 0.0809. |
+
+### Layout and verification
+
+The page shares the article theme, reading progress, chapter menu and copy controls. At narrow widths, wide tables show labeled rows and long feature names sit above their descriptions. Without JavaScript, readers still have the full narrative, tables, seven workflow diagrams, MathML expressions and Python examples.
+
+Check the homepage card, chatbot, back links, both themes, keyboard controls and viewport widths from 320 to 1440 pixels. The content checks compare the article against the supplied manuscript. The Python examples were syntax-checked. These checks do not retrain the models or independently reproduce their scores. See the [editing guide](EDIT.md#editing-the-loneliness-prediction-article) for details.
+
+## LLM time series benchmark article
+
+[Can Language Models Understand Time Series? I Built a Benchmark to Find Out](projects/llm-time-series.html#article) is the sixth visible project. The banner and page address are unchanged. The link below the title opens the [Project Understanding Report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md). The homepage and article link to the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark). The footer also links to [experimental outputs](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs).
+
+### Reading the results
+
+The article compares a trained LSTM and Transformer with the Direct Query, Prompt Design and Tokenization algorithms. The latter three use offline rules. The project describes evaluation of pretrained generative models as future work. The website uses the author's saved numbers and local illustrations. It calls no model API.
+
+Keep each run separate. The LSTM had the lowest MAE of 0.0239 in the individual synthetic forecasts. Direct Query led the separate aggregate run at 0.0286. In the dedicated architecture comparison, the Transformer achieved 100% classification accuracy while the LSTM produced a lower forecasting MAE. The electricity experiment used 1,383 windows of 50 observations with five features. Prompt Design led forecasting at 0.0599 MAE and LSTM led classification at 60.29% accuracy. Waveform identification and electricity demand classification have different targets.
+
+### Interactive checks
+
+| Example | What to verify |
+| --- | --- |
+| [Next observation](projects/llm-time-series.html#next-lab) | On the rising sequence, repeating the last value gives 10 and extending the change gives 12. On the second sequence the two projections are 0.54 and 0.40. |
+| [Waveforms](projects/llm-time-series.html#wave-lab) | Select each of three shapes. At zero noise both traces coincide. The disturbance is fixed for repeatable comparisons. |
+| [Sliding window](projects/llm-time-series.html#window-lab) | Shift the four input observations through four examples. The targets are 21, 24, 28 and 31. |
+| [Tokens](projects/llm-time-series.html#token-lab) | Adjust the last value. The A to E bins change every 0.20, with both 0.81 and 0.99 in E. |
+| [Forecast runs](projects/llm-time-series.html#runs-lab) | Compare MAE and RMSE for the individual, aggregate and electricity experiments. Each selection shows one experiment. |
+| [Prompt strategies](projects/llm-time-series.html#prompt-lab) | For all three strategies the revisions increased MAE and lowered classification accuracy. |
+| [Architecture comparison](projects/llm-time-series.html#architecture-lab) | The Transformer leads accuracy and F1. The LSTM leads MAE and RMSE. |
+| [Classification](projects/llm-time-series.html#classes-lab) | LSTM and Tokenization tie on the synthetic test. LSTM leads the consumption task on all four metrics. |
+| [SHAP and attention](projects/llm-time-series.html#lags-lab) | Check five SHAP ranks, led by t−48 at 0.0220. The three class attention peaks fall at positions 46, 47 and 46. Unmarked positions have no value supplied. |
+| [Walk-forward validation](projects/llm-time-series.html#walk-lab) | The proposed training windows expand from 500 to 900 points. Each test period contains the next 100 observations. |
+
+### Verification
+
+The page includes 28 chapter links, 27 tables, 24 displayed MathML expressions, eight workflow diagrams, four Python examples and two sample prompts. The manuscript comparison checks the original prose, tables and examples in order. Browser checks cover the ten interactions, 76 scores across the comparison controls, navigation, both themes and widths from 320 to 1440 pixels. Without JavaScript, readers retain the article, report links, tables, diagrams, mathematics and examples. The Python excerpts were checked for syntax. The training experiments were not rerun. See the [editing guide](EDIT.md#editing-the-llm-time-series-benchmark-article).
+
 ## TimeLess article
 
 [I Built an AI App That Tells Me to Put My Phone Down](projects/unhack.html#article) is the seventh visible project. The homepage, chatbot and article identify the screen-time coach as TimeLess. The article retains the [original banner](assets/banner/unhack.png), the existing URL and the [hackathon repository](https://github.com/baloog/timeless_unhhackapp). See the [editing guide](EDIT.md#editing-the-timeless-article).
@@ -382,9 +440,28 @@ Open the homepage project card, ask the chatbot about TimeLess, and test the Git
 
 The source check compares the manuscript’s prose, table cells and Dart excerpts with the page. Browser tests cover the examples, including browser playback of both local clips and switching between them. They do not compile the Flutter app or measure behavioral outcomes.
 
+## NutriQuest
+
+[What If Eating Healthy Was a Video Game?](projects/nutriquest.html#article) is the eighth project, between TimeLess and Talk Mail. The card and article share the [existing banner](assets/banner/nutriquest.png). The [README](https://github.com/baloog/npq#readme) appears below the title. The footer links to the standalone implementation, player progression code and mini-game. The chatbot entry `proj-nutriquest` links directly to the story and [player dashboard](projects/nutriquest.html#play).
+
+The 26 chapters include 20 Python examples, 16 tables, 14 display equations in MathML and 12 workflow diagrams. The article uses the shared reading progress bar, chapter navigation, theme switch and code controls. With JavaScript disabled the manuscript remains readable and the interactive figures stay hidden.
+
+### Playing the browser examples
+
+- Start at the [dashboard](projects/nutriquest.html#play). The [character editor](projects/nutriquest.html#avatar-lab) draws an SVG portrait from five skin tones, nine hairstyles and six outfits. The dashboard, meal tracker and challenge share the same player.
+- In the [meal tracker](projects/nutriquest.html#meal-lab), preview a food, record it or undo the last entry. Logging the sample apple, banana and yogurt together earns 130 XP. A new player reaches level 2 with 30 XP left over. The [feedback example](projects/nutriquest.html#advice-lab) shows which game conditions are active and lets readers cycle through eligible messages.
+- The [30-second challenge](projects/nutriquest.html#arcade) uses three cards per hand. Each hand offers both a reward and a penalty. Click, tap or press 1, 2 or 3 while the game has focus. Use Pause or Escape to stop the clock. Leaving the tab or scrolling the game out of view pauses it automatically. Resume continues the same round.
+- The challenge awards 10 points below 200 game calories and deducts 5 otherwise. It uses the five article records plus salmon, pizza and chocolate from [temp.py](https://github.com/baloog/npq/blob/main/temp.py). These values demonstrate a scoring rule and have no dietary meaning. The demo uses the author’s proposed zero-XP minimum at the end of a round. A negative score cannot take XP from the player.
+- Inspect the [JSON snapshot](projects/nutriquest.html#save-lab), save a copy, change the player and restore it. Restoring clears the active round and recomputes totals from the saved profile. The browser holds the profile and snapshot in memory only. Reloading clears both. The Python game has its own file-based save system.
+- The [frame budget](projects/nutriquest.html#frame-lab), [level calculator](projects/nutriquest.html#level-lab) and [score comparison](projects/nutriquest.html#score-lab) run independently of the player. A score of −5 shows the difference between Python floor division (−3 XP) and the proposed minimum (0 XP).
+
+### Checking NutriQuest
+
+Test the card and chatbot links, both themes and the compact chapter menu. Check the example meal against the totals in the article. Try 15 rewarded selections and four penalties in a timed round to confirm a score of 130 and a 65 XP award. Check replay, snapshot restore and a fresh reload. See [Editing NutriQuest](EDIT.md#editing-nutriquest) for the data sources and controls.
+
 ## Talk Mail article
 
-[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the eighth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
+[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the ninth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
 
 The manuscript describes a hackathon prototype that combines browser speech features with an Express backend, an AI service and localStorage. The portfolio runs its examples entirely in the browser using prepared text and local audio. It never requests microphone access, calls the prototype’s endpoints, signs into an inbox, sends mail or creates calendar events. Refreshing the article clears the practice drafts and demo Sent folder. The portfolio still remembers the reader’s theme preference.
 
@@ -410,7 +487,7 @@ Check the card and chatbot links, the shared theme preference, narrow screens, c
 
 ## Project theme switch
 
-[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 15 detail pages, including the five pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
+[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 15 detail pages, including the archived TB classifier and five other pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
 
 The homepage button and project switches use the same `applyTheme()` function. A checked project switch means dark mode is active. The homepage retains its previous icon and button behavior. The `theme` preference is shared by pages on the same origin. The script restores it on load and browser history restoration, listens for changes in other tabs and allows a local choice if browser storage is unavailable.
 

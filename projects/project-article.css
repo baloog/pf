@@ -1,5 +1,5 @@
 /* Shared typography, navigation and layout for long-form project articles. */
-:is(.xray-story, .heart-story, .timeless-story, .mail-story) {
+:is(.xray-story, .heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) {
   --ink: #e4e0ec;
   --accent: #caabff;
   --signal: #7dded5;
@@ -8,7 +8,7 @@
   --tint: #221b31;
 }
 
-.light-mode :is(.xray-story, .heart-story, .timeless-story, .mail-story) {
+.light-mode :is(.xray-story, .heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) {
   --ink: #303949;
   --accent: #623796;
   --signal: #116d68;
@@ -17,7 +17,7 @@
   --tint: #f1ecf6;
 }
 
-:is(.xray-story, .heart-story, .timeless-story, .mail-story) :focus-visible {
+:is(.xray-story, .heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) :focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 4px;
 }
@@ -261,9 +261,9 @@
 }
 
 /* Long articles with a reading progress bar and collapsible chapter menu. */
-:is(.heart-story, .timeless-story, .mail-story) .reading-track { position: fixed; z-index: 8; inset: 0 0 auto; pointer-events: none; }
+:is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .reading-track { position: fixed; z-index: 8; inset: 0 0 auto; pointer-events: none; }
 .reading-track div { height: 3px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
-:is(.heart-story, .timeless-story, .mail-story) .story-nav summary {
+:is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav summary {
   cursor: pointer;
   padding: 0.45rem 0.25rem;
   margin-bottom: 0.45rem;
@@ -273,11 +273,11 @@
   text-transform: uppercase;
   color: var(--accent);
 }
-:is(.heart-story, .timeless-story, .mail-story) .story-nav summary:focus-visible { outline-offset: -2px; }
-:is(.heart-story, .timeless-story, .mail-story) .story-nav a { padding-block: 0.37rem; }
-:is(.heart-story, .timeless-story, .mail-story) .chapter-label { display: none; }
-:is(.heart-story, .timeless-story, .mail-story) .story-code { position: relative; }
-:is(.heart-story, .timeless-story, .mail-story) .story-code button {
+:is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav summary:focus-visible { outline-offset: -2px; }
+:is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav a { padding-block: 0.37rem; }
+:is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .chapter-label { display: none; }
+:is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-code { position: relative; }
+:is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-code button {
   position: absolute;
   inset: 0.45rem 0.85rem auto auto;
   padding: 0.45rem 0.7rem;
@@ -287,22 +287,22 @@
   font-size: 0.85rem;
   font-weight: 650;
 }
-:is(.heart-story, .timeless-story, .mail-story) .story-code button:hover { background: var(--tint); }
+:is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-code button:hover { background: var(--tint); }
 
 @media (max-width: 920px) {
-  :is(.heart-story, .timeless-story, .mail-story) .story-layout { gap: 1.5rem; }
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav a { padding-block: 0.65rem; }
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav { border-bottom: 1px solid var(--rule); padding-bottom: 0.8rem; }
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav summary { margin: 0; padding-block: 0.85rem; }
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav.interactive {
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-layout { gap: 1.5rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav a { padding-block: 0.65rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav { border-bottom: 1px solid var(--rule); padding-bottom: 0.8rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav summary { margin: 0; padding-block: 0.85rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav.interactive {
     position: sticky;
     top: 0;
     z-index: 4;
     background: var(--panel);
     padding: 0.15rem 0;
   }
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav.interactive ol { max-height: 60vh; overflow-y: auto; padding-bottom: 0.5rem; }
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav.interactive details:not([open]) .chapter-label {
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav.interactive ol { max-height: 60vh; overflow-y: auto; padding-bottom: 0.5rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav.interactive details:not([open]) .chapter-label {
     display: inline;
     float: right;
     font: 600 0.8rem/1.4 system-ui, sans-serif;
@@ -310,19 +310,19 @@
     letter-spacing: 0;
     text-transform: none;
   }
-  :is(.heart-story, .timeless-story, .mail-story) .story-copy [id] { scroll-margin-top: 4.5rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-copy [id] { scroll-margin-top: 4.5rem; }
 }
 @media (max-width: 480px) {
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav ol { column-gap: 0.3rem; }
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav li a { font-size: 0.8rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav ol { column-gap: 0.3rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav li a { font-size: 0.8rem; }
 }
 @media (max-width: 435px) {
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav.interactive summary { font-size: 0.66rem; letter-spacing: 0.04em; }
-  :is(.heart-story, .timeless-story, .mail-story) .story-nav.interactive details:not([open]) .chapter-label { font-size: 0.75rem; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav.interactive summary { font-size: 0.66rem; letter-spacing: 0.04em; }
+  :is(.heart-story, .timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-nav.interactive details:not([open]) .chapter-label { font-size: 0.75rem; }
 }
 
 /* Project workflow diagrams with text labels and native list semantics. */
-:is(.timeless-story, .mail-story) .story-flow figcaption { text-align: center; }
+:is(.timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-flow figcaption { text-align: center; }
 .path-chart, .path-branches > div { display: grid; gap: 1.4rem; justify-items: center; }
 .path-chart { text-align: center; font-size: 0.91rem; line-height: 1.4; }
 .path-chart > *, .path-node { position: relative; }
@@ -391,7 +391,7 @@
 .decision { display: grid; width: min(100%, 27rem); gap: 0.35rem; }
 .decision b { color: var(--accent); }
 .decision span { font-size: 0.88rem; }
-:is(.timeless-story, .mail-story) .story-flow .messages { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+:is(.timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-flow .messages { list-style: none; padding: 0; margin: 0; counter-reset: step; }
 .messages li {
   counter-increment: step;
   position: relative;
@@ -417,7 +417,7 @@
 .messages li > span span { color: var(--signal); }
 
 @media (max-width: 720px), (min-width: 921px) and (max-width: 1000px) {
-  :is(.timeless-story, .mail-story) .story-flow { padding-inline: 0.75rem; }
+  :is(.timeless-story, .mail-story, .lonely-story, .series-story, .nutriquest-story) .story-flow { padding-inline: 0.75rem; }
   .path-chart { font-size: 0.83rem; }
   .path-branches > div { padding-inline: 0.17rem; }
   .path-node { padding: 0.6rem 0.35rem; }
@@ -433,4 +433,219 @@
   .feature-groups > div { gap: 0.25rem; }
   .feature-groups .path-node:first-child { font-weight: 700; color: var(--accent); }
   .feature-groups .path-node:not(:first-child) { padding: 0.4rem; }
+}
+
+/* Follow the shared project theme and keep all controls inside the reading column. */
+:is(.lonely-story, .series-story, .nutriquest-story) {
+  --wash: color-mix(in srgb, var(--signal) 9%, var(--panel));
+  --faint: color-mix(in srgb, var(--ink) 12%, var(--panel));
+  color-scheme: dark;
+}
+.light-mode :is(.lonely-story, .series-story, .nutriquest-story) { color-scheme: light; }
+:is(.lonely-story, .series-story, .nutriquest-story) [hidden] { display: none !important; }
+:is(.lonely-story, .series-story, .nutriquest-story) [id] { scroll-margin-top: 2rem; }
+:is(.lonely-story, .series-story, .nutriquest-story) .research-link {
+  width: fit-content;
+  margin-bottom: 1.1rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:is(.lonely-story, .series-story, .nutriquest-story) .research-link:hover { color: var(--signal); }
+:is(.lonely-story, .series-story, .nutriquest-story) .story-code button { border: 0; cursor: pointer; }
+:is(.lonely-story, .series-story, .nutriquest-story) .story-code + .story-note { margin-top: -1rem; }
+:is(.lonely-story, .series-story, .nutriquest-story) .story-equation { font-size: clamp(1rem, 2vw, 1.28rem); }
+:is(.lonely-story, .series-story, .nutriquest-story) .study-aside {
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.25rem;
+  border-left: 3px solid var(--signal);
+  background: var(--wash);
+  color: var(--text);
+  font-size: 0.95em;
+}
+.study-questions { margin-bottom: 1.5em; border-left: 2px solid var(--accent); padding-left: 1.15em; }
+.study-questions p { margin: 0.6em 0; }
+.study-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.25rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+:is(.lonely-story, .series-story, .nutriquest-story) .story-table :is(th, td) { overflow-wrap: normal; }
+:is(.lonely-story, .series-story, .nutriquest-story) .compact-table :is(th, td) { overflow-wrap: anywhere; }
+:is(.lonely-story, .series-story, .nutriquest-story) .text-table :is(th, td) { text-align: left; }
+:is(.lonely-story, .series-story, .nutriquest-story) .text-table tbody th { width: 35%; }
+:is(.lonely-story, .series-story, .nutriquest-story) .text-table code { color: var(--accent); font-size: 0.94em; }
+:is(.lonely-story, .series-story, .nutriquest-story) .results-table :is(th, td) { padding-inline: 0.65rem; }
+:is(.lonely-story, .series-story, .nutriquest-story) :is(.story-flow, .study-demo) {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  padding: clamp(1rem, 3vw, 1.8rem);
+}
+:is(.lonely-story, .series-story, .nutriquest-story) .story-copy figcaption {
+  margin: 0 0 1.2rem;
+  color: var(--text);
+  font-size: 1.12rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+:is(.lonely-story, .series-story, .nutriquest-story) .path-branches:not(:first-child, :last-child) > div {
+  background: linear-gradient(var(--text-muted), var(--text-muted)) center / 1px 100% no-repeat;
+}
+:is(.lonely-story, .series-story, .nutriquest-story) .path-branches:not(:first-child, :last-child) .path-node + .path-node::before { content: none; }
+:is(.lonely-story, .series-story, .nutriquest-story) .path-three:not(:first-child, :last-child)::after { inset-inline: calc(100% / 6); }
+:is(.lonely-story, .series-story, .nutriquest-story) .path-three:not(:first-child, :last-child) > div:nth-child(2)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  height: 0.7rem;
+  border-left: 1px solid var(--text-muted);
+}
+
+/* Interactive figures */
+:is(.lonely-story, .series-story, .nutriquest-story) .study-note { color: var(--text-muted); font-size: 0.91rem; }
+:is(.lonely-story, .series-story, .nutriquest-story) .study-result {
+  border-left: 3px solid var(--signal);
+  margin: 1.3rem 0 0;
+  padding: 0.75rem 1rem;
+  background: var(--wash);
+  font-size: 0.95rem;
+}
+.study-options { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.study-options button {
+  flex: auto;
+  cursor: pointer;
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  background: var(--panel);
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  font: 600 0.92rem/1.4 system-ui, sans-serif;
+}
+.study-options button:hover { border-color: var(--accent); }
+.study-options button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.study-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem 1.25rem; margin: 1.1rem 0; }
+.study-key span { font-size: 0.87rem; font-weight: 550; display: inline-flex; align-items: center; gap: 0.5rem; }
+.study-key span::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.study-key span + span::before { background: var(--signal); border-radius: 2px; }
+.study-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--tint);
+  padding: 1rem 0;
+  border-radius: 0.7rem;
+  text-align: center;
+}
+.study-stats > div { display: grid; align-content: center; gap: 0.25rem; padding: 0 0.3rem; }
+.study-stats > div + div { border-left: 1px solid var(--rule); }
+.study-stats span { font-size: 0.83rem; color: var(--text-muted); }
+.study-stats strong { font-size: clamp(1rem, 2vw, 1.24rem); }
+.study-demo .range-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-weight: 600;
+}
+.study-demo output { color: var(--signal); }
+.study-demo input[type="range"] {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--signal);
+  margin: 0.1rem 0 0.65rem;
+  height: 2.5rem;
+}
+
+/* Horizontal bars share a baseline. Signed measures extend either side of zero. */
+.study-bars { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.4rem 0.85rem;
+  font-size: 0.92rem;
+}
+.bar-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 0.72rem;
+  border-radius: 0.4rem;
+  background: var(--faint);
+}
+.bar-track span { position: absolute; height: 100%; left: 0; border-radius: inherit; background: var(--signal); }
+
+@media (max-width: 760px), (min-width: 921px) and (max-width: 1110px) {
+  :is(.lonely-story, .series-story, .nutriquest-story) .story-table :is(th, td) { padding: 0.75rem 0.55rem; font-size: 0.85rem; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .results-table :is(th, td) { padding-inline: 0.38rem; }
+  .study-options button { padding-inline: 0.62rem; }
+}
+@media (max-width: 620px), (min-width: 921px) and (max-width: 1000px) {
+  :is(.lonely-story, .series-story, .nutriquest-story) :is(.compact-table, .study-terms) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(.lonely-story, .series-story, .nutriquest-story) :is(.compact-table, .study-terms) :is(table, tbody, tr, tbody th) { display: block; width: 100%; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .study-terms td { display: block; padding: 0 0.85rem 0.85rem; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .study-terms tbody th { padding: 0.85rem 0.85rem 0.3rem; font-weight: 650; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .study-terms code { overflow-wrap: anywhere; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .compact-table tbody th { font-weight: 650; background: var(--tint); padding-inline: 0.85rem; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .compact-table td {
+    display: flex;
+    gap: 1rem;
+    padding: 0.45rem 0.85rem;
+    justify-content: space-between;
+    text-align: right;
+  }
+  :is(.lonely-story, .series-story, .nutriquest-story) .compact-table td::before {
+    content: attr(data-heading);
+    color: var(--text-muted);
+    text-align: left;
+    max-width: 52%;
+    flex-shrink: 0;
+  }
+  .study-stats strong { font-size: 1rem; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .story-equation { font-size: 0.95rem; }
+}
+@media (max-width: 500px) {
+  :is(.lonely-story, .series-story, .nutriquest-story) .path-three:not(:first-child, :last-child) > div:nth-child(2)::after { content: none; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .path-three:not(:first-child, :last-child)::after { inset-inline: 50% auto; border-right: none; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .path-chart > .path-three:not(:first-child)::before { content: ""; height: 1.4rem; bottom: 100%; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .story-copy .story-table :is(th, td) { font-size: 0.81rem; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .story-table:not(.study-terms, .compact-table) :is(th, td) { padding-inline: 0.34rem; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .study-stats { display: block; padding: 0.6rem 0.85rem; }
+  .study-stats > div { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0; }
+  .study-stats > div + div { border-left: 0; border-top: 1px solid var(--rule); }
+  .study-demo .range-label { font-size: 0.86rem; }
+  .study-key { gap: 0.35rem 0.75rem; }
+  .study-key span { font-size: 0.8rem; }
+  .study-options { gap: 0.35rem; }
+  .study-options button { font-size: 0.88rem; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .study-result { padding-inline: 0.75rem; }
+  :is(.lonely-story, .series-story, .nutriquest-story) .story-equation { font-size: clamp(0.78rem, 3.4vw, 0.95rem); }
+  .study-links { flex-direction: column; }
+  .study-links a { padding-block: 0.3rem; }
 }
