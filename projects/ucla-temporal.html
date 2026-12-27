@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Does the Way We Experience Loneliness Matter as Much as How Often We Feel It? | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="Investigating whether temporal patterns in daily self-reported loneliness can help predict UCLA Loneliness Scale scores using machine learning, behavioral feature engineering, and longitudinal data analysis." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="ucla-temporal.css" />
+    <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="ucla-temporal.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#project-main">Skip to project content</a>
+    <main id="project-main">
+      <section class="hero reveal-on-scroll">
+        <div class="hero-image-layer" aria-hidden="true">
+          <img class="hero-image" src="../assets/banner/ucla-temporal.png" alt="Temporal prediction of UCLA loneliness scores banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <div class="image-placeholder" aria-hidden="true">Project banner unavailable</div>
+        </div>
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+          <p class="eyebrow">Project Detail</p>
+          <h1 class="hero__title">Temporal Prediction of UCLA Loneliness Scores</h1>
+          <p class="hero__headline">Using Machine Learning and Behavioral Feature Engineering</p>
+        </div>
+      </section>
+      <article class="section section--soft lonely-story temporal-study" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Mental Health ML / Temporal Regression</span>
+          <h2 id="article-title">Does the Way We Experience Loneliness Matter as Much as How Often We Feel It?</h2>
+          <a class="research-link" href="https://github.com/baloog/Loneliness_UCLA_temporal">Explore the project on GitHub</a>
+          <p class="story-deck">Investigating whether temporal patterns in daily self-reported loneliness can help predict UCLA Loneliness Scale scores using machine learning, behavioral feature engineering, and longitudinal data analysis.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#overview">Beyond the average</a></li>
+                <li><a href="#measurements">Two measurements</a></li>
+                <li><a href="#dataset">Dataset</a></li>
+                <li><a href="#pipeline">Processing pipeline</a></li>
+                <li><a href="#daily">Daily aggregation</a></li>
+                <li><a href="#correlations">Correlations</a></li>
+                <li><a href="#sequence">Raw sequences</a></li>
+                <li><a href="#xgboost">Why XGBoost?</a></li>
+                <li><a href="#validation">Five-fold evaluation</a></li>
+                <li><a href="#masks">Observation masks</a></li>
+                <li><a href="#behavior">Temporal features</a></li>
+                <li><a href="#predictors">All 17 predictors</a></li>
+                <li><a href="#training">Model training</a></li>
+                <li><a href="#results">Model comparison</a></li>
+                <li><a href="#errors">Individual errors</a></li>
+                <li><a href="#importance">Feature importance</a></li>
+                <li><a href="#variance">Interpreting R²</a></li>
+                <li><a href="#limitations">Limitations</a></li>
+                <li><a href="#future">Next experiments</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#conclusion">Conclusion</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+                <li><a href="#source">Source code</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+
+          <div class="story-copy">
+            <div id="overview">
+              <h3>Looking Beyond the Average</h3>
+              <p>Imagine two individuals who report the same average loneliness score over a month.</p>
+              <p>The first individual experiences moderate loneliness consistently throughout the month. The second experiences several consecutive days of intense loneliness, followed by periods of relatively low loneliness.</p>
+              <p>If I were to represent both individuals using their average loneliness score, a machine learning model would have difficulty distinguishing between their experiences.</p>
+              <p>Yet the underlying patterns could be considerably different.</p>
+              <p>One individual experiences persistence. The other experiences fluctuation. Their emotional experiences differ in frequency, intensity, duration, and progression.</p>
+              <figure class="study-demo" id="pattern-lab" hidden>
+                <figcaption>One average, three ways to reach it</figcaption>
+                <p class="study-note">Switch the order of twelve fictional ratings. The first person always reports 5. The second uses the same four low, four moderate and four high ratings in each example.</p>
+                <div class="study-options" id="pattern-choice" role="group" aria-label="Order of the second sequence"><button type="button">Clustered</button><button type="button">Alternating</button><button type="button">Rising</button></div>
+                <div class="study-key"><span>Steady · mean 5</span><span>Variable · mean 5</span></div>
+                <div class="timeline-plot" id="pattern-plot"></div>
+                <div class="study-stats" id="pattern-stats"></div>
+                <p class="study-result" id="pattern-result" role="status"></p>
+                <nav class="study-links" aria-label="Explore this study"><a href="#feature-lab">Edit this sequence</a><a href="#model-lab">Compare the three models</a></nav>
+              </figure>
+              <p>This was the question that motivated me to explore loneliness from a temporal perspective.</p>
+              <p>In my <a href="project4lonely.html#article">previous research on loneliness prediction</a>, I investigated the relationship between daily self-reported loneliness and participant-level UCLA Loneliness Scale assessments. I experimented with statistical features, classification algorithms, and different combinations of behavioral measurements.</p>
+              <p>That work demonstrated that average daily loneliness contained useful predictive information.</p>
+              <p>However, I became increasingly interested in the information that disappeared during aggregation.</p>
+              <p class="story-question">Could a machine learning model learn something meaningful from the way loneliness develops over time?</p>
+              <p>To investigate this, I built a machine learning pipeline that transformed longitudinal loneliness measurements into several different representations and evaluated how effectively each representation could estimate an individual's UCLA loneliness score.</p>
+            </div>
+
+            <section id="measurements">
+              <h3>Understanding the Relationship Between Daily and Overall Loneliness</h3>
+              <p>The dataset contained two forms of loneliness measurements.</p>
+              <p>The first consisted of repeated self-reported observations collected through Ecological Momentary Assessment (EMA).</p>
+              <p>The second consisted of participant-level UCLA Loneliness Scale scores.</p>
+              <p>These measurements provided different perspectives on an individual's reported experience.</p>
+              <p>Daily assessments allowed me to examine fluctuations throughout the observation period. The UCLA score provided a single continuous target against which I could evaluate those observations.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Measurement types">
+                  <thead>
+                    <tr><th scope="col">Measurement</th><th scope="col">Information captured</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Daily EMA measurements</th><td data-heading="Information captured">Loneliness reported during everyday experiences</td></tr>
+                    <tr><th scope="row">UCLA loneliness score</th><td data-heading="Information captured">Participant-level loneliness assessment</td></tr>
+                    <tr><th scope="row">Temporal variability</th><td data-heading="Information captured">Changes in loneliness across observations</td></tr>
+                    <tr><th scope="row">Persistence</th><td data-heading="Information captured">Consecutive elevated observations</td></tr>
+                    <tr><th scope="row">Temporal progression</th><td data-heading="Information captured">Changes between earlier and later observations</td></tr>
+                    <tr><th scope="row">Observation frequency</th><td data-heading="Information captured">Availability of recorded measurements</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>My objective was to investigate whether the information contained in repeated daily observations could help estimate the participant-level UCLA score.</p>
+              <p>I formulated this as a supervised regression problem.</p>
+              <p>For an individual participant, I represented their recorded loneliness measurements as a sequence.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="A participant’s sequence from the first to the last recorded observation"><mrow><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><mo>[</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><msub><mi>T</mi><mi>i</mi></msub></mrow></msub><mo>]</mo></mrow></math></div>
+              <p>Here, <math><msub><mi>T</mi><mrow><mi>i</mi></mrow></msub></math> represents the number of recorded daily observations available for participant <math><mi>i</mi></math>.</p>
+              <p>The objective was to learn a function that could estimate their UCLA loneliness score.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Predicted UCLA score as a function of the sequence"><mrow><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>)</mo></mrow></math></div>
+              <p>Working with a continuous target allowed me to examine the magnitude of prediction errors directly in UCLA score points.</p>
+              <p>This also provided a natural extension of my earlier classification experiments, where I had investigated whether participants could be categorized into different loneliness groups.</p>
+            </section>
+
+            <section id="dataset">
+              <h3>Exploring the Dataset</h3>
+              <p>Before training any regression models, I needed to understand the structure and completeness of the available observations.</p>
+              <p>The processed dataset contained 856 daily loneliness measurements from 38 participants.</p>
+              <p>The number of observations varied considerably between individuals.</p>
+              <h4>Dataset overview</h4>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Dataset overview">
+                  <thead>
+                    <tr><th scope="col">Characteristic</th><th scope="col">Value</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Participants</th><td data-heading="Value">38</td></tr>
+                    <tr><th scope="row">Daily loneliness observations</th><td data-heading="Value">856</td></tr>
+                    <tr><th scope="row">Maximum recorded observations per participant</th><td data-heading="Value">35</td></tr>
+                    <tr><th scope="row">Average recorded observations</th><td data-heading="Value">22.53</td></tr>
+                    <tr><th scope="row">Fixed-width temporal matrix positions</th><td data-heading="Value">1,330</td></tr>
+                    <tr><th scope="row">Unfilled temporal positions</th><td data-heading="Value">474</td></tr>
+                    <tr><th scope="row">Unfilled matrix percentage</th><td data-heading="Value">35.64%</td></tr>
+                    <tr><th scope="row">Regression target</th><td data-heading="Value">UCLA loneliness score</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Some participants contributed observations across nearly the entire recording period, while others had substantially shorter sequences.</p>
+              <div class="story-table">
+                <table id="recorded-days" aria-label="Recorded days by participant">
+                  <thead>
+                    <tr><th scope="col">Participant</th><th scope="col">Recorded days</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">P1</th><td data-heading="Recorded days">23</td></tr>
+                    <tr><th scope="row">P3</th><td data-heading="Recorded days">35</td></tr>
+                    <tr><th scope="row">P19</th><td data-heading="Recorded days">31</td></tr>
+                    <tr><th scope="row">P21</th><td data-heading="Recorded days">32</td></tr>
+                    <tr><th scope="row">P31</th><td data-heading="Recorded days">33</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="coverage-lab" hidden>
+                <figcaption>How much of a 35-position row is filled?</figcaption>
+                <p class="study-note">Select one of the five participants in the table. Each square represents a position in the ordered sequence. Calendar gaps disappear when the observations are packed together.</p>
+                <div class="study-options" id="coverage-choice" role="group" aria-label="Participant from the table"></div>
+                <div class="position-grid" aria-hidden="true"></div>
+                <div class="study-key"><span>Recorded</span><span>Unfilled</span></div>
+                <p class="study-result" id="coverage-result" role="status"></p>
+              </figure>
+              <p>The most important observation from this analysis was the difference between the number of recorded measurements and the number of independent training examples.</p>
+              <p><strong>Although I had 856 daily observations, I only had 38 participant-level UCLA scores.</strong></p>
+              <p>Each participant contributed multiple measurements associated with a single prediction target.</p>
+              <p>This meant I had to approach the project as a small-sample machine learning problem. Increasing the number of features without carefully controlling model complexity could easily introduce overfitting.</p>
+            </section>
+
+            <section id="pipeline">
+              <h3>Building the Data Processing Pipeline</h3>
+              <p>I organized the implementation into three main components.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Project modules">
+                  <thead>
+                    <tr><th scope="col">Module</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Loneliness_UCLA_temporal/tree/main/ema_analysis"><code>ema_analysis</code></a></th><td data-heading="Responsibility">Dataset auditing, daily aggregation, target merging and statistical analysis</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Loneliness_UCLA_temporal/tree/main/ema_daily_training"><code>ema_daily_training</code></a></th><td data-heading="Responsibility">Participant-level feature engineering and classification experiments</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Loneliness_UCLA_temporal/tree/main/temporal_regression"><code>temporal_regression</code></a></th><td data-heading="Responsibility">Temporal matrix construction, behavioral feature extraction and regression</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Separating these responsibilities allowed me to experiment with different representations without repeatedly processing the original survey files.</p>
+              <h4>System architecture</h4>
+              <figure class="story-flow">
+                <figcaption>From raw surveys to cross-validated estimates</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches">
+                    <div><span class="path-node">Raw EMA survey files</span><span class="path-node">Dataset auditing</span><span class="path-node">Daily loneliness aggregation</span></div>
+                    <div><span class="path-node">UCLA assessment scores</span></div>
+                  </div>
+                  <span class="path-node">Participant-level merging</span>
+                  <span class="path-node">Processed longitudinal dataset</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Statistical analysis</span></div>
+                    <div><span class="path-node">Classification experiments</span></div>
+                    <div><span class="path-node"><b>Temporal regression</b></span></div>
+                  </div>
+                </div>
+                <div class="path-chart">
+                  <span class="path-node"><b>Temporal regression</b>Three input representations</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Raw temporal matrix</span></div>
+                    <div><span class="path-node">Observation masks</span></div>
+                    <div><span class="path-node">Behavioral features</span></div>
+                  </div>
+                  <span class="path-node">XGBoost regression</span>
+                  <span class="path-node">Five-fold cross-validation</span>
+                  <span class="path-node">Predictions and evaluation reports</span>
+                </div>
+              </figure>
+              <p>The processed longitudinal dataset became the foundation for both the statistical analysis and the subsequent machine learning experiments.</p>
+            </section>
+
+            <section id="daily">
+              <h3>Converting Raw Survey Responses Into Daily Measurements</h3>
+              <p>Participants could provide multiple loneliness responses within the same day.</p>
+              <p>I needed a consistent daily representation before constructing participant-level sequences.</p>
+              <p>The preprocessing script identified the relevant EMA survey files, validated the required columns, converted dates and loneliness measurements into appropriate data types, and removed records containing invalid dates or loneliness values.</p>
+              <p>I then grouped the observations by participant and date.</p>
+              <p>The aggregation logic in my preprocessing pipeline followed this structure.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>daily_df = (
+    df.groupby([<span>"participant"</span>, <span>"date"</span>])
+    .agg(
+        daily_lonely_avg=(<span>"lonely"</span>, <span>"mean"</span>),
+        lonely_count=(<span>"lonely"</span>, <span>"count"</span>),
+        lonely_min=(<span>"lonely"</span>, <span>"min"</span>),
+        lonely_max=(<span>"lonely"</span>, <span>"max"</span>),
+        lonely_std=(<span>"lonely"</span>, <span>"std"</span>)
+    )
+    .reset_index()
+)</code></pre>
+              </div>
+              <p>This produced several measurements for each recorded day.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Daily aggregate columns">
+                  <thead>
+                    <tr><th scope="col">Generated feature</th><th scope="col">Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>daily_lonely_avg</code></th><td data-heading="Description">Average loneliness reported during the day</td></tr>
+                    <tr><th scope="row"><code>lonely_count</code></th><td data-heading="Description">Number of valid responses</td></tr>
+                    <tr><th scope="row"><code>lonely_min</code></th><td data-heading="Description">Lowest reported loneliness</td></tr>
+                    <tr><th scope="row"><code>lonely_max</code></th><td data-heading="Description">Highest reported loneliness</td></tr>
+                    <tr><th scope="row"><code>lonely_std</code></th><td data-heading="Description">Within-day variability</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I subsequently rounded the daily average to create the daily loneliness score used in the temporal experiments.</p>
+              <p>I also generated a binary daily label using a threshold greater than five.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="The label equals one for scores above five and zero otherwise"><mrow><msub><mi>L</mi><mi>t</mi></msub><mo>=</mo><mo>{</mo><mtable columnalign="left"><mtr><mtd><mn>1</mn></mtd><mtd><msub><mi>x</mi><mi>t</mi></msub><mo>&gt;</mo><mn>5</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><msub><mi>x</mi><mi>t</mi></msub><mo>≤</mo><mn>5</mn></mtd></mtr></mtable></mrow></math></div>
+              <p>This binary representation became particularly useful when engineering features related to the frequency and persistence of elevated loneliness.</p>
+              <p>The threshold was an experimental modeling decision and was used to support behavioral pattern extraction.</p>
+            </section>
+
+            <section id="correlations">
+              <h3>Investigating the Statistical Relationships</h3>
+              <p>Before introducing more complex temporal representations, I examined how individual statistical features related to UCLA loneliness scores.</p>
+              <p>This helped me understand which aspects of the daily measurements appeared most informative.</p>
+              <h4>Exploratory correlation analysis</h4>
+              <div class="story-table">
+                <table id="correlation-data" aria-label="Correlations with UCLA score">
+                  <thead>
+                    <tr><th scope="col">Behavioral feature</th><th scope="col">Correlation with UCLA score</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Mean daily loneliness</th><td data-heading="Correlation with UCLA score">0.5953<span class="correlation-scale" aria-hidden="true"><i style="left:50%;width:29.765%"></i></span></td></tr>
+                    <tr><th scope="row">High-loneliness day ratio</th><td data-heading="Correlation with UCLA score">0.4100<span class="correlation-scale" aria-hidden="true"><i style="left:50%;width:20.500%"></i></span></td></tr>
+                    <tr><th scope="row">Standard deviation</th><td data-heading="Correlation with UCLA score">0.2722<span class="correlation-scale" aria-hidden="true"><i style="left:50%;width:13.610%"></i></span></td></tr>
+                    <tr><th scope="row">Temporal trend</th><td data-heading="Correlation with UCLA score">0.0964<span class="correlation-scale" aria-hidden="true"><i style="left:50%;width:4.820%"></i></span></td></tr>
+                    <tr><th scope="row">Late-period minus early-period mean</th><td data-heading="Correlation with UCLA score">−0.0340<span class="correlation-scale" aria-hidden="true"><i style="left:48.3%;width:1.700%"></i></span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">The scale runs from −1 to +1. The center mark represents zero correlation.</p>
+              <p>Mean daily loneliness demonstrated the strongest observed linear relationship.</p>
+              <p>The proportion of elevated loneliness observations also showed a positive association with UCLA scores.</p>
+              <p>What caught my attention was the relatively weak relationship between the individual temporal progression features and the target.</p>
+              <p>The overall trend had a correlation of approximately 0.0964, while the difference between later and earlier observations had a correlation close to zero.</p>
+              <p>There were several possible explanations for this.</p>
+              <p>An individual could experience consistently elevated loneliness throughout the observation period without demonstrating an increasing trend.</p>
+              <p>Another individual could experience a considerable increase while maintaining a relatively low overall average.</p>
+              <p>A single trend measurement might therefore provide an incomplete description of the participant's experience.</p>
+              <p>I wanted to investigate whether these temporal characteristics could become more useful when combined within a nonlinear machine learning model.</p>
+            </section>
+
+            <section id="sequence">
+              <h3>Experiment 1 — Learning Directly From Temporal Sequences</h3>
+              <p>My first regression experiment preserved the individual daily loneliness measurements.</p>
+              <p>I constructed a participant-level temporal matrix in which each row represented one participant and each temporal column represented a recorded observation.</p>
+              <p>The implementation sorted each participant's measurements chronologically before assigning sequential observation positions.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>for</b> participant, group <b>in</b> df.groupby(<span>"participant"</span>):
+    group = group.sort_values(<span>"date"</span>).reset_index(drop=<b>True</b>)
+    <b>for</b> idx, score <b>in</b> enumerate(group[<span>"daily_loneliness_score"</span>]):
+        day_number = idx + 1
+        row[<span>f"day_{day_number}"</span>] = score</code></pre>
+              </div>
+              <p>This generated 35 possible temporal input features.</p>
+              <p class="study-aside">An important characteristic of this implementation is that observation positions follow the order of recorded responses. If a participant missed several calendar days, the next available observation occupied the next sequential position.</p>
+              <p>Consequently, <code>day_10</code> represented the tenth recorded day for that participant.</p>
+              <h4>Temporal matrix representation</h4>
+              <div class="story-table compact-table results-table">
+                <table aria-label="Observation positions in the temporal matrix">
+                  <thead>
+                    <tr><th scope="col">Participant</th><th scope="col">Observation 1</th><th scope="col">Observation 2</th><th scope="col">…</th><th scope="col">Observation 35</th><th scope="col">Target</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">P1</th><td data-heading="Observation 1"><math><msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>1</mn></mrow></msub></math></td><td data-heading="Observation 2"><math><msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub></math></td><td data-heading="…">…</td><td data-heading="Observation 35">NaN</td><td data-heading="Target"><math><msub><mi>y</mi><mrow><mn>1</mn></mrow></msub></math></td></tr>
+                    <tr><th scope="row">P3</th><td data-heading="Observation 1"><math><msub><mi>x</mi><mrow><mn>3</mn><mo>,</mo><mn>1</mn></mrow></msub></math></td><td data-heading="Observation 2"><math><msub><mi>x</mi><mrow><mn>3</mn><mo>,</mo><mn>2</mn></mrow></msub></math></td><td data-heading="…">…</td><td data-heading="Observation 35"><math><msub><mi>x</mi><mrow><mn>3</mn><mo>,</mo><mn>35</mn></mrow></msub></math></td><td data-heading="Target"><math><msub><mi>y</mi><mrow><mn>3</mn></mrow></msub></math></td></tr>
+                    <tr><th scope="row">P19</th><td data-heading="Observation 1"><math><msub><mi>x</mi><mrow><mn>19</mn><mo>,</mo><mn>1</mn></mrow></msub></math></td><td data-heading="Observation 2"><math><msub><mi>x</mi><mrow><mn>19</mn><mo>,</mo><mn>2</mn></mrow></msub></math></td><td data-heading="…">…</td><td data-heading="Observation 35">NaN</td><td data-heading="Target"><math><msub><mi>y</mi><mrow><mn>19</mn></mrow></msub></math></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The resulting matrix contained 38 participant rows and 38 total columns, including the participant identifier, UCLA score, classification label, and 35 temporal measurements.</p>
+              <p>Only the 35 temporal measurements were supplied to the regression model.</p>
+            </section>
+
+            <section id="xgboost">
+              <h3>Why I Chose XGBoost</h3>
+              <p>I used XGBoost because I wanted to investigate nonlinear relationships and interactions between daily observations while working with a relatively small tabular dataset.</p>
+              <p>XGBoost constructs an ensemble of decision trees, where successive trees contribute corrections to the existing predictions.</p>
+              <p>The final prediction can be expressed as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Prediction equals the sum of K tree predictions"><mrow><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>f</mi><mi>k</mi></msub><mo>(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>)</mo></mrow></math></div>
+              <p>where each <math><msub><mi>f</mi><mrow><mi>k</mi></mrow></msub></math> represents an individual decision tree.</p>
+              <p>The model also supports missing numerical values, which made it suitable for my initial temporal matrix experiment.</p>
+              <p>For the first experiment, I used the following configuration.</p>
+              <div class="story-table">
+                <table aria-label="Raw sequence model settings">
+                  <thead>
+                    <tr><th scope="col">Hyperparameter</th><th scope="col">Value</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Number of estimators</th><td data-heading="Value">300</td></tr>
+                    <tr><th scope="row">Maximum tree depth</th><td data-heading="Value">3</td></tr>
+                    <tr><th scope="row">Learning rate</th><td data-heading="Value">0.05</td></tr>
+                    <tr><th scope="row">Subsample</th><td data-heading="Value">0.8</td></tr>
+                    <tr><th scope="row">Column sampling</th><td data-heading="Value">0.8</td></tr>
+                    <tr><th scope="row">Random state</th><td data-heading="Value">42</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="validation">
+              <h3>Designing the Evaluation Strategy</h3>
+              <p>Because the dataset contained only 38 participants, a single train-test split could produce results heavily influenced by which participants happened to appear in the test set.</p>
+              <p>I used shuffled five-fold cross-validation to generate out-of-fold predictions.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>cv = KFold(
+    n_splits=5,
+    shuffle=<b>True</b>,
+    random_state=42
+)
+
+predictions = cross_val_predict(
+    model,
+    X,
+    y,
+    cv=cv
+)</code></pre>
+              </div>
+              <p>Each participant appeared in a validation fold once, while the remaining participants contributed to model training.</p>
+              <p>Since the regression datasets contained one row per participant, this approach kept an individual's observations together during evaluation.</p>
+              <figure class="story-flow">
+                <figcaption>One held-out estimate for each participant</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">38 participants</span>
+                  <span class="path-node">Shuffled five-fold split</span>
+                  <span class="path-node"><b>Fold 1 · Fold 2 · Fold 3 · Fold 4 · Fold 5</b>Each fold takes a turn in validation</span>
+                  <span class="path-node">Out-of-fold predictions</span>
+                  <span class="path-node">38 participant predictions</span>
+                  <span class="path-node">MAE, RMSE and R²</span>
+                </div>
+              </figure>
+              <p>I calculated the evaluation metrics across the combined out-of-fold predictions.</p>
+              <figure class="study-demo" id="fold-lab" hidden>
+                <figcaption>Follow one validation fold</figcaption>
+                <p class="study-note">Each mark represents one participant and all of their observations. Select a fold to see who contributes to training and how many held-out estimates it produces. The arrangement illustrates fold sizes.</p>
+                <div class="study-options" id="fold-choice" role="group" aria-label="Fold used for validation"><button type="button">Fold 1</button><button type="button">Fold 2</button><button type="button">Fold 3</button><button type="button">Fold 4</button><button type="button">Fold 5</button></div>
+                <div class="fold-grid" aria-hidden="true"></div>
+                <div class="study-key"><span>Training</span><span>Validation</span></div>
+                <div class="study-stats" id="fold-stats"></div>
+                <p class="study-result" id="fold-result" role="status"></p>
+              </figure>
+              <h4>Initial regression results</h4>
+              <div class="story-table">
+                <table aria-label="Raw sequence regression results">
+                  <thead>
+                    <tr><th scope="col">Metric</th><th scope="col">Result</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Mean Absolute Error</th><td data-heading="Result">5.0554</td></tr>
+                    <tr><th scope="row">Root Mean Squared Error</th><td data-heading="Result">5.8158</td></tr>
+                    <tr><th scope="row">R² score</th><td data-heading="Result">−0.2931</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The negative R² score indicated that the model's squared prediction error exceeded the reference error obtained using the overall mean of the observed targets.</p>
+              <p>The initial model had access to detailed temporal information, but its ability to generalize across participants was limited.</p>
+              <p>With 35 features and only 38 participants, I was asking the model to discover relationships across a relatively high-dimensional input space.</p>
+              <p>I decided to investigate whether the way I represented incomplete observation sequences contributed to this result.</p>
+            </section>
+
+            <section id="masks">
+              <h3>Experiment 2 — Teaching the Model Which Observations Were Available</h3>
+              <p>When I examined the temporal matrix, I found 474 unfilled measurement positions.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="474 out of 38 times 35 positions, or 35.64 percent"><mrow><mfrac><mrow><mn>474</mn></mrow><mrow><mn>38</mn><mo>×</mo><mn>35</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>=</mo><mn>35.64</mn><mo>%</mo></mrow></math></div>
+              <p>These positions resulted from participants contributing different numbers of recorded daily observations.</p>
+              <p>I wanted to provide the model with additional information about the completeness of each participant's sequence.</p>
+              <p>To accomplish this, I introduced observation masks alongside participant-specific mean imputation.</p>
+              <h4>Constructing the Observation Mask</h4>
+              <p>I created a binary feature for each temporal position indicating whether an original measurement existed.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>mask_df = df[day_columns].notna().astype(int)
+mask_df.columns = [
+    col + <span>"_observed"</span>
+    <b>for</b> col <b>in</b> day_columns
+]</code></pre>
+              </div>
+              <p>The mathematical representation was</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="The mask equals one for a recorded measurement and zero otherwise"><mrow><msub><mi>M</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mo>{</mo><mtable columnalign="left"><mtr><mtd><mn>1</mn></mtd><mtd><mtext>if a measurement exists</mtext></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mtext>otherwise</mtext></mtd></mtr></mtable></mrow></math></div>
+              <p>I then calculated each participant's mean loneliness score and used it to fill their unoccupied temporal positions.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>value_df = df[day_columns].copy()
+participant_means = value_df.mean(axis=1)
+
+<b>for</b> i <b>in</b> range(len(value_df)):
+    value_df.iloc[i] = value_df.iloc[i].fillna(
+        participant_means.iloc[i]
+    )</code></pre>
+              </div>
+              <p>Finally, I combined the imputed measurements with the observation masks.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>X = pd.concat([value_df, mask_df], axis=1)</code></pre>
+              </div>
+              <p>The resulting model input contained 70 features.</p>
+              <h4>Missing-data processing architecture</h4>
+              <figure class="story-flow">
+                <figcaption>Keeping the original observation indicators</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">35 temporal measurements</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Participant mean calculation</span><span class="path-node">Mean imputation</span><span class="path-node">35 completed measurements</span></div>
+                    <div><span class="path-node">Observation availability</span><span class="path-node">35 binary mask features</span></div>
+                  </div>
+                  <span class="path-node">Feature concatenation</span>
+                  <span class="path-node">70 input features</span>
+                  <span class="path-node">Regularized XGBoost</span>
+                  <span class="path-node">Cross-validated predictions</span>
+                </div>
+              </figure>
+              <p>The mask allowed the model to distinguish between actual recorded observations and values introduced through imputation.</p>
+              <p>Because the temporal matrix packed recorded observations sequentially, these masks primarily represented sequence length and observation completeness.</p>
+              <figure class="study-demo" id="mask-lab" hidden>
+                <figcaption>Which values did the participant report?</figcaption>
+                <p class="study-note">Use a shorter, fictional row of eight positions. Move the slider to change how many ratings are available. Watch what happens to the empty positions and the observation mask.</p>
+                <label class="range-label" for="recorded-count">Recorded observations<output for="recorded-count">5</output></label>
+                <input type="range" id="recorded-count" min="3" max="8" value="5" />
+                <div id="mask-rows"></div>
+                <div class="study-key"><span>Recorded value</span><span>Filled with mean</span></div>
+                <p class="study-result" id="mask-result" role="status"></p>
+              </figure>
+              <p>I also reduced model complexity and introduced stronger regularization.</p>
+              <div class="story-table">
+                <table aria-label="Masked sequence model settings">
+                  <thead>
+                    <tr><th scope="col">Hyperparameter</th><th scope="col">Value</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Number of estimators</th><td data-heading="Value">100</td></tr>
+                    <tr><th scope="row">Maximum tree depth</th><td data-heading="Value">2</td></tr>
+                    <tr><th scope="row">Learning rate</th><td data-heading="Value">0.03</td></tr>
+                    <tr><th scope="row">L1 regularization</th><td data-heading="Value">1.0</td></tr>
+                    <tr><th scope="row">L2 regularization</th><td data-heading="Value">5.0</td></tr>
+                    <tr><th scope="row">Subsample</th><td data-heading="Value">0.8</td></tr>
+                    <tr><th scope="row">Column sampling</th><td data-heading="Value">0.8</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Experimental results</h4>
+              <div class="story-table compact-table">
+                <table aria-label="Adding observation masks">
+                  <thead>
+                    <tr><th scope="col">Metric</th><th scope="col">Raw temporal model</th><th scope="col">Masked temporal model</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Input features</th><td data-heading="Raw temporal model">35</td><td data-heading="Masked temporal model">70</td></tr>
+                    <tr><th scope="row">MAE</th><td data-heading="Raw temporal model">5.0554</td><td data-heading="Masked temporal model">4.4263</td></tr>
+                    <tr><th scope="row">RMSE</th><td data-heading="Raw temporal model">5.8158</td><td data-heading="Masked temporal model">5.1006</td></tr>
+                    <tr><th scope="row">R²</th><td data-heading="Raw temporal model">−0.2931</td><td data-heading="Masked temporal model">0.0054</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The mean absolute error decreased by approximately 12.44%.</p>
+              <p>The R² score also improved from −0.2931 to 0.0054.</p>
+              <p>Although the error reduction was encouraging, the model still explained very little of the variation in UCLA scores.</p>
+              <p>There was another important consideration. I had changed the missing-data representation, imputation strategy, model complexity, and regularization simultaneously.</p>
+              <p class="study-aside">The results therefore represented the combined effect of those changes. A controlled ablation study would be necessary to isolate the individual contribution of the observation masks.</p>
+            </section>
+
+            <section id="behavior">
+              <h3>Experiment 3 — Representing Behavior Through Temporal Feature Engineering</h3>
+              <p>The third experiment was the part of the project I found most interesting.</p>
+              <p>The previous models required XGBoost to discover meaningful relationships between individual observation positions.</p>
+              <p>I wanted to investigate whether I could represent those relationships explicitly through features describing intensity, variability, persistence, and progression.</p>
+              <p>I developed a behavioral feature extraction pipeline that transformed each participant's sequence into 17 numerical predictors.</p>
+              <p>This reduced the dimensionality while preserving several characteristics of the original longitudinal measurements.</p>
+              <h4>1. Measuring overall loneliness intensity</h4>
+              <p>I began with statistical features describing each participant's overall experience.</p>
+              <p>These included the mean, median, standard deviation, minimum, maximum, and range.</p>
+              <p>The mean provided a measure of typical loneliness, while the median reduced the influence of individually extreme observations.</p>
+              <p>The range and standard deviation provided complementary descriptions of variability.</p>
+              <h4>2. Dividing the observation sequence into temporal periods</h4>
+              <p>I divided each participant's chronologically ordered observations into three approximately equal sections.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>early, middle, late = np.array_split(scores, 3)
+
+early_mean = np.mean(early)
+middle_mean = np.mean(middle)
+late_mean = np.mean(late)</code></pre>
+              </div>
+              <p>This produced three features representing different portions of the observation sequence.</p>
+              <figure class="story-flow">
+                <figcaption>Dividing the recorded sequence into thirds</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Chronological loneliness observations</span>
+                  <span class="path-node">Split into three periods</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Early observations</span><span class="path-node">Early mean</span></div>
+                    <div><span class="path-node">Middle observations</span><span class="path-node">Middle mean</span></div>
+                    <div><span class="path-node">Late observations</span><span class="path-node">Late mean</span></div>
+                  </div>
+                  <span class="path-node">Late minus early</span>
+                </div>
+              </figure>
+              <p>The early and late means also allowed me to calculate an overall difference.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Change equals late mean minus early mean"><mrow><mi>Δ</mi><mi>L</mi><mo>=</mo><msub><mi>μ</mi><mtext>late</mtext></msub><mo>−</mo><msub><mi>μ</mi><mtext>early</mtext></msub></mrow></math></div>
+              <p>A positive value indicated that the average reported loneliness was higher during the later observations.</p>
+              <p>A negative value indicated a decrease.</p>
+              <p>Because the periods were based on observation counts, participants with different recording frequencies could have periods spanning different amounts of calendar time.</p>
+              <h4>3. Measuring the direction of change</h4>
+              <p>I calculated a linear trend across each participant's recorded observations.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>x = np.arange(len(scores))
+slope = np.polyfit(x, scores, 1)[0]</code></pre>
+              </div>
+              <p>The fitted relationship can be expressed as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Linear trend with intercept, slope and residual"><mrow><msub><mi>L</mi><mi>t</mi></msub><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mi>t</mi><mo>+</mo><msub><mi>ϵ</mi><mi>t</mi></msub></mrow></math></div>
+              <p>The slope coefficient <math><msub><mi>β</mi><mrow><mn>1</mn></mrow></msub></math> represented the direction and magnitude of change per recorded observation.</p>
+              <p>This gave me a compact representation of whether loneliness generally increased or decreased throughout the available sequence.</p>
+              <h4>4. Measuring persistence</h4>
+              <p>I wanted to distinguish between isolated elevated observations and repeated elevated experiences.</p>
+              <p>Using the binary daily loneliness labels, I calculated three additional features.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Measuring persistence">
+                  <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Interpretation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>high_loneliness_ratio</code></th><td data-heading="Interpretation">Proportion of elevated loneliness observations</td></tr>
+                    <tr><th scope="row"><code>longest_high_streak</code></th><td data-heading="Interpretation">Longest uninterrupted run of elevated recorded observations</td></tr>
+                    <tr><th scope="row"><code>number_of_high_streaks</code></th><td data-heading="Interpretation">Number of separate elevated runs</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The high-loneliness ratio was calculated as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Share of observations with a score above five"><mrow><msub><mi>R</mi><mtext>high</mtext></msub><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>𝟙</mi><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>&gt;</mo><mn>5</mn><mo>)</mo></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></math></div>
+              <p>The streak measurements provided information about how those elevated observations were distributed.</p>
+              <p>Two participants could have an identical high-loneliness ratio while demonstrating very different patterns of persistence.</p>
+              <p>This distinction was one of the main reasons I wanted to explore behavioral feature engineering.</p>
+              <h4>5. Measuring change between observations</h4>
+              <p>I also examined the differences between successive recorded loneliness measurements.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>daily_changes = np.diff(scores)
+mean_daily_change = np.mean(
+    np.abs(daily_changes)
+)
+
+std_daily_change = np.std(daily_changes)</code></pre>
+              </div>
+              <p>The mean absolute change captured the typical magnitude of fluctuation.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Mean absolute change between successive observations"><mrow><mtext>Mean Absolute Change</mtext><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>2</mn></mrow><mi>n</mi></munderover><mo stretchy="false">|</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">|</mo></mrow></math></div>
+              <p>This measurement allowed me to distinguish relatively stable sequences from sequences containing frequent changes.</p>
+              <p>Because the implementation operated on consecutive recorded observations, the time between two measurements could vary.</p>
+            </section>
+
+            <section id="predictors">
+              <h3>The Complete Behavioral Feature Set</h3>
+              <p>The final feature engineering pipeline produced the following 17 predictors.</p>
+              <figure class="study-demo" id="feature-lab" hidden>
+                <figcaption>Build a set of behavioral features</figcaption>
+                <p class="study-note">Choose a starting pattern and edit any of its twelve fictional ratings. Each period contains four recorded observations. The table below updates all 17 predictors.</p>
+                <div class="study-options" id="feature-choice" role="group" aria-label="Starting pattern"><button type="button">Clustered</button><button type="button">Alternating</button><button type="button">Rising</button><button type="button">Steady</button></div>
+                <div class="period-strip"><span>Early</span><span>Middle</span><span>Late</span></div>
+                <div id="rating-bars" role="group" aria-label="Select an observation to edit"></div>
+                <div class="study-options" id="step-rating"><button type="button" aria-label="Previous observation">← Previous</button><button type="button" aria-label="Next observation">Next →</button></div>
+                <label class="range-label" for="rating"><span id="rating-label">Rating</span><output for="rating"></output></label>
+                <input type="range" id="rating" min="1" max="10" value="5" />
+                <div class="study-stats" id="feature-stats"></div>
+                <p class="study-result" id="feature-result" role="status"></p>
+                <p class="study-note">The example uses population standard deviations and counts scores above 5 as elevated. It calculates features only. No UCLA score is inferred.</p>
+              </figure>
+              <div class="story-table compact-table text-table">
+                <table id="feature-data" aria-label="The 17 behavioral predictors">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Feature</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Central tendency</th><td data-heading="Feature"><code>mean_loneliness</code></td><td data-heading="Purpose">Average loneliness</td></tr>
+                    <tr><th scope="row">Central tendency</th><td data-heading="Feature"><code>median_loneliness</code></td><td data-heading="Purpose">Typical reported value</td></tr>
+                    <tr><th scope="row">Variability</th><td data-heading="Feature"><code>std_loneliness</code></td><td data-heading="Purpose">Overall variation</td></tr>
+                    <tr><th scope="row">Intensity</th><td data-heading="Feature"><code>min_loneliness</code></td><td data-heading="Purpose">Lowest reported value</td></tr>
+                    <tr><th scope="row">Intensity</th><td data-heading="Feature"><code>max_loneliness</code></td><td data-heading="Purpose">Highest reported value</td></tr>
+                    <tr><th scope="row">Variability</th><td data-heading="Feature"><code>range_loneliness</code></td><td data-heading="Purpose">Difference between extremes</td></tr>
+                    <tr><th scope="row">Temporal</th><td data-heading="Feature"><code>early_mean</code></td><td data-heading="Purpose">Early-period intensity</td></tr>
+                    <tr><th scope="row">Temporal</th><td data-heading="Feature"><code>middle_mean</code></td><td data-heading="Purpose">Middle-period intensity</td></tr>
+                    <tr><th scope="row">Temporal</th><td data-heading="Feature"><code>late_mean</code></td><td data-heading="Purpose">Late-period intensity</td></tr>
+                    <tr><th scope="row">Progression</th><td data-heading="Feature"><code>late_minus_early</code></td><td data-heading="Purpose">Overall change</td></tr>
+                    <tr><th scope="row">Progression</th><td data-heading="Feature"><code>trend_slope</code></td><td data-heading="Purpose">Direction of change</td></tr>
+                    <tr><th scope="row">Frequency</th><td data-heading="Feature"><code>high_loneliness_ratio</code></td><td data-heading="Purpose">Frequency of elevated observations</td></tr>
+                    <tr><th scope="row">Persistence</th><td data-heading="Feature"><code>longest_high_streak</code></td><td data-heading="Purpose">Maximum consecutive elevated observations</td></tr>
+                    <tr><th scope="row">Persistence</th><td data-heading="Feature"><code>number_of_high_streaks</code></td><td data-heading="Purpose">Number of elevated runs</td></tr>
+                    <tr><th scope="row">Fluctuation</th><td data-heading="Feature"><code>mean_daily_change</code></td><td data-heading="Purpose">Average absolute change</td></tr>
+                    <tr><th scope="row">Fluctuation</th><td data-heading="Feature"><code>std_daily_change</code></td><td data-heading="Purpose">Variability of changes</td></tr>
+                    <tr><th scope="row">Participation</th><td data-heading="Feature"><code>days_recorded</code></td><td data-heading="Purpose">Number of recorded days</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The resulting dataset contained 20 columns in total, including the participant identifier, UCLA score, and classification label.</p>
+              <p>I explicitly excluded those three columns when constructing the regression input.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>DROP_COLUMNS = [
+    <span>"participant"</span>,
+    <span>"ucla_score"</span>,
+    <span>"loneliness_label"</span>
+]
+
+FEATURES = [
+    col <b>for</b> col <b>in</b> df.columns
+    <b>if</b> col <b>not</b> <b>in</b> DROP_COLUMNS
+]
+
+X = df[FEATURES]
+y = df[<span>"ucla_score"</span>]</code></pre>
+              </div>
+              <p class="study-aside">Excluding the classification label was particularly important because it was derived from the UCLA assessment itself. Including it as a predictor would introduce target leakage.</p>
+            </section>
+
+            <section id="training">
+              <h3>Training the Behavioral Regression Model</h3>
+              <p>For the final experiment, I retained shallow decision trees and increased L2 regularization.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>model = XGBRegressor(
+    n_estimators=150,
+    max_depth=2,
+    learning_rate=0.03,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    reg_alpha=1.0,
+    reg_lambda=8.0,
+    random_state=42
+)</code></pre>
+              </div>
+              <p>The shallow trees limited the complexity of individual decision rules.</p>
+              <p>The regularization parameters penalized unnecessary model complexity, which was particularly relevant given the small number of participants.</p>
+              <p>I evaluated this model using the same shuffled five-fold cross-validation configuration.</p>
+              <h4>Final regression performance</h4>
+              <div class="story-table">
+                <table aria-label="Behavioral model performance">
+                  <thead>
+                    <tr><th scope="col">Evaluation metric</th><th scope="col">Result</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Participants</th><td data-heading="Result">38</td></tr>
+                    <tr><th scope="row">Input features</th><td data-heading="Result">17</td></tr>
+                    <tr><th scope="row">Mean Absolute Error</th><td data-heading="Result">4.1213</td></tr>
+                    <tr><th scope="row">Root Mean Squared Error</th><td data-heading="Result">4.9032</td></tr>
+                    <tr><th scope="row">R² score</th><td data-heading="Result">0.0809</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This configuration produced the lowest recorded prediction error among the three temporal regression experiments.</p>
+            </section>
+
+            <section id="results">
+              <h3>Comparing the Three Experimental Approaches</h3>
+              <p>The progression across the experiments provided a useful perspective on how the representation and model configuration influenced predictive performance.</p>
+              <h4>Model configuration comparison</h4>
+              <div class="story-table compact-table results-table">
+                <table id="config-data" aria-label="Regression model settings">
+                  <thead>
+                    <tr><th scope="col">Configuration</th><th scope="col">Raw temporal</th><th scope="col">Temporal with masks</th><th scope="col">Behavioral features</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Input features</th><td data-heading="Raw temporal">35</td><td data-heading="Temporal with masks">70</td><td data-heading="Behavioral features">17</td></tr>
+                    <tr><th scope="row">Estimators</th><td data-heading="Raw temporal">300</td><td data-heading="Temporal with masks">100</td><td data-heading="Behavioral features">150</td></tr>
+                    <tr><th scope="row">Maximum depth</th><td data-heading="Raw temporal">3</td><td data-heading="Temporal with masks">2</td><td data-heading="Behavioral features">2</td></tr>
+                    <tr><th scope="row">Learning rate</th><td data-heading="Raw temporal">0.05</td><td data-heading="Temporal with masks">0.03</td><td data-heading="Behavioral features">0.03</td></tr>
+                    <tr><th scope="row">L1 regularization</th><td data-heading="Raw temporal">Default</td><td data-heading="Temporal with masks">1.0</td><td data-heading="Behavioral features">1.0</td></tr>
+                    <tr><th scope="row">L2 regularization</th><td data-heading="Raw temporal">Default</td><td data-heading="Temporal with masks">5.0</td><td data-heading="Behavioral features">8.0</td></tr>
+                    <tr><th scope="row">Cross-validation folds</th><td data-heading="Raw temporal">5</td><td data-heading="Temporal with masks">5</td><td data-heading="Behavioral features">5</td></tr>
+                    <tr><th scope="row">Random seed</th><td data-heading="Raw temporal">42</td><td data-heading="Temporal with masks">42</td><td data-heading="Behavioral features">42</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Predictive performance</h4>
+              <div class="story-table compact-table results-table">
+                <table id="model-data" aria-label="Cross-validated regression results">
+                  <thead>
+                    <tr><th scope="col">Experiment</th><th scope="col">MAE ↓</th><th scope="col">RMSE ↓</th><th scope="col">R² ↑</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Raw temporal sequence</th><td data-heading="MAE ↓">5.0554</td><td data-heading="RMSE ↓">5.8158</td><td data-heading="R² ↑">−0.2931</td></tr>
+                    <tr><th scope="row">Temporal sequence with masks</th><td data-heading="MAE ↓">4.4263</td><td data-heading="RMSE ↓">5.1006</td><td data-heading="R² ↑">0.0054</td></tr>
+                    <tr><th scope="row">Temporal behavioral features</th><td data-heading="MAE ↓">4.1213</td><td data-heading="RMSE ↓">4.9032</td><td data-heading="R² ↑">0.0809</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="model-lab" hidden>
+                <figcaption>How did the three models compare?</figcaption>
+                <div class="study-options" id="metric-choice" role="group" aria-label="Comparison metric"><button type="button">MAE</button><button type="button">RMSE</button><button type="button">R²</button><button type="button">Inputs</button></div>
+                <p class="study-note" id="metric-note"></p>
+                <div class="study-bars" id="model-bars"></div>
+                <p class="study-result" id="model-result" role="status"></p>
+                <nav class="study-links" aria-label="Related results"><a href="#individual-lab">Check individual errors</a><a href="#limitations">Read the limitations</a></nav>
+              </figure>
+              <p>The behavioral feature model reduced mean absolute error by approximately 18.48% compared with the initial temporal model.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Reduction in MAE relative to the raw sequence model"><mrow><mtext>MAE Reduction</mtext><mo>=</mo><mfrac><mrow><mn>5.0554</mn><mo>−</mo><mn>4.1213</mn></mrow><mrow><mn>5.0554</mn></mrow></mfrac><mo>×</mo><mn>100</mn></mrow></math></div>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Equals 18.48 percent"><mrow><mo>=</mo><mn>18.48</mn><mo>%</mo></mrow></math></div>
+              <p>The RMSE also decreased by approximately 15.69%.</p>
+              <div class="story-table compact-table">
+                <table aria-label="MAE reductions between configurations">
+                  <thead>
+                    <tr><th scope="col">Comparison</th><th scope="col">MAE reduction</th><th scope="col">Relative improvement</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Raw temporal → Observation masks</th><td data-heading="MAE reduction">0.6291</td><td data-heading="Relative improvement">12.44%</td></tr>
+                    <tr><th scope="row">Observation masks → Behavioral features</th><td data-heading="MAE reduction">0.3050</td><td data-heading="Relative improvement">6.89%</td></tr>
+                    <tr><th scope="row">Raw temporal → Behavioral features</th><td data-heading="MAE reduction">0.9341</td><td data-heading="Relative improvement">18.48%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The final model achieved these results using 17 input features, compared with the 70 features used in the observation-mask experiment.</p>
+              <p>That represented a reduction of approximately 75.71% in input dimensionality.</p>
+            </section>
+
+            <section id="errors">
+              <h3>Looking Beyond Aggregate Model Performance</h3>
+              <p>An improvement in average prediction error does not necessarily mean that most participants benefited from the new model.</p>
+              <p>A small number of substantially improved predictions could influence the overall result.</p>
+              <p>I examined the saved out-of-fold predictions across all three experiments to investigate this possibility.</p>
+              <p>The prediction files contained the same 38 participants in the same order with matching UCLA target scores, allowing me to compare individual absolute errors.</p>
+              <div class="story-table compact-table">
+                <table id="benefit-data" aria-label="Participant-level comparisons">
+                  <thead>
+                    <tr><th scope="col">Participant-level comparison</th><th scope="col">Improved predictions</th><th scope="col">Percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Behavioral model versus raw temporal model</th><td data-heading="Improved predictions">25 of 38</td><td data-heading="Percentage">65.79%</td></tr>
+                    <tr><th scope="row">Behavioral model versus masked temporal model</th><td data-heading="Improved predictions">23 of 38</td><td data-heading="Percentage">60.53%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The behavioral model produced lower absolute errors for approximately two-thirds of participants compared with the original temporal model.</p>
+              <p>However, its largest individual absolute error remained approximately 10.94 UCLA score points.</p>
+              <div class="story-table">
+                <table id="max-errors" aria-label="Largest individual prediction errors">
+                  <thead>
+                    <tr><th scope="col">Model</th><th scope="col">Maximum absolute error</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Raw temporal</th><td data-heading="Maximum absolute error">10.72</td></tr>
+                    <tr><th scope="row">Temporal with masks</th><td data-heading="Maximum absolute error">10.50</td></tr>
+                    <tr><th scope="row">Behavioral features</th><td data-heading="Maximum absolute error">10.94</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="individual-lab" hidden>
+                <figcaption>Whose prediction error got smaller?</figcaption>
+                <p class="study-note">Compare the behavioral model with either earlier model. Each dot counts one participant. The dots are grouped by outcome and carry no individual identifiers.</p>
+                <div class="study-options" id="reference-choice" role="group" aria-label="Comparison model"><button type="button">Against raw sequences</button><button type="button">Against masked sequences</button></div>
+                <div id="participant-dots" aria-hidden="true"></div>
+                <div class="study-key"><span>Lower error</span><span>No reduction</span></div>
+                <div class="study-stats" id="benefit-stats"></div>
+                <p class="study-result" id="benefit-result" role="status"></p>
+              </figure>
+              <p>This was an important reminder that improving average prediction performance can still leave substantial errors for individual participants.</p>
+              <p>Further residual analysis would help investigate which participant characteristics were associated with these larger errors.</p>
+            </section>
+
+            <section id="importance">
+              <h3>Understanding What the Model Learned</h3>
+              <p>One of my objectives was to understand which characteristics of the daily loneliness sequences contributed most to the regression model.</p>
+              <p>After generating the cross-validated predictions, I fitted the behavioral model on the complete feature dataset and extracted XGBoost's feature importance values.</p>
+              <h4>Feature importance ranking</h4>
+              <div class="story-table results-table">
+                <table id="importance-data" aria-label="Feature importance in the full model">
+                  <thead>
+                    <tr><th scope="col">Rank</th><th scope="col">Feature</th><th scope="col">Importance</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">1</th><td data-heading="Feature">Early-period mean</td><td data-heading="Importance">17.03%<span class="data-bar" style="--share: 85.15%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">2</th><td data-heading="Feature">Middle-period mean</td><td data-heading="Importance">9.90%<span class="data-bar" style="--share: 49.50%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Feature">Median loneliness</td><td data-heading="Importance">9.65%<span class="data-bar" style="--share: 48.25%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">4</th><td data-heading="Feature">Number of high-loneliness streaks</td><td data-heading="Importance">7.36%<span class="data-bar" style="--share: 36.80%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">5</th><td data-heading="Feature">Mean loneliness</td><td data-heading="Importance">7.06%<span class="data-bar" style="--share: 35.30%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">6</th><td data-heading="Feature">Mean absolute change</td><td data-heading="Importance">6.41%<span class="data-bar" style="--share: 32.05%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">7</th><td data-heading="Feature">Standard deviation of loneliness</td><td data-heading="Importance">6.29%<span class="data-bar" style="--share: 31.45%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">8</th><td data-heading="Feature">Standard deviation of changes</td><td data-heading="Importance">5.49%<span class="data-bar" style="--share: 27.45%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">9</th><td data-heading="Feature">Recorded days</td><td data-heading="Importance">4.89%<span class="data-bar" style="--share: 24.45%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">10</th><td data-heading="Feature">Longest high-loneliness streak</td><td data-heading="Importance">4.51%<span class="data-bar" style="--share: 22.55%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">11</th><td data-heading="Feature">Temporal trend</td><td data-heading="Importance">4.47%<span class="data-bar" style="--share: 22.35%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">12</th><td data-heading="Feature">Maximum loneliness</td><td data-heading="Importance">4.25%<span class="data-bar" style="--share: 21.25%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">13</th><td data-heading="Feature">Late minus early mean</td><td data-heading="Importance">4.00%<span class="data-bar" style="--share: 20.00%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">14</th><td data-heading="Feature">High-loneliness ratio</td><td data-heading="Importance">3.89%<span class="data-bar" style="--share: 19.45%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">15</th><td data-heading="Feature">Minimum loneliness</td><td data-heading="Importance">3.46%<span class="data-bar" style="--share: 17.30%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">16</th><td data-heading="Feature">Loneliness range</td><td data-heading="Importance">1.34%<span class="data-bar" style="--share: 6.70%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">17</th><td data-heading="Feature">Late-period mean</td><td data-heading="Importance">0.00%<span class="data-bar" style="--share: 0.00%" aria-hidden="true"></span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="story-note">Bars use a common scale from 0% to 20% importance in the fitted model.</p>
+              <p>Several findings stood out to me.</p>
+              <h4>Early observations received the highest importance</h4>
+              <p>The early-period mean received approximately 17.03% of the total feature importance.</p>
+              <p>The middle-period mean was the second most influential feature.</p>
+              <p>This suggested that the model frequently found useful predictive information within the earlier portions of the recorded sequences.</p>
+              <p>It raised an interesting question about whether shorter observation windows could provide sufficient information for estimating UCLA scores.</p>
+              <p>That would require a separate experiment restricting the available observations before feature extraction.</p>
+              <h4>Persistence contributed to the model</h4>
+              <p>The number of high-loneliness streaks ranked fourth, ahead of overall mean loneliness.</p>
+              <p>I found this particularly interesting because it was one of the features specifically designed to capture the distribution of elevated loneliness across observations.</p>
+              <p>Its ranking provided motivation to investigate persistence and recurrence more closely in future experiments.</p>
+              <h4>The late-period mean received zero importance</h4>
+              <p>The final fitted model assigned no importance to the late-period mean.</p>
+              <p>This could reflect redundancy with other features, the limited participant population, or the decision rules selected by the model.</p>
+              <p>It would be premature to conclude that later loneliness experiences have no relationship with overall loneliness.</p>
+              <p class="study-aside">Feature importance describes how a fitted model used the available information. Establishing consistent behavioral relationships requires additional validation across different samples.</p>
+            </section>
+
+            <section id="variance">
+              <h3>What the R² Score Told Me</h3>
+              <p>The final model achieved an R² score of 0.0809.</p>
+              <p>Although this was an improvement over the initial negative R², it also highlighted the limitations of the current approach.</p>
+              <p>The coefficient of determination is calculated as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="R squared equals one minus residual sum of squares divided by total sum of squares"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mrow><msub><mo>∑</mo><mi>i</mi></msub><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math></div>
+              <p>Under the recorded evaluation, the behavioral model explained approximately 8.09% of the observed variation in UCLA scores.</p>
+              <p>A considerable proportion of the differences between participants remained unexplained.</p>
+              <p>There are several possible reasons for this.</p>
+              <p>Daily loneliness measurements capture one dimension of an individual's reported experience. Other potentially relevant factors could include social relationships, living circumstances, emotional well-being, interpersonal interactions, and the timing of the questionnaire.</p>
+              <p>These variables were outside the feature set used in the temporal regression experiments.</p>
+              <p>The results encouraged me to think more carefully about the distinction between identifying informative behavioral patterns and achieving reliable individual-level predictions.</p>
+            </section>
+
+            <section id="limitations">
+              <h3>Challenges and Limitations</h3>
+              <h4>Working With a Small Participant Population</h4>
+              <p>The biggest limitation was the availability of only 38 independent participants.</p>
+              <p>Even the final model contained 17 predictors, which was considerable relative to the number of available training examples.</p>
+              <p>Although regularization and cross-validation helped manage model complexity and evaluation, they could not compensate fully for the limited participant population.</p>
+              <h4>Handling Irregular Observation Intervals</h4>
+              <p>The temporal sequences preserved chronological order but compressed the intervals between recorded observations.</p>
+              <p>For example, two consecutive entries could represent consecutive calendar days or measurements separated by several unrecorded days.</p>
+              <p>This affected the interpretation of trend slopes, observation-to-observation changes, and streak-based measurements.</p>
+              <p>A future implementation could preserve actual elapsed time and explicitly represent gaps between observations.</p>
+              <h4>Separating Feature Engineering From Model Tuning</h4>
+              <p>The three experiments used different feature representations and XGBoost configurations.</p>
+              <p>Consequently, the improvement in prediction performance could reflect a combination of feature engineering, regularization, tree depth, learning rate, and the number of estimators.</p>
+              <p>A controlled experiment using identical hyperparameters would provide stronger evidence about the contribution of each representation.</p>
+              <h4>Establishing Temporal Validity</h4>
+              <p>The current implementation estimates participant-level UCLA scores using the available longitudinal measurements.</p>
+              <p class="study-aside">The timing of those measurements relative to the UCLA assessment determines whether the system can support a prospective prediction task.</p>
+              <p>To investigate future loneliness prediction, I would establish a specific observation cutoff and restrict every input feature to information available before the target assessment.</p>
+            </section>
+
+            <section id="future">
+              <h3>What I Would Explore Next</h3>
+              <h4>Establishing Stronger Statistical Baselines</h4>
+              <p>One of my next experiments would involve comparing XGBoost against simpler regression models using identical validation folds.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Proposed comparison models">
+                  <thead>
+                    <tr><th scope="col">Proposed model</th><th scope="col">Research objective</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Dummy Regressor</th><td data-heading="Research objective">Establish a training-fold mean or median baseline</td></tr>
+                    <tr><th scope="row">Linear Regression</th><td data-heading="Research objective">Measure the contribution of linear relationships</td></tr>
+                    <tr><th scope="row">Ridge Regression</th><td data-heading="Research objective">Control correlated feature coefficients</td></tr>
+                    <tr><th scope="row">Elastic Net</th><td data-heading="Research objective">Investigate regularization and feature selection</td></tr>
+                    <tr><th scope="row">Random Forest</th><td data-heading="Research objective">Compare bagging with gradient boosting</td></tr>
+                    <tr><th scope="row">XGBoost</th><td data-heading="Research objective">Evaluate nonlinear interactions</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I would also include a model trained exclusively on mean daily loneliness.</p>
+              <p>Given its observed correlation with UCLA scores, this would help quantify the additional value provided by the temporal behavioral features.</p>
+              <h4>Investigating Shorter Observation Windows</h4>
+              <p>The importance assigned to early-period measurements motivated another research question.</p>
+              <p class="story-question">How many recorded observations are necessary before a useful estimate becomes possible?</p>
+              <p>I would investigate this by training separate models using progressively larger observation windows.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed comparison of observation windows</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Longitudinal EMA dataset</span>
+                  <span class="path-node">Observation cutoffs</span>
+                  <span class="path-node"><b>3 observations · 7 observations</b>14 observations · 21 observations<br>Full sequence</span>
+                  <span class="path-node">Feature extraction</span>
+                  <span class="path-node">Consistent validation folds</span>
+                  <span class="path-node">Performance comparison</span>
+                </div>
+              </figure>
+              <p>This would help determine whether collecting additional observations consistently improves predictive performance.</p>
+              <h4>Introducing Explainable AI</h4>
+              <p>The current feature importance analysis provides a global view of how the model uses its predictors.</p>
+              <p>I would extend this analysis using SHAP values to investigate individual predictions.</p>
+              <p>This could help me examine the following questions.</p>
+              <ul>
+                <li>How does early-period loneliness influence an individual prediction?</li>
+                <li>Do longer elevated loneliness streaks increase estimated UCLA scores?</li>
+                <li>How does variability interact with average loneliness?</li>
+                <li>Which features contribute to the largest prediction errors?</li>
+              </ul>
+              <p>I would also investigate the stability of these explanations through repeated validation and participant-level resampling.</p>
+              <h4>Exploring Sequence-Based Neural Networks</h4>
+              <p>With a larger participant population, I would be interested in evaluating models designed specifically for sequential data.</p>
+              <p>Potential architectures include LSTMs, GRUs, temporal convolutional networks, and attention-based sequence models.</p>
+              <p>These architectures could learn representations directly from longitudinal observations.</p>
+              <p>The current dataset would make training such models particularly vulnerable to overfitting. Expanding the participant population would be an important prerequisite for that investigation.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I Learned</h3>
+              <p>This project changed how I think about feature engineering in longitudinal machine learning.</p>
+              <p>The original temporal matrix preserved detailed information about individual observations, yet the resulting model struggled to generalize.</p>
+              <p>Representing observation availability improved the recorded prediction performance.</p>
+              <p>Engineering features around intensity, persistence, variability, and progression produced the lowest average prediction error while substantially reducing the number of model inputs.</p>
+              <p>I also learned how important it is to understand what a temporal measurement actually represents.</p>
+              <p>A sequence of recorded observations, a sequence of consecutive calendar days, and a sequence of equally spaced measurements are three different data representations. Each can lead to different interpretations of the same mathematical operation.</p>
+              <p>This distinction becomes especially important when working with behavioral data, where missing observations and irregular participation are common.</p>
+              <p>Perhaps the most valuable lesson was learning to evaluate a machine learning experiment beyond its headline improvement.</p>
+              <p>An 18.48% reduction in prediction error was encouraging. Understanding why the remaining error existed, which participants benefited, and how much variation remained unexplained provided a more complete picture of the research.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Conclusion</h3>
+              <p class="story-question">Can the way an individual experiences loneliness provide information about their overall loneliness assessment?</p>
+              <p>My experiments suggest that temporal intensity, variability, and persistence contain information worth investigating alongside conventional statistical measurements.</p>
+              <p>Across 856 daily observations from 38 participants, I evaluated three machine learning configurations using participant-level five-fold cross-validation.</p>
+              <p>The behavioral feature configuration achieved the lowest recorded MAE of 4.1213, reduced average prediction error by 18.48% relative to the original temporal model, and produced smaller individual prediction errors for 25 of the 38 participants.</p>
+              <p>The modest R² score also demonstrated how much remained unexplained by daily loneliness measurements alone.</p>
+              <p>What continues to interest me is the possibility of understanding loneliness through the patterns that emerge across everyday experiences.</p>
+              <p>How frequently loneliness occurs, how long elevated experiences persist, how rapidly they change, and when they appear within an observation period may each contribute different information.</p>
+              <p>Exploring those relationships through computational methods is an area of research I would like to continue developing.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a Glance</h3>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Project summary">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project</th><td data-heading="Details">Temporal Prediction of UCLA Loneliness Scores</td></tr>
+                    <tr><th scope="row">Domain</th><td data-heading="Details">Machine Learning, Behavioral Data Science, Computational Mental Health</td></tr>
+                    <tr><th scope="row">Language</th><td data-heading="Details">Python</td></tr>
+                    <tr><th scope="row">Libraries</th><td data-heading="Details">Pandas, NumPy, Scikit-learn, XGBoost</td></tr>
+                    <tr><th scope="row">Dataset</th><td data-heading="Details">Longitudinal EMA loneliness measurements and UCLA assessments</td></tr>
+                    <tr><th scope="row">Participants</th><td data-heading="Details">38</td></tr>
+                    <tr><th scope="row">Daily observations</th><td data-heading="Details">856</td></tr>
+                    <tr><th scope="row">Maximum sequence length</th><td data-heading="Details">35 observations</td></tr>
+                    <tr><th scope="row">Model architecture</th><td data-heading="Details">Gradient-boosted decision trees</td></tr>
+                    <tr><th scope="row">Experimental configurations</th><td data-heading="Details">3</td></tr>
+                    <tr><th scope="row">Engineered behavioral features</th><td data-heading="Details">17</td></tr>
+                    <tr><th scope="row">Validation strategy</th><td data-heading="Details">Shuffled five-fold cross-validation</td></tr>
+                    <tr><th scope="row">Evaluation metrics</th><td data-heading="Details">MAE, RMSE, R²</td></tr>
+                    <tr><th scope="row">Best MAE</th><td data-heading="Details">4.1213</td></tr>
+                    <tr><th scope="row">Best RMSE</th><td data-heading="Details">4.9032</td></tr>
+                    <tr><th scope="row">Best R²</th><td data-heading="Details">0.0809</td></tr>
+                    <tr><th scope="row">MAE improvement</th><td data-heading="Details">18.48%</td></tr>
+                    <tr><th scope="row">Participants with improved predictions</th><td data-heading="Details">65.79% versus the raw temporal model</td></tr>
+                    <tr><th scope="row">Research status</th><td data-heading="Details">Exploratory machine learning research</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer" id="source">
+              <h3>Source Code</h3>
+              <p><a href="https://github.com/baloog/Loneliness_UCLA_temporal">View the complete project on GitHub</a></p>
+              <h4>Implementation references</h4>
+              <ul>
+                <li><a href="https://github.com/baloog/Loneliness_UCLA_temporal/blob/main/ema_analysis/build_daily_loneliness_dataset.py">Daily EMA Data Preprocessing</a></li>
+                <li><a href="https://github.com/baloog/Loneliness_UCLA_temporal/blob/main/temporal_regression/build_participant_temporal_matrix.py">Temporal Matrix Construction</a></li>
+                <li><a href="https://github.com/baloog/Loneliness_UCLA_temporal/blob/main/temporal_regression/build_temporal_behavior_features.py">Temporal Behavioral Feature Engineering</a></li>
+                <li><a href="https://github.com/baloog/Loneliness_UCLA_temporal/blob/main/temporal_regression/xgboost_temporal_regression.py">Raw Temporal Regression</a></li>
+                <li><a href="https://github.com/baloog/Loneliness_UCLA_temporal/blob/main/temporal_regression/xgboost_temporal_with_mask.py">Missingness Mask Regression</a></li>
+                <li><a href="https://github.com/baloog/Loneliness_UCLA_temporal/blob/main/temporal_regression/xgboost_temporal_behavior_regression.py">Behavioral Feature Regression</a></li>
+                <li><a href="https://github.com/baloog/Loneliness_UCLA_temporal#experimental-results">Experimental Results</a></li>
+              </ul>
+
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/Loneliness_UCLA_temporal">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

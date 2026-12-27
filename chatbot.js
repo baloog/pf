@@ -68,7 +68,25 @@
       keywords: ['thoracic progression', 'longitudinal', 'disease progression', 'mimic-cxr', 'mimic cxr', 'changes between x-rays', 'what changed between two x-rays'],
       answer:
         "I trained ResNet-18 to identify eight findings in chest X-rays. It achieved a <strong>test macro AUROC of 0.7944</strong>. Tracking changes was harder. Across 2,201 test patients, the best F1-score for detecting when a finding resolved was <strong>0.404 for pleural effusion</strong>, using report labels as the reference. <a href=\"projects/thoracic-progression.html#article\">Read the project article &rarr;</a>",
-      related: ['proj-chestxray', 'proj-heart'],
+      related: ['proj-thoracic-unified', 'proj-chestxray', 'proj-heart'],
+      verified: true
+    },
+    {
+      id: 'proj-thoracic-unified',
+      label: 'What does the unified thoracic benchmark evaluate?',
+      keywords: ['thorasic unified', 'thorasic_unified', 'unified thoracic', 'thoracic unified project', 'unified thoracic disease', 'resolution agreement', 'endpoint averaging', 'can a chest x-ray model detect disease', 'unified thoracic disease classification', 'thorassic_unified', 'thorassic unified', 'thoracic unified', 'thoracic benchmark', 'unified benchmark', 'progression benchmarking', 'beyond disease detection', 'unified deep learning framework', 'radiology report agreement', '55 benchmark checks', '18,547 prediction records'],
+      answer:
+        "I compared three chest X-ray projects using 18,547 prediction records. The eight-finding model achieved a macro AUROC of 0.7944 for detection. When I checked whether changes agreed with report-derived improvement, mean resolution F1 was 0.2263. <a href=\"projects/thoracic-unified.html#article\">Read the article &rarr;</a>, <a href=\"projects/thoracic-unified.html#endpoint-lab\">try the progression rule &rarr;</a> or <a href=\"https://github.com/baloog/Thorassic_Unified#readme\">open the README &rarr;</a>",
+      related: ['proj-thoracic', 'proj-pneumonia', 'proj-chestxray'],
+      verified: true
+    },
+    {
+      id: 'proj-pneumonia',
+      label: 'How did you track pneumonia progression?',
+      keywords: ['pneumonia', 'pneumonia model', 'pneumonia score', 'pneumonia analysis', 'pneumonia grad-cam', 'pneumonia x-ray', 'longitudinanl pneumonia', '88.94%', 'pneumonia progression', 'longitudinal pneumonia', 'pneumonia-longitudinal-xray-analysis', 'pneumonia project', 'pneumonia classifier', 'pneumonia tracking', 'beyond single-scan diagnosis', '98.66%'],
+      answer:
+        "I used ResNet-18 to score 5,856 chest X-rays. Accuracy peaked at 98.66% on validation and reached 88.94% on the separate test set. I grouped scans by filename and compared first and last scores. The dataset lacked verified follow-up labels to confirm recovery. <a href=\"projects/pneumonia-longitudinal.html#article\">Read the article &rarr;</a> or <a href=\"projects/pneumonia-longitudinal.html#scan-viewer\">compare the Grad-CAM images &rarr;</a>",
+      related: ['proj-thoracic', 'proj-thoracic-unified'],
       verified: true
     },
     {
@@ -86,7 +104,16 @@
       keywords: ['loneliness', 'loneliness project', 'loneliness prediction', 'loneliness_prediction', 'loneliness model', 'project4lonely', 'ucla loneliness', 'oura ring'],
       answer:
         "Vignesh combined AWARE smartphone events and Oura Ring measurements from 33 participants to classify self-reported UCLA loneliness scores below 54 or at least 54. That cutoff was specific to the experiment. XGBoost led four models with <strong>79.52% mean accuracy and 0.8556 ROC-AUC</strong> in stratified five-fold cross-validation. <a href=\"projects/project4lonely.html#article\">Read the article &rarr;</a> or <a href=\"projects/project4lonely.html#model-lab\">compare all four models &rarr;</a>",
-      related: ['proj-lonely-mt', 'proj-heart'],
+      related: ['proj-ucla-temporal', 'proj-lonely-mt', 'proj-heart'],
+      verified: true
+    },
+    {
+      id: 'proj-ucla-temporal',
+      label: 'Can daily loneliness patterns predict UCLA scores?',
+      keywords: ['temporal loneliness project', 'temporal prediction of ucla', 'temporal ucla', 'daily experiences of loneliness', 'daily loneliness', 'daily loneliness prediction', 'long-term loneliness', 'loneliness_ucla_temporal', 'ucla temporal', 'temporal loneliness', 'temporal prediction', 'temporal regression', 'loneliness regression', 'ucla score', 'ucla loneliness score', 'ucla loneliness scores', 'daily ema', 'ema observations', 'ema ratings', 'behavioral feature engineering', 'missingness mask', '18.48%'],
+      answer:
+        "I compared three XGBoost models using 856 daily observations from 38 participants. With 17 behavioral features, mean absolute error fell from 5.06 to 4.12 UCLA points. Errors were smaller for 25 of 38 participants, though the model explained only 8.09% of the variation in scores. <a href=\"projects/ucla-temporal.html#article\">Read the study &rarr;</a> or <a href=\"projects/ucla-temporal.html#model-lab\">compare the models &rarr;</a>",
+      related: ['proj-lonely', 'proj-lonely-mt'],
       verified: true
     },
     {
@@ -139,7 +166,7 @@
       label: 'What projects have you built?',
       keywords: ['project', 'projects', 'built', 'portfolio', 'work'],
       answer:
-        "I’ve built nine featured projects. Five focus on healthcare ML, covering chest X-ray classification, disease progression, heart disease prediction, loneliness prediction, and multi-task mental health modeling. The others include an LLM time-series benchmark, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
+        "I’ve built twelve featured projects. Eight focus on healthcare ML, covering chest X-ray classification, thoracic disease progression, unified thoracic benchmarking, pneumonia progression, heart disease prediction, loneliness classification, UCLA score prediction from daily ratings, and multi-task mental health modeling. The others include an LLM time-series benchmark, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
       related: ['proj-chestxray', 'proj-lonely', 'skills'],
       verified: true
     },

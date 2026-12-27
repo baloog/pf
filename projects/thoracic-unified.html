@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Can a Chest X-Ray Model Detect Disease and Understand How It Changes Over Time? | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="Building a unified medical imaging research pipeline to benchmark three deep learning projects, evaluate eight thoracic abnormalities, and investigate the relationship between image classification and longitudinal disease progression." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="thoracic-unified.css" />
+    <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="thoracic-unified.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#project-main">Skip to project content</a>
+    <main id="project-main">
+      <section class="hero reveal-on-scroll">
+        <div class="hero-image-layer" aria-hidden="true">
+          <img class="hero-image" src="../assets/banner/thoracic-unified.png" alt="Illustration of sequential chest X-rays and progression graphs" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <div class="image-placeholder" aria-hidden="true">Project banner unavailable</div>
+        </div>
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+          <p class="eyebrow">Project Detail</p>
+          <h1 class="hero__title">Unified Thoracic Disease Classification and Longitudinal Progression Benchmarking</h1>
+          <p class="hero__headline">
+            <span>3 deep learning projects</span>
+            <span>18,547 prediction records</span>
+            <span>55 benchmark checks</span>
+          </p>
+        </div>
+      </section>
+      <article class="section section--soft xray-story unified-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Medical AI / Longitudinal Benchmarking</span>
+          <h2 id="article-title">Can a Chest X-Ray Model Detect Disease and Understand How It Changes Over Time?</h2>
+          <a class="research-link" href="https://github.com/baloog/Thorassic_Unified#readme">Read the benchmark README</a>
+          <p class="story-deck">Building a unified medical imaging research pipeline to benchmark three deep learning projects, evaluate eight thoracic abnormalities, and investigate the relationship between image classification and longitudinal disease progression.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#overview">Research question</a></li>
+                <li><a href="#research-projects">Three projects</a></li>
+                <li><a href="#architecture">Unified pipeline</a></li>
+                <li><a href="#project-a">A · Four classes</a></li>
+                <li><a href="#errors">Classification errors</a></li>
+                <li><a href="#project-b">B · Pneumonia</a></li>
+                <li><a href="#trajectories">Patient trajectories</a></li>
+                <li><a href="#project-c">C · Eight findings</a></li>
+                <li><a href="#classification">Per-finding AUROC</a></li>
+                <li><a href="#studies">Images to studies</a></li>
+                <li><a href="#progression">Progression rule</a></li>
+                <li><a href="#averaging">Two-study effect</a></li>
+                <li><a href="#reports">Report transitions</a></li>
+                <li><a href="#matching">Matching outcomes</a></li>
+                <li><a href="#agreement">Resolution agreement</a></li>
+                <li><a href="#reproduction">305 versus 490</a></li>
+                <li><a href="#verification">Benchmark checks</a></li>
+                <li><a href="#checks">Verification results</a></li>
+                <li><a href="#implementation">Code and outputs</a></li>
+                <li><a href="#future">Next experiments</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#conclusion">Conclusion</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+                <li><a href="#source">Source code</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+
+          <div class="story-copy">
+            <div id="overview">
+              <h3>The Question That Connected Three Research Projects</h3>
+              <p>Over the course of my research in medical imaging, I developed several deep learning models to analyze chest X-rays.</p>
+              <p>Each project addressed a slightly different problem.</p>
+              <p>In <a href="chest-xray-pipeline.html#article">one project</a>, I investigated whether a convolutional neural network could distinguish between COVID-19, normal radiographs, lung opacity, and viral pneumonia.</p>
+              <p>In another, I focused on pneumonia classification and explored whether changes in predicted probabilities could describe a patient's progression across multiple examinations.</p>
+              <p>I subsequently expanded my research to the MIMIC-CXR-JPG dataset, where I investigated eight thoracic abnormalities, multi-label classification, and longitudinal disease progression.</p>
+              <p>Each project produced its own trained models, prediction files, evaluation metrics, preprocessing scripts, and experimental results.</p>
+              <p>As these projects grew, I encountered a different engineering problem.</p>
+              <p class="story-question">How could I establish a reliable experimental foundation that allowed me to reproduce previous results, investigate inconsistencies, and measure whether future improvements were actually meaningful?</p>
+              <p>I wanted to answer several questions.</p>
+              <ul>
+                <li>Could I reproduce my previous classification results from existing model outputs?</li>
+                <li>Could I establish consistent benchmarks across different medical imaging tasks?</li>
+                <li>How reliably could image-level predictions describe disease progression?</li>
+                <li>Would model-derived changes agree with observations extracted from radiology reports?</li>
+                <li>Could I identify inconsistencies in the underlying data before introducing more complex architectures?</li>
+              </ul>
+              <p>These questions led me to build a unified chest X-ray research pipeline that brought together three previously developed projects within a common evaluation and verification framework.</p>
+              <p>One of the most interesting findings emerged when I compared the model's ability to identify abnormalities with its ability to recognize changes in those abnormalities over time.</p>
+              <p><strong>The multi-label classifier achieved a macro AUROC of 0.7944, while its mean agreement F1-score for disease resolution was approximately 0.2263.</strong></p>
+              <p>These metrics evaluate different tasks, but the results highlighted an important research challenge.</p>
+              <p class="study-aside">Recognizing an abnormality within an individual radiograph and understanding how that abnormality evolves across examinations require different kinds of evidence.</p>
+              <figure class="study-demo" id="project-lab" hidden>
+                <figcaption>Where the 18,547 predictions came from</figcaption>
+                <p class="study-note">Select a project to see which records it contributed and what the evaluation measured.</p>
+                <div class="study-options" id="project-choice" role="group" aria-label="View project"><button type="button">A · Four classes</button><button type="button">B · Pneumonia</button><button type="button">C · Eight findings</button></div>
+                <div class="record-strip" aria-hidden="true"></div>
+                <div class="record-counts"></div>
+                <div class="project-readout" role="status"></div>
+                <nav class="study-links" aria-label="Explore the benchmark"><a id="open-project" href="#project-a">Read Project A</a><a href="#endpoint-lab">Try the progression rule</a><a href="#finding-lab">Compare findings</a></nav>
+              </figure>
+            </div>
+
+            <section id="research-projects">
+              <h3>Bringing Three Independent Projects Together</h3>
+              <p>The three projects represented different stages of my work in medical image analysis.</p>
+              <p>Each introduced additional complexity in the prediction task, dataset structure, and evaluation methodology.</p>
+              <div class="story-table compact-table results-table">
+                <table id="project-comparison" aria-label="Research objectives and data across projects">
+                  <thead>
+                    <tr><th scope="col">Characteristic</th><th scope="col">Project A</th><th scope="col">Project B</th><th scope="col">Project C</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Research focus</th><td data-heading="Project A">Multi-class classification</td><td data-heading="Project B">Pneumonia detection</td><td data-heading="Project C">Multi-label thoracic analysis</td></tr>
+                    <tr><th scope="row">Prediction type</th><td data-heading="Project A">Four-class</td><td data-heading="Project B">Binary</td><td data-heading="Project C">Eight-label</td></tr>
+                    <tr><th scope="row">Primary input</th><td data-heading="Project A">Chest X-rays and lung masks</td><td data-heading="Project B">Chest X-rays</td><td data-heading="Project C">MIMIC-CXR-JPG radiographs</td></tr>
+                    <tr><th scope="row">Primary evaluation</th><td data-heading="Project A">Accuracy and macro F1</td><td data-heading="Project B">Accuracy and AUROC</td><td data-heading="Project C">Per-disease AUROC</td></tr>
+                    <tr><th scope="row">Longitudinal analysis</th><td data-heading="Project A">No</td><td data-heading="Project B">Yes</td><td data-heading="Project C">Yes</td></tr>
+                    <tr><th scope="row">Report agreement analysis</th><td data-heading="Project A">No</td><td data-heading="Project B">No</td><td data-heading="Project C">Yes</td></tr>
+                    <tr><th scope="row">Main research objective</th><td data-heading="Project A">Disease differentiation</td><td data-heading="Project B">Detection and trajectory analysis</td><td data-heading="Project C">Disease-specific progression</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The objective of the unified pipeline was to preserve the individual research questions while standardizing how their results were processed, evaluated, and verified.</p>
+              <p>I retained the existing trained models and their respective output representations.</p>
+              <p>The integration happened at the evaluation, artifact management, and research reporting layers.</p>
+            </section>
+
+            <section id="architecture">
+              <h3>Designing the Unified Research Architecture</h3>
+              <p>One of my priorities was avoiding unnecessary retraining.</p>
+              <p>Training a medical imaging model can require substantial computational resources, particularly when working with large collections of radiographs. Many evaluation experiments can be conducted directly from existing prediction probabilities, labels, and metadata.</p>
+              <p>I designed the unified pipeline around these saved artifacts.</p>
+              <figure class="story-flow">
+                <figcaption>Three sources, one evaluation pipeline</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches path-three">
+                    <div><span class="path-node"><b>Project A</b>Four-class checkpoint</span><span class="path-node">Validation inference</span></div>
+                    <div><span class="path-node"><b>Project B</b>Pneumonia predictions</span><span class="path-node">Patient scan sequences</span></div>
+                    <div><span class="path-node"><b>Project C</b>Multi-label probabilities</span><span class="path-node">Study metadata and labels</span><span class="path-node">Report-derived progression</span></div>
+                  </div>
+                  <span class="path-node">Artifact consolidation</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Metric recomputation</span></div>
+                    <div><span class="path-node">Longitudinal analysis</span></div>
+                    <div><span class="path-node">Agreement evaluation</span></div>
+                  </div>
+                  <span class="path-node">Benchmark verification</span>
+                  <span class="path-node">Consolidated research outputs</span>
+                  <span class="path-node">Reports and visualizations</span>
+                </div>
+              </figure>
+              <p>I divided the implementation into five major components.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Components of the unified pipeline">
+                  <thead>
+                    <tr><th scope="col">Component</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Configuration</th><td data-heading="Responsibility">Centralized paths, model settings and benchmark targets</td></tr>
+                    <tr><th scope="row">Consolidation</th><td data-heading="Responsibility">Collection and organization of existing experimental artifacts</td></tr>
+                    <tr><th scope="row">Recomputation</th><td data-heading="Responsibility">Independent calculation of evaluation metrics and trajectories</td></tr>
+                    <tr><th scope="row">Verification</th><td data-heading="Responsibility">Comparison against recorded reference benchmarks</td></tr>
+                    <tr><th scope="row">Reporting</th><td data-heading="Responsibility">Machine-readable results, research summaries and visualizations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This structure allowed me to investigate individual parts of the pipeline without rerunning every preceding experiment.</p>
+              <p>For example, I could modify a disease progression threshold and evaluate its effect using previously generated image probabilities.</p>
+              <p>That separation became particularly useful when investigating inconsistencies in the longitudinal labels.</p>
+            </section>
+
+            <section id="project-a">
+              <h3>Project A — Establishing a Multi-Class Classification Baseline</h3>
+              <p>My first research component involved a four-class chest X-ray classification model.</p>
+              <p>The model distinguished between four radiographic categories.</p>
+              <div class="story-table text-table">
+                <table aria-label="Four-class label mapping">
+                  <thead>
+                    <tr><th scope="col">Class index</th><th scope="col">Category</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">0</th><td data-heading="Category">COVID-19</td></tr>
+                    <tr><th scope="row">1</th><td data-heading="Category">Normal</td></tr>
+                    <tr><th scope="row">2</th><td data-heading="Category">Lung Opacity</td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Category">Viral Pneumonia</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This experiment used a ResNet-18 architecture with lung-mask preprocessing.</p>
+              <p>The masks allowed me to restrict the image presented to the classifier to the designated lung regions and investigate classification using that representation.</p>
+              <h4>Preparing the Image Input</h4>
+              <p>The preprocessing pipeline applied the lung mask before image normalization.</p>
+              <p>Conceptually, the operation can be represented as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="The masked image is the element-wise product of the original image and its lung mask"><mrow><msub><mi>I</mi><mtext>masked</mtext></msub><mo>=</mo><msub><mi>I</mi><mtext>original</mtext></msub><mo>⊙</mo><mi>M</mi></mrow></math></div>
+              <p>where <math><mrow><msub><mi>I</mi><mtext>original</mtext></msub></mrow></math> represents the original radiograph, <math><mrow><mi>M</mi></mrow></math> represents the corresponding lung mask, and <math><mrow><mo>⊙</mo></mrow></math> represents element-wise multiplication.</p>
+              <figure class="story-flow">
+                <figcaption>From lung mask to predicted class</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches">
+                    <div><span class="path-node">Original chest X-ray</span></div>
+                    <div><span class="path-node">Lung segmentation mask</span></div>
+                  </div>
+                  <span class="path-node">Image and mask multiplication</span>
+                  <span class="path-node">Masked radiograph</span>
+                  <span class="path-node">Normalization</span>
+                  <span class="path-node">ResNet-18</span>
+                  <span class="path-node">Four output logits</span>
+                  <span class="path-node">Softmax probabilities</span>
+                  <span class="path-node">Predicted class</span>
+                </div>
+              </figure>
+              <p>Since the four categories were treated as mutually exclusive, the classification probabilities could be represented using Softmax.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Softmax probability for class k"><mrow><mi>P</mi><mo>(</mo><mi>y</mi><mo>=</mo><mi>k</mi><mo>∣</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>k</mi></msub></mrow></msup></mrow><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mn>4</mn></mrow></munderover><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>j</mi></msub></mrow></msup></mrow></mfrac></mrow></math></div>
+              <p>The predicted class was selected from the highest resulting probability.</p>
+              <h4>Reconstructing the Validation Baseline</h4>
+              <p>An interesting engineering challenge in this project was that I had an existing trained checkpoint without the complete saved prediction artifacts required by the unified pipeline.</p>
+              <p>I addressed this by implementing a dedicated baseline establishment script.</p>
+              <p>The script reconstructed the model architecture, loaded the existing checkpoint, recreated a deterministic validation split, and generated the predictions required for evaluation.</p>
+              <p>One detail that mattered was the ordering of image files before splitting the dataset.</p>
+              <p>A fixed random seed alone cannot guarantee identical partitions when the initial ordering of files changes.</p>
+              <p>Sorting the input file collection made the reconstructed split reproducible under the same configuration.</p>
+              <p>This became the first established validation baseline within the unified framework.</p>
+              <h4>Classification results</h4>
+              <div class="story-table">
+                <table id="project-a-data" aria-label="Project A reconstructed validation results">
+                  <thead>
+                    <tr><th scope="col">Evaluation metric</th><th scope="col">Result</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Validation images</th><td data-heading="Result">4,233</td></tr>
+                    <tr><th scope="row">Correct predictions</th><td data-heading="Result">3,921</td></tr>
+                    <tr><th scope="row">Incorrect predictions</th><td data-heading="Result">312</td></tr>
+                    <tr><th scope="row">Validation accuracy</th><td data-heading="Result">92.63%</td></tr>
+                    <tr><th scope="row">Macro precision</th><td data-heading="Result">93.66%</td></tr>
+                    <tr><th scope="row">Macro recall</th><td data-heading="Result">91.77%</td></tr>
+                    <tr><th scope="row">Macro F1-score</th><td data-heading="Result">92.57%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Class-specific performance</h4>
+              <div class="story-table compact-table results-table">
+                <table aria-label="Per-class performance on validation images">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-score</th><th scope="col">Support</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">COVID-19</th><td data-heading="Precision">0.8823</td><td data-heading="Recall">0.9433</td><td data-heading="F1-score">0.9118</td><td data-heading="Support">723</td></tr>
+                    <tr><th scope="row">Normal</th><td data-heading="Precision">0.9230</td><td data-heading="Recall">0.9642</td><td data-heading="F1-score">0.9431</td><td data-heading="Support">2,038</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td data-heading="Precision">0.9493</td><td data-heading="Recall">0.8562</td><td data-heading="F1-score">0.9003</td><td data-heading="Support">1,203</td></tr>
+                    <tr><th scope="row">Viral Pneumonia</th><td data-heading="Precision">0.9919</td><td data-heading="Recall">0.9071</td><td data-heading="F1-score">0.9476</td><td data-heading="Support">269</td></tr>
+                    <tr><th scope="row">Macro average</th><td data-heading="Precision">0.9366</td><td data-heading="Recall">0.9177</td><td data-heading="F1-score">0.9257</td><td data-heading="Support">4,233</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These results established a reference for subsequent experiments. Because the evaluation used a reconstructed validation partition, I treat these measurements as validation results. <a class="story-ref" href="https://github.com/baloog/Thorassic_Unified/blob/main/scripts/establish_project_a_baseline.py">GitHub</a></p>
+            </section>
+
+            <section id="errors">
+              <h3>Understanding the Classification Errors</h3>
+              <p>The confusion matrix provided considerably more information about the model's behavior than the overall accuracy.</p>
+              <div class="story-table compact-table results-table">
+                <table id="matrix-data" aria-label="Validation confusion matrix by actual and predicted class">
+                  <thead>
+                    <tr><th scope="col">Actual / Predicted</th><th scope="col">COVID-19</th><th scope="col">Normal</th><th scope="col">Lung Opacity</th><th scope="col">Viral Pneumonia</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">COVID-19</th><td data-heading="COVID-19">682</td><td data-heading="Normal">32</td><td data-heading="Lung Opacity">8</td><td data-heading="Viral Pneumonia">1</td></tr>
+                    <tr><th scope="row">Normal</th><td data-heading="COVID-19">27</td><td data-heading="Normal">1,965</td><td data-heading="Lung Opacity">45</td><td data-heading="Viral Pneumonia">1</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td data-heading="COVID-19">64</td><td data-heading="Normal">109</td><td data-heading="Lung Opacity">1,030</td><td data-heading="Viral Pneumonia">0</td></tr>
+                    <tr><th scope="row">Viral Pneumonia</th><td data-heading="COVID-19">0</td><td data-heading="Normal">23</td><td data-heading="Lung Opacity">2</td><td data-heading="Viral Pneumonia">244</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="matrix-lab" hidden>
+                <figcaption>Where did the classifier make mistakes?</figcaption>
+                <p class="study-note">Choose an actual class to see how the model labeled those images. The bars show the fraction of that row in each predicted class.</p>
+                <div class="study-options" id="actual-choice" role="group" aria-label="Actual class"></div>
+                <div class="study-bars" id="class-bars"></div>
+                <div class="study-stats" id="class-stats"></div>
+                <p class="study-result" id="class-result" role="status"></p>
+              </figure>
+              <p>Lung opacity represented the largest source of classification errors.</p>
+              <p>Of the 312 incorrectly classified images, 173 belonged to the lung opacity category.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="173 of 312 incorrect predictions equals 55.45 percent"><mrow><mfrac><mrow><mn>173</mn></mrow><mrow><mn>312</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>=</mo><mn>55.45</mn><mo>%</mo></mrow></math></div>
+              <p>More than half of all classification errors originated from a category representing approximately 28.42% of the validation dataset.</p>
+              <p>I found this more informative than the overall accuracy because it identified a specific direction for further experimentation.</p>
+              <p>Improving lung opacity recognition could potentially have a substantial effect on overall model performance.</p>
+              <p>I would investigate those errors through image-level inspection, class-specific explainability analysis, and examination of the dataset labeling conventions.</p>
+            </section>
+
+            <section id="project-b">
+              <h3>Project B — Moving From Pneumonia Detection to Patient Trajectories</h3>
+              <p>My second research component focused on binary pneumonia classification.</p>
+              <p>The prediction task involved distinguishing between normal radiographs and radiographs labeled as pneumonia.</p>
+              <p>The saved prediction dataset contained 5,856 records, including 624 test images.</p>
+              <h4>Binary classification performance</h4>
+              <div class="story-table">
+                <table id="project-b-data" aria-label="Pneumonia classification results">
+                  <thead>
+                    <tr><th scope="col">Evaluation metric</th><th scope="col">Result</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Total prediction records</th><td data-heading="Result">5,856</td></tr>
+                    <tr><th scope="row">Test images</th><td data-heading="Result">624</td></tr>
+                    <tr><th scope="row">Test accuracy</th><td data-heading="Result">88.94%</td></tr>
+                    <tr><th scope="row">Test AUROC</th><td data-heading="Result">0.9854</td></tr>
+                    <tr><th scope="row">Macro F1-score</th><td data-heading="Result">0.8732</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Class-specific performance</h4>
+              <div class="story-table compact-table results-table">
+                <table aria-label="Performance by binary class">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-score</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Normal</th><td data-heading="Precision">0.9940</td><td data-heading="Recall">0.7094</td><td data-heading="F1-score">0.8279</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td data-heading="Precision">0.8512</td><td data-heading="Recall">0.9974</td><td data-heading="F1-score">0.9185</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The difference between the AUROC and classification accuracy was particularly interesting.</p>
+              <p>An AUROC of 0.9854 indicated strong discrimination between the two categories within the test dataset.</p>
+              <p>However, the normal-class recall was approximately 70.94%, while pneumonia recall reached 99.74%.</p>
+              <p>This suggested that the selected classification threshold produced substantially different error characteristics for the two classes.</p>
+              <p>A future threshold optimization experiment could investigate alternative trade-offs using a separate validation dataset.</p>
+            </section>
+
+            <section id="trajectories">
+              <h3>Investigating Changes Across Multiple Scans</h3>
+              <p>The next question was whether changes in pneumonia prediction probabilities could provide a useful description of a patient's trajectory.</p>
+              <p>I grouped the available prediction records by patient identifier and ordered their examinations using the recorded scan order.</p>
+              <p>For each patient with multiple scans, I calculated the difference between their final and initial pneumonia probabilities.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Change in pneumonia probability from first scan to last"><mrow><mi>Δ</mi><mi>P</mi><mo>=</mo><msub><mi>P</mi><mtext>last</mtext></msub><mo>−</mo><msub><mi>P</mi><mtext>first</mtext></msub></mrow></math></div>
+              <p>I used a probability change threshold of 0.15.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Pneumonia probability change rules">
+                  <thead>
+                    <tr><th scope="col">Probability change</th><th scope="col">Model-derived trajectory</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><math><mrow><mi>Δ</mi><mi>P</mi><mo>≤</mo><mo>−</mo><mn>0.15</mn></mrow></math></th><td data-heading="Model-derived trajectory">Improved</td></tr>
+                    <tr><th scope="row"><math><mrow><mi>Δ</mi><mi>P</mi><mo>≥</mo><mn>0.15</mn></mrow></math></th><td data-heading="Model-derived trajectory">Worsened</td></tr>
+                    <tr><th scope="row"><math><mrow><mo>−</mo><mn>0.15</mn><mo>&lt;</mo><mi>Δ</mi><mi>P</mi><mo>&lt;</mo><mn>0.15</mn></mrow></math></th><td data-heading="Model-derived trajectory">Stable or uncertain</td></tr>
+                    <tr><th scope="row">One available scan</th><td data-heading="Model-derived trajectory">Single scan</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The following simplified implementation illustrates the decision logic.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code><b>def</b> classify_trajectory(num_scans, p_first, p_last):
+    <b>if</b> num_scans &lt; 2:
+        <b>return</b> <span>"Single Scan"</span>
+
+    delta = p_last - p_first
+
+    <b>if</b> delta &lt;= -0.15:
+        <b>return</b> <span>"Improved"</span>
+    <b>if</b> delta &gt;= 0.15:
+        <b>return</b> <span>"Worsened"</span>
+    <b>return</b> <span>"Stable or Uncertain"</span></code></pre>
+              </div>
+              <p class="study-aside">The trajectory categories describe changes in model probabilities. Establishing whether those changes correspond to actual clinical improvement would require independent longitudinal reference assessments.</p>
+              <figure class="study-demo" id="trajectory-lab" hidden>
+                <figcaption>What does a change of 0.15 look like?</figcaption>
+                <p class="study-note">Try illustrative pneumonia probabilities. Project B compares the first and last scans directly.</p>
+                <div class="study-options" id="scan-choice" role="group" aria-label="Number of available scans"><button type="button">Two scans</button><button type="button">Single scan</button></div>
+                <div class="benchmark-range"><label class="range-label" for="scan-first">First scan<output for="scan-first"></output></label><input type="range" id="scan-first" min="0" max="100" value="70" /></div>
+                <div class="benchmark-range"><label class="range-label" for="scan-last">Last scan<output for="scan-last"></output></label><input type="range" id="scan-last" min="0" max="100" value="55" /></div>
+                <div class="delta-scale" id="direct-scale" aria-hidden="true"></div>
+                <p class="study-result" id="trajectory-result" role="status"></p>
+                <a class="benchmark-jump" href="#endpoint-lab">See how Project C averages the endpoint</a>
+              </figure>
+              <h4>Patient trajectory results</h4>
+              <div class="story-table">
+                <table id="trajectory-data" aria-label="Patient counts by pneumonia trajectory">
+                  <thead>
+                    <tr><th scope="col">Trajectory</th><th scope="col">Patients</th><th scope="col">Percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Single Scan</th><td data-heading="Patients">1,751</td><td data-heading="Percentage">56.83%</td></tr>
+                    <tr><th scope="row">Stable or Uncertain</th><td data-heading="Patients">1,314</td><td data-heading="Percentage">42.65%</td></tr>
+                    <tr><th scope="row">Improved</th><td data-heading="Patients">11</td><td data-heading="Percentage">0.36%</td></tr>
+                    <tr><th scope="row">Worsened</th><td data-heading="Patients">5</td><td data-heading="Percentage">0.16%</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Patients">3,081</td><td data-heading="Percentage">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Of the 3,081 patients, only 1,330 had multiple recorded scans.</p>
+              <p>Among those patients, 16 crossed the selected probability change threshold in either direction.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="16 out of 1,330 patients equals approximately 1.20 percent"><mrow><mfrac><mrow><mn>16</mn></mrow><mrow><mn>1330</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>≈</mo><mn>1.20</mn><mo>%</mo></mrow></math></div>
+              <p>This raised several questions about the suitability of the fixed threshold, the distribution of model probabilities, and the reliability of the underlying scan ordering.</p>
+              <p>It also demonstrated why longitudinal evaluation requires careful attention to the availability and meaning of repeated observations.</p>
+              <figure class="study-demo" id="patients-lab" hidden>
+                <figcaption>Which patients had enough scans?</figcaption>
+                <div class="study-options" id="patient-choice" role="group" aria-label="Population for percentages"><button type="button">All patients</button><button type="button">Multiple scans only</button></div>
+                <div class="study-bars" id="patient-bars"></div>
+                <p class="study-result" id="patient-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="project-c">
+              <h3>Project C — Expanding to Eight Thoracic Abnormalities</h3>
+              <p>The third research component introduced the most complex dataset and prediction task in the unified pipeline.</p>
+              <p>I used MIMIC-CXR-JPG to investigate multiple thoracic abnormalities across repeated radiographic examinations.</p>
+              <p>An individual chest X-ray could contain several findings simultaneously.</p>
+              <p>For example, a radiograph could contain evidence associated with cardiomegaly, edema, and pleural effusion.</p>
+              <p>To accommodate this, I used a multi-label classification architecture.</p>
+              <h4>Dataset characteristics</h4>
+              <div class="story-table">
+                <table id="project-c-data" aria-label="MIMIC-CXR-JPG indexed subset">
+                  <thead>
+                    <tr><th scope="col">Dataset characteristic</th><th scope="col">Count</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Indexed chest X-ray images</th><td data-heading="Count">55,976</td></tr>
+                    <tr><th scope="row">Unique patients</th><td data-heading="Count">14,669</td></tr>
+                    <tr><th scope="row">Radiographic studies</th><td data-heading="Count">50,272</td></tr>
+                    <tr><th scope="row">AP-view images</th><td data-heading="Count">33,795</td></tr>
+                    <tr><th scope="row">PA-view images</th><td data-heading="Count">22,181</td></tr>
+                    <tr><th scope="row">Test prediction records</th><td data-heading="Count">8,458</td></tr>
+                    <tr><th scope="row">Target abnormalities</th><td data-heading="Count">8</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These figures describe the indexed research subset used in my pipeline.</p>
+              <h4>Multi-label model architecture</h4>
+              <p>The model used a ResNet-18 backbone with eight output values corresponding to the selected thoracic findings.</p>
+              <figure class="story-flow">
+                <figcaption>One image can have several findings</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Chest radiograph</span>
+                  <span class="path-node">Image preprocessing</span>
+                  <span class="path-node"><b>ResNet-18 backbone</b>Feature extraction</span>
+                  <span class="path-node">Initial convolution</span>
+                  <span class="path-node">Residual blocks</span>
+                  <span class="path-node">Global average pooling</span>
+                  <span class="path-node">Eight-output classification layer</span>
+                  <span class="path-node">Independent sigmoid probabilities</span>
+                  <span class="path-node">Disease-specific predictions</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">AUROC evaluation</span></div>
+                    <div><span class="path-node">Longitudinal progression</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>I used independent sigmoid outputs to represent multiple potentially coexisting findings.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Sigmoid probability for finding k"><mrow><mi>P</mi><mo>(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn><mo>∣</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>z</mi><mi>k</mi></msub></mrow></msup></mrow></mfrac></mrow></math></div>
+              <p>Each output represented the model's estimated probability for a particular abnormality.</p>
+              <p>This probability-based representation was useful because I could retain continuous prediction scores for subsequent longitudinal analysis.</p>
+            </section>
+
+            <section id="classification">
+              <h3>Evaluating Multi-Label Classification</h3>
+              <p>I evaluated each disease category independently using the area under the receiver operating characteristic curve.</p>
+              <p>During metric recomputation, the implementation excluded labels matching the configured uncertain-label value before calculating each disease-specific AUROC.</p>
+              <p>The core evaluation logic followed this structure.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>mask = y != MC.C_LABEL_UNCERTAIN
+y_m = y[mask]
+p_m = p[mask]
+auc = float(roc_auc_score(y_m, p_m))</code></pre>
+              </div>
+              <p>The macro AUROC was calculated by averaging the individual disease scores.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Macro AUROC is the mean of eight disease-specific AUROCs"><mrow><msub><mtext>AUROC</mtext><mtext>macro</mtext></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>8</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mn>8</mn></mrow></munderover><msub><mtext>AUROC</mtext><mi>k</mi></msub></mrow></math></div>
+              <h4>Disease-specific classification results</h4>
+              <div class="story-table results-table">
+                <table id="auroc-data" aria-label="AUROC for eight thoracic findings">
+                  <thead>
+                    <tr><th scope="col">Rank</th><th scope="col">Thoracic abnormality</th><th scope="col">AUROC</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">1</th><td data-heading="Thoracic abnormality">Pleural Effusion</td><td data-heading="AUROC">0.8771<span class="data-bar" style="--share: 87.71%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">2</th><td data-heading="Thoracic abnormality">Edema</td><td data-heading="AUROC">0.8584<span class="data-bar" style="--share: 85.84%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Thoracic abnormality">Pneumothorax</td><td data-heading="AUROC">0.8165<span class="data-bar" style="--share: 81.65%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">4</th><td data-heading="Thoracic abnormality">Cardiomegaly</td><td data-heading="AUROC">0.8057<span class="data-bar" style="--share: 80.57%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">5</th><td data-heading="Thoracic abnormality">Atelectasis</td><td data-heading="AUROC">0.7843<span class="data-bar" style="--share: 78.43%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">6</th><td data-heading="Thoracic abnormality">Consolidation</td><td data-heading="AUROC">0.7797<span class="data-bar" style="--share: 77.97%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">7</th><td data-heading="Thoracic abnormality">Pneumonia</td><td data-heading="AUROC">0.7231<span class="data-bar" style="--share: 72.31%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">8</th><td data-heading="Thoracic abnormality">Lung Opacity</td><td data-heading="AUROC">0.7104<span class="data-bar" style="--share: 71.04%" aria-hidden="true"></span></td></tr>
+                    <tr><th scope="row">—</th><td data-heading="Thoracic abnormality">Macro AUROC</td><td data-heading="AUROC">0.7944<span class="data-bar" style="--share: 79.44%" aria-hidden="true"></span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Four of the eight abnormalities achieved an AUROC above 0.80.</p>
+              <p>Pleural effusion and edema produced the strongest discrimination results, while lung opacity and pneumonia presented greater challenges.</p>
+              <p>The variability across findings encouraged me to preserve disease-specific evaluation throughout the rest of the pipeline.</p>
+              <p>A single aggregate metric could conceal meaningful differences in individual disease performance.</p>
+            </section>
+
+            <section id="studies">
+              <h3>From Image Classification to Longitudinal Disease Progression</h3>
+              <p>This was the part of the research that interested me most.</p>
+              <p>A patient may undergo several examinations throughout an observation period. Multiple images may also belong to a single radiographic study.</p>
+              <p>Before investigating progression, I needed to establish the appropriate unit of analysis.</p>
+              <figure class="story-flow">
+                <figcaption>From individual images to one study per time point</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Patient</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node"><b>Study 1</b>Image A · Image B</span><span class="path-node">Study 1 probability</span></div>
+                    <div><span class="path-node"><b>Study 2</b>Image C</span><span class="path-node">Study 2 probability</span></div>
+                    <div><span class="path-node"><b>Study 3</b>Image D · Image E</span><span class="path-node">Study 3 probability</span></div>
+                  </div>
+                  <span class="path-node">Chronological disease trajectory</span>
+                </div>
+              </figure>
+              <p class="study-aside">Treating every image as a distinct time point could introduce artificial disease changes between images acquired during the same examination.</p>
+              <p>I therefore aggregated image-level probabilities into study-level probabilities.</p>
+              <p>For disease <math><mrow><mi>d</mi></mrow></math> and study <math><mrow><mi>s</mi></mrow></math>, the aggregated probability was calculated as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Study probability is the average of its image probabilities for each finding"><mrow><msub><mi>P</mi><mrow><mi>s</mi><mo>,</mo><mi>d</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>N</mi><mi>s</mi></msub></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><msub><mi>N</mi><mi>s</mi></msub></mrow></munderover><msub><mi>P</mi><mrow><mi>i</mi><mo>,</mo><mi>d</mi></mrow></msub></mrow></math></div>
+              <p>where <math><mrow><msub><mi>N</mi><mi>s</mi></msub></mrow></math> represents the number of images belonging to the study.</p>
+              <p>I then sorted the studies using patient identifiers, study timestamps, and study identifiers.</p>
+              <p>This produced a chronological sequence of disease-specific probabilities for each eligible patient.</p>
+            </section>
+
+            <section id="progression">
+              <h3>Designing the Model-Based Progression Algorithm</h3>
+              <p>For patients with at least two studies, I compared the initial disease probability against the average probability of the final two studies.</p>
+              <p>I wanted the endpoint representation to incorporate more than a single final prediction whenever possible.</p>
+              <p>The implementation followed this logic.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>first = pg.iloc[0]
+k = min(SUSTAINED_K, len(pg))
+lastk = pg.iloc[-k:][prob_cols].mean()</code></pre>
+              </div>
+              <p>The resulting probability difference was calculated separately for each abnormality.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Change is the mean of the last two study probabilities minus the first for finding d"><mrow><mi>Δ</mi><msub><mi>P</mi><mi>d</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mrow><mi>T</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>d</mi></mrow></msub><mo>+</mo><msub><mi>P</mi><mrow><mi>T</mi><mo>,</mo><mi>d</mi></mrow></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>−</mo><msub><mi>P</mi><mrow><mn>1</mn><mo>,</mo><mi>d</mi></mrow></msub></mrow></math></div>
+              <p>I applied a shared threshold of 0.15 across all eight findings.</p>
+              <figure class="story-flow">
+                <figcaption>How a study sequence gets a model label</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Patient study probabilities</span>
+                  <span class="path-node"><b>At least two studies?</b>Exclude single studies from progression analysis</span>
+                  <span class="path-node">For eligible patients</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Initial study probability</span></div>
+                    <div><span class="path-node">Average of the final two studies</span></div>
+                  </div>
+                  <span class="path-node">Calculate probability difference</span>
+                  <span class="path-node">Change threshold</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node"><b>At most −0.15</b>Improved</span></div>
+                    <div><span class="path-node"><b>Between thresholds</b>Stable</span></div>
+                    <div><span class="path-node"><b>At least +0.15</b>Worsened</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This produced 8,120 model-derived progression records across the eight disease categories.</p>
+            </section>
+
+            <section id="averaging">
+              <h3>An Important Consequence of Endpoint Averaging</h3>
+              <p>While examining this algorithm, I identified an interesting mathematical consequence for patients with exactly two studies.</p>
+              <p>For these patients, the initial study also contributes to the average of the final two observations.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="For two studies the endpoint includes the first probability"><mrow><mi>Δ</mi><mi>P</mi><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><msub><mi>P</mi><mn>2</mn></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>−</mo><msub><mi>P</mi><mn>1</mn></msub></mrow></math></div>
+              <p>Simplifying the expression gives</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="The averaged change is half the direct change"><mrow><mi>Δ</mi><mi>P</mi><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mn>2</mn></msub><mo>−</mo><msub><mi>P</mi><mn>1</mn></msub></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math></div>
+              <p><strong>Consequently, a patient with exactly two studies requires an underlying probability difference of 0.30 to cross the configured progression threshold of 0.15.</strong></p>
+              <div class="story-table compact-table results-table">
+                <table id="endpoint-data" aria-label="Two-study endpoint examples">
+                  <thead>
+                    <tr><th scope="col">Initial probability</th><th scope="col">Final probability</th><th scope="col">Direct change</th><th scope="col">Averaged change</th><th scope="col">Model trajectory</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">0.80</th><td data-heading="Final probability">0.60</td><td data-heading="Direct change">−0.20</td><td data-heading="Averaged change">−0.10</td><td data-heading="Model trajectory">Stable</td></tr>
+                    <tr><th scope="row">0.80</th><td data-heading="Final probability">0.40</td><td data-heading="Direct change">−0.40</td><td data-heading="Averaged change">−0.20</td><td data-heading="Model trajectory">Improved</td></tr>
+                    <tr><th scope="row">0.30</th><td data-heading="Final probability">0.70</td><td data-heading="Direct change">+0.40</td><td data-heading="Averaged change">+0.20</td><td data-heading="Model trajectory">Worsened</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These are illustrative calculations demonstrating the algorithm's behavior.</p>
+              <figure class="study-demo" id="endpoint-lab" hidden>
+                <figcaption>Why two studies can hide a change</figcaption>
+                <p class="study-note">Start with an example from the table. Then add a middle study or adjust the illustrative probabilities. Only the final two studies enter the endpoint average.</p>
+                <div class="study-options" id="endpoint-preset" role="group" aria-label="Examples from the table"></div>
+                <div class="study-options" id="study-count" role="group" aria-label="Number of studies"><button type="button">Two studies</button><button type="button">Three studies</button></div>
+                <div class="benchmark-range"><label class="range-label" for="first-study">First study<output for="first-study"></output></label><input type="range" id="first-study" min="0" max="100" value="80" /></div>
+                <div class="benchmark-range"><label class="range-label" for="middle-study">Middle study<output for="middle-study"></output></label><input type="range" id="middle-study" min="0" max="100" value="60" /></div>
+                <div class="benchmark-range"><label class="range-label" for="last-study">Final study<output for="last-study"></output></label><input type="range" id="last-study" min="0" max="100" value="60" /></div>
+                <div class="endpoint-expression"></div>
+                <div class="study-key"><span>Direct change</span><span>Averaged change</span></div>
+                <div class="delta-scale" id="averaged-scale" aria-hidden="true"></div>
+                <div class="study-stats" id="endpoint-stats"></div>
+                <p class="study-result" id="endpoint-result" role="status"></p>
+              </figure>
+              <p>This observation revealed an important consideration for future experiments. The sensitivity of the current progression algorithm depends partly on the number of available studies.</p>
+              <p>I would investigate separate endpoint aggregation strategies for patients with two studies and those with longer examination histories.</p>
+            </section>
+
+            <section id="reports">
+              <h3>Comparing Model Predictions With Report-Derived Disease Progression</h3>
+              <p>Probability changes alone cannot establish whether a model accurately captures progression.</p>
+              <p>I needed a reference against which those changes could be evaluated.</p>
+              <p>My <a href="thoracic-progression.html#article">earlier longitudinal research</a> had produced disease progression records derived from radiology report labels.</p>
+              <p>The historical reference artifacts contained three principal progression categories.</p>
+              <div class="story-table">
+                <table aria-label="Recorded report transitions">
+                  <thead>
+                    <tr><th scope="col">Progression category</th><th scope="col">Recorded occurrences</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Disease to Normal</th><td data-heading="Recorded occurrences">305</td></tr>
+                    <tr><th scope="row">Normal to Disease</th><td data-heading="Recorded occurrences">352</td></tr>
+                    <tr><th scope="row">Fluctuating</th><td data-heading="Recorded occurrences">759</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The disease-specific transition counts provided additional context.</p>
+              <div class="story-table compact-table results-table">
+                <table id="report-data" aria-label="Historical report transitions by abnormality">
+                  <thead>
+                    <tr><th scope="col">Abnormality</th><th scope="col">Disease to Normal</th><th scope="col">Normal to Disease</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural Effusion</th><td data-heading="Disease to Normal">68</td><td data-heading="Normal to Disease">98</td></tr>
+                    <tr><th scope="row">Atelectasis</th><td data-heading="Disease to Normal">27</td><td data-heading="Normal to Disease">45</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td data-heading="Disease to Normal">34</td><td data-heading="Normal to Disease">43</td></tr>
+                    <tr><th scope="row">Edema</th><td data-heading="Disease to Normal">52</td><td data-heading="Normal to Disease">55</td></tr>
+                    <tr><th scope="row">Cardiomegaly</th><td data-heading="Disease to Normal">34</td><td data-heading="Normal to Disease">20</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td data-heading="Disease to Normal">54</td><td data-heading="Normal to Disease">52</td></tr>
+                    <tr><th scope="row">Consolidation</th><td data-heading="Disease to Normal">12</td><td data-heading="Normal to Disease">31</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td data-heading="Disease to Normal">24</td><td data-heading="Normal to Disease">8</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Disease to Normal">305</td><td data-heading="Normal to Disease">352</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These historical counts became reference artifacts for the unified benchmark.</p>
+              <p>An important reproducibility issue emerged when I attempted to regenerate them, which I discuss later in this article.</p>
+            </section>
+
+            <section id="matching">
+              <h3>Aligning the Model and Report Predictions</h3>
+              <p>The model-derived progression dataset and the report-derived progression dataset used different naming conventions for some of their outcomes.</p>
+              <p>I standardized the corresponding categories before comparing them.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Translation of report labels">
+                  <thead>
+                    <tr><th scope="col">Report-derived category</th><th scope="col">Standardized category</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Resolved</th><td data-heading="Standardized category">Improved</td></tr>
+                    <tr><th scope="row">Onset</th><td data-heading="Standardized category">Worsened</td></tr>
+                    <tr><th scope="row">Improved</th><td data-heading="Standardized category">Improved</td></tr>
+                    <tr><th scope="row">Worsened</th><td data-heading="Standardized category">Worsened</td></tr>
+                    <tr><th scope="row">Stable</th><td data-heading="Standardized category">Stable</td></tr>
+                    <tr><th scope="row">Fluctuating</th><td data-heading="Standardized category">Fluctuating</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I then performed an inner join using the patient identifier and disease category.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>merged = m.merge(
+    r[[<span>"subject_id"</span>, <span>"disease"</span>, <span>"trend"</span>]]
+    .rename(columns={<span>"trend"</span>: <span>"report_trend"</span>}),
+    on=[<span>"subject_id"</span>, <span>"disease"</span>],
+    how=<span>"inner"</span>,
+)</code></pre>
+              </div>
+              <p><strong>This produced 973 matched patient-disease records.</strong></p>
+              <figure class="story-flow">
+                <figcaption>Comparing two sources of improvement labels</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches">
+                    <div><span class="path-node">8,120 model progression records</span></div>
+                    <div><span class="path-node">Report-derived progression records</span></div>
+                  </div>
+                  <span class="path-node">Standardized progression labels</span>
+                  <span class="path-node">Patient and disease matching</span>
+                  <span class="path-node">973 matched records</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Report indicates improvement</span></div>
+                    <div><span class="path-node">Model indicates improvement</span></div>
+                  </div>
+                  <span class="path-node">Binary resolution evaluation</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Precision</span></div>
+                    <div><span class="path-node">Recall</span></div>
+                    <div><span class="path-node">F1-score</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>For the disease-resolution evaluation, I converted both sets of progression outcomes into binary indicators.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>merged[<span>"report_resolved"</span>] = (
+    merged[<span>"report_trend"</span>] == <span>"Improved"</span>
+).astype(int)
+
+merged[<span>"model_resolved"</span>] = (
+    merged[<span>"model_trend"</span>] == <span>"Improved"</span>
+).astype(int)</code></pre>
+              </div>
+              <p>This allowed me to investigate how often the model identified improvement in cases where the report-derived reference also indicated improvement.</p>
+              <p>I calculated precision, recall, and F1-score separately for every disease category.</p>
+            </section>
+
+            <section id="agreement">
+              <h3>The Most Interesting Result in the Entire Project</h3>
+              <p>The agreement analysis produced considerably weaker results than the image classification experiments.</p>
+              <div class="story-table compact-table results-table">
+                <table id="agreement-data" aria-label="Classification and resolution metrics by disease">
+                  <thead>
+                    <tr><th scope="col">Disease</th><th scope="col">Classification AUROC</th><th scope="col">Resolution agreement F1</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Pleural Effusion</th><td data-heading="Classification AUROC">0.8771</td><td data-heading="Resolution agreement F1">0.4040</td></tr>
+                    <tr><th scope="row">Edema</th><td data-heading="Classification AUROC">0.8584</td><td data-heading="Resolution agreement F1">0.3429</td></tr>
+                    <tr><th scope="row">Cardiomegaly</th><td data-heading="Classification AUROC">0.8057</td><td data-heading="Resolution agreement F1">0.2727</td></tr>
+                    <tr><th scope="row">Pneumothorax</th><td data-heading="Classification AUROC">0.8165</td><td data-heading="Resolution agreement F1">0.2143</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td data-heading="Classification AUROC">0.7231</td><td data-heading="Resolution agreement F1">0.1613</td></tr>
+                    <tr><th scope="row">Consolidation</th><td data-heading="Classification AUROC">0.7797</td><td data-heading="Resolution agreement F1">0.1538</td></tr>
+                    <tr><th scope="row">Lung Opacity</th><td data-heading="Classification AUROC">0.7104</td><td data-heading="Resolution agreement F1">0.1500</td></tr>
+                    <tr><th scope="row">Atelectasis</th><td data-heading="Classification AUROC">0.7843</td><td data-heading="Resolution agreement F1">0.1111</td></tr>
+                    <tr><th scope="row">Macro average</th><td data-heading="Classification AUROC">0.7944</td><td data-heading="Resolution agreement F1">0.2263</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Pleural effusion achieved the strongest results in both evaluations.</p>
+              <p>Atelectasis was particularly interesting because its classification AUROC reached 0.7843, while its resolution agreement F1-score was approximately 0.1111.</p>
+              <p class="study-aside">These values measure different prediction tasks and should not be interpreted as directly comparable performance percentages.</p>
+              <p>The classification AUROC evaluates how effectively the model ranks positive observations above negative observations.</p>
+              <p>The resolution F1-score evaluates whether thresholded changes in model probabilities correspond to improvement in the matched report-derived observations.</p>
+              <figure class="study-demo" id="finding-lab" hidden>
+                <figcaption>Which findings ranked highest for each task?</figcaption>
+                <p class="study-note">Switch between image classification and resolution agreement. Select a finding to follow its rank across the two tasks.</p>
+                <div class="study-options" id="finding-choice" role="group" aria-label="Sort by metric"><button type="button">Classification AUROC</button><button type="button">Resolution F1</button></div>
+                <div class="study-bars" id="finding-bars"></div>
+                <p class="study-result" id="finding-result" role="status"></p>
+                <p class="study-note">Both scales run from 0 to 1. AUROC measures ranking on individual images. F1 measures agreement on improvement among the matched records.</p>
+              </figure>
+              <p>Several additional factors influence the second evaluation.</p>
+              <ul>
+                <li>The calibration of the underlying probabilities.</li>
+                <li>The selected progression threshold.</li>
+                <li>Differences between radiographic acquisition conditions.</li>
+                <li>The reliability of report-derived labels.</li>
+                <li>The number and spacing of patient examinations.</li>
+                <li>The aggregation of multiple observations.</li>
+                <li>The availability of matched progression records.</li>
+              </ul>
+              <p>The results suggested that a classifier capable of distinguishing individual abnormalities can still require substantial additional work before its predictions provide reliable longitudinal information.</p>
+              <p>That distinction became one of the central research findings of this project. <a class="story-ref" href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/c_agreement.py">GitHub</a></p>
+            </section>
+
+            <section id="reproduction">
+              <h3>Discovering a Reproducibility Problem in the Dataset</h3>
+              <p>One of the most valuable outcomes of building the unified pipeline came from a failed reproduction attempt.</p>
+              <p>During the consolidation process, I attempted to regenerate the historical disease progression records from the available test labels.</p>
+              <p>The original disease-to-normal benchmark contained 305 records.</p>
+              <p><strong>The recomputation produced 490.</strong></p>
+              <div class="story-table">
+                <table id="reproduction-data" aria-label="Historical and regenerated disease-to-normal counts">
+                  <thead>
+                    <tr><th scope="col">Measurement</th><th scope="col">Count</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Historical benchmark</th><td data-heading="Count">305</td></tr>
+                    <tr><th scope="row">Recomputed result</th><td data-heading="Count">490</td></tr>
+                    <tr><th scope="row">Additional recorded transitions</th><td data-heading="Count">185</td></tr>
+                    <tr><th scope="row">Relative difference</th><td data-heading="Count">60.66%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This was too large a discrepancy to attribute to numerical rounding.</p>
+              <p>I investigated how uncertain observations had been represented across different versions of the dataset.</p>
+              <p>The historical progression pipeline preserved uncertain labels as missing values. The available test split represented these observations using dense binary labels.</p>
+              <p>This changed how the progression algorithm interpreted individual disease sequences.</p>
+              <h4>How an Uncertain Label Can Create an Apparent Resolution</h4>
+              <p>Consider an illustrative sequence containing a confirmed positive observation followed by an uncertain observation.</p>
+              <figure class="story-flow">
+                <figcaption>One uncertain observation, two possible outcomes</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Initial positive finding</span>
+                  <span class="path-node">Uncertain follow-up finding</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Preserve uncertainty as missing</span><span class="path-node">Remove uncertain observation</span><span class="path-node"><b>Insufficient valid observations</b></span></div>
+                    <div><span class="path-node">Convert uncertainty to zero</span><span class="path-node">Positive followed by negative</span><span class="path-node"><b>Apparent disease resolution</b></span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The same underlying observations could produce different progression records depending on the preprocessing policy.</p>
+              <p>When uncertainty was preserved as missing, the progression algorithm excluded the observation.</p>
+              <p>When uncertainty was converted to zero, the observation could be interpreted as evidence that a previous finding was absent.</p>
+              <p>At the dataset level, these decisions produced substantially different transition counts.</p>
+              <figure class="study-demo" id="uncertainty-lab" hidden>
+                <figcaption>What counts as a resolution?</figcaption>
+                <p class="study-note">The same two example observations enter both paths. Change how the uncertain follow-up is encoded.</p>
+                <div class="study-options" id="uncertainty-choice" role="group" aria-label="Uncertain follow-up policy"><button type="button">Keep missing</button><button type="button">Convert to zero</button></div>
+                <div class="label-track"></div>
+                <p class="study-result" id="policy-result" role="status"></p>
+                <div class="study-bars" id="resolution-bars"></div>
+                <p class="study-note">The bars show the two recorded dataset totals. Switching the policy highlights the corresponding run. The original uncertainty-preserving labels are needed to regenerate the historical count.</p>
+              </figure>
+              <h4>Preserving the Historical Benchmark</h4>
+              <p>I retained the original progression CSV files within the consolidated output structure and explicitly recorded the discrepancy in the artifact manifest.</p>
+              <p>The consolidation pipeline marked these files using the action <code>ingested_raw_DIVERGENCE</code>.</p>
+              <p>This allowed me to distinguish results that had been successfully recomputed from existing predictions from results preserved through historical artifacts.</p>
+              <p>The model-derived progression and agreement calculations could still be performed using their required inputs.</p>
+              <p class="study-aside">However, the original reference-label progression remained dependent on recovering the appropriate uncertainty-preserving dataset.</p>
+              <p>This experience reinforced the importance of versioning preprocessing decisions alongside model checkpoints and evaluation results.</p>
+            </section>
+
+            <section id="verification">
+              <h3>Building an Automated Benchmark Verification Framework</h3>
+              <p>As the number of experimental outputs increased, manually comparing every metric became difficult to maintain.</p>
+              <p>I implemented a verification framework that stored expected benchmark values and numerical tolerances within a centralized configuration.</p>
+              <p>The goal was to make discrepancies visible whenever I reconstructed the pipeline or introduced changes.</p>
+              <figure class="story-flow">
+                <figcaption>Tracing a benchmark check</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches">
+                    <div><span class="path-node">Saved experiment artifacts</span><span class="path-node">Metric recomputation</span></div>
+                    <div><span class="path-node">Configured reference benchmarks</span></div>
+                  </div>
+                  <span class="path-node">Verification harness</span>
+                  <span class="path-node"><b>Evaluation status</b>PASS · FAIL<br>UNVERIFIED · SKIPPED</span>
+                  <span class="path-node">Verification report</span>
+                  <span class="path-node">Research review</span>
+                </div>
+              </figure>
+              <p>The framework supported four verification states.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Benchmark verification states">
+                  <thead>
+                    <tr><th scope="col">Status</th><th scope="col">Interpretation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">PASS</th><td data-heading="Interpretation">The computed result satisfies the configured comparison</td></tr>
+                    <tr><th scope="row">FAIL</th><td data-heading="Interpretation">The result falls outside the accepted comparison</td></tr>
+                    <tr><th scope="row">UNVERIFIED</th><td data-heading="Interpretation">A value is recorded without an enforced comparison</td></tr>
+                    <tr><th scope="row">SKIPPED</th><td data-heading="Interpretation">Required input artifacts are unavailable</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Some metrics required exact agreement, particularly record counts and confusion matrix totals.</p>
+              <p>Floating-point metrics could be evaluated using numerical tolerances.</p>
+              <h4>Example benchmark targets</h4>
+              <div class="story-table compact-table results-table">
+                <table id="target-data" aria-label="Selected benchmark targets and tolerances">
+                  <thead>
+                    <tr><th scope="col">Benchmark</th><th scope="col">Reference value</th><th scope="col">Tolerance</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Pneumonia test accuracy</th><td data-heading="Reference value">0.8894</td><td data-heading="Tolerance">±0.005</td></tr>
+                    <tr><th scope="row">Pneumonia AUROC</th><td data-heading="Reference value">0.9854</td><td data-heading="Tolerance">±0.003</td></tr>
+                    <tr><th scope="row">Pleural effusion AUROC</th><td data-heading="Reference value">0.8771</td><td data-heading="Tolerance">±0.005</td></tr>
+                    <tr><th scope="row">Edema AUROC</th><td data-heading="Reference value">0.8584</td><td data-heading="Tolerance">±0.005</td></tr>
+                    <tr><th scope="row">Macro AUROC</th><td data-heading="Reference value">0.7944</td><td data-heading="Tolerance">±0.005</td></tr>
+                    <tr><th scope="row">Disease-to-normal records</th><td data-heading="Reference value">305</td><td data-heading="Tolerance">Exact</td></tr>
+                    <tr><th scope="row">Model progression records</th><td data-heading="Reference value">8,120</td><td data-heading="Tolerance">Exact</td></tr>
+                    <tr><th scope="row">Matched agreement records</th><td data-heading="Reference value">973</td><td data-heading="Tolerance">Exact</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="check-lab" hidden>
+                <figcaption>Try a benchmark check</figcaption>
+                <p class="study-note">Choose a reference from the table and change a simulated result. The recorded verification run below stays fixed.</p>
+                <label for="check-target">Benchmark</label><select id="check-target"></select>
+                <div class="study-stats" id="check-stats"></div>
+                <div class="trial-control"><button type="button" id="trial-minus" aria-label="Decrease simulated result">−</button><div><span>Simulated result</span><strong id="trial-value"></strong></div><button type="button" id="trial-plus" aria-label="Increase simulated result">+</button></div>
+                <div class="study-options" id="trial-choice" role="group" aria-label="Set an example value"><button type="button">Reference</button><button type="button">At limit</button><button type="button">Outside limit</button></div>
+                <p class="study-result" id="check-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="checks">
+              <h3>Verification Results</h3>
+              <p>The recorded verification run produced the following results.</p>
+              <div class="story-table results-table">
+                <table id="check-data" aria-label="Recorded verification checks by status">
+                  <thead>
+                    <tr><th scope="col">Verification status</th><th scope="col">Checks</th><th scope="col">Percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">PASS</th><td data-heading="Checks">52</td><td data-heading="Percentage">94.55%</td></tr>
+                    <tr><th scope="row">FAIL</th><td data-heading="Checks">0</td><td data-heading="Percentage">0.00%</td></tr>
+                    <tr><th scope="row">UNVERIFIED</th><td data-heading="Checks">3</td><td data-heading="Percentage">5.45%</td></tr>
+                    <tr><th scope="row">SKIPPED</th><td data-heading="Checks">0</td><td data-heading="Percentage">0.00%</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Checks">55</td><td data-heading="Percentage">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The three unverified checks belonged to Project A, where the validation accuracy, macro F1-score, and confusion matrix were being established as initial baselines.</p>
+              <p>The verification results gave me a structured way to track consistency across the consolidated outputs.</p>
+              <p class="study-aside">However, the 52 passing checks include comparisons against preserved historical progression artifacts. Consequently, the verification summary does not establish that every historical result was independently regenerated from its original raw inputs.</p>
+              <p>Maintaining that distinction is important for the reproducibility of the research.</p>
+            </section>
+
+            <section id="implementation">
+              <h3>Making the Research Pipeline Maintainable</h3>
+              <p>I organized the repository around a modular Python architecture.</p>
+              <p>Each module addresses a specific part of the experimental workflow.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Python implementation files">
+                  <thead>
+                    <tr><th scope="col">Implementation file</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/config/master_config.py"><code>config/master_config.py</code></a></th><td data-heading="Responsibility">Shared configuration and project dependencies</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/config/benchmarks.py"><code>config/benchmarks.py</code></a></th><td data-heading="Responsibility">Reference values and benchmark policies</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/scripts/consolidate.py"><code>scripts/consolidate.py</code></a></th><td data-heading="Responsibility">Artifact collection and orchestration</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/scripts/establish_project_a_baseline.py"><code>scripts/establish_project_a_baseline.py</code></a></th><td data-heading="Responsibility">Checkpoint loading and baseline inference</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/b_metrics.py"><code>src/recompute/b_metrics.py</code></a></th><td data-heading="Responsibility">Binary classification evaluation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/b_longitudinal.py"><code>src/recompute/b_longitudinal.py</code></a></th><td data-heading="Responsibility">Pneumonia trajectory computation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/c_auroc.py"><code>src/recompute/c_auroc.py</code></a></th><td data-heading="Responsibility">Disease-specific AUROC evaluation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/c_progression.py"><code>src/recompute/c_progression.py</code></a></th><td data-heading="Responsibility">Reference-label progression</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/c_model_progression.py"><code>src/recompute/c_model_progression.py</code></a></th><td data-heading="Responsibility">Probability-based disease progression</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/c_agreement.py"><code>src/recompute/c_agreement.py</code></a></th><td data-heading="Responsibility">Model and report agreement</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/figures.py"><code>src/recompute/figures.py</code></a></th><td data-heading="Responsibility">Research visualizations</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/verify/harness.py"><code>verify/harness.py</code></a></th><td data-heading="Responsibility">Automated benchmark comparisons</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/verify/run_verification.py"><code>verify/run_verification.py</code></a></th><td data-heading="Responsibility">Command-line verification</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The pipeline also produces several research artifacts that serve different purposes.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Consolidated outputs">
+                  <thead>
+                    <tr><th scope="col">Output artifact</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/outputs/ALL_RESULTS.csv"><code>ALL_RESULTS.csv</code></a></th><td data-heading="Purpose">Consolidated evaluation metrics</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/outputs/CONSOLIDATION_MANIFEST.csv"><code>CONSOLIDATION_MANIFEST.csv</code></a></th><td data-heading="Purpose">Artifact provenance and processing history</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/outputs/CONSOLIDATION_REPORT.md"><code>CONSOLIDATION_REPORT.md</code></a></th><td data-heading="Purpose">Consolidation details and discrepancies</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/outputs/REPRODUCTION_REPORT.md"><code>REPRODUCTION_REPORT.md</code></a></th><td data-heading="Purpose">Experimental reproduction summary</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/outputs/verification_report.csv"><code>verification_report.csv</code></a></th><td data-heading="Purpose">Machine-readable benchmark results</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Thorassic_Unified/blob/main/outputs/verification_report.md"><code>verification_report.md</code></a></th><td data-heading="Purpose">Human-readable verification summary</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This structure gives me a foundation for performing future experiments while preserving the results of previous implementations.</p>
+            </section>
+
+            <section id="future">
+              <h3>What I Would Improve Next</h3>
+              <h4>1. Disease-Specific Progression Thresholds</h4>
+              <p>The current implementation uses a shared probability change threshold of 0.15.</p>
+              <p>The eight disease categories have different probability distributions and classification characteristics.</p>
+              <p>I would investigate disease-specific thresholds using a dedicated validation population and evaluate them on an untouched test population.</p>
+              <p>This would help determine whether threshold selection contributes to the observed agreement limitations.</p>
+              <h4>2. Probability Calibration</h4>
+              <p>The progression algorithm assumes that differences between prediction probabilities are meaningful across examinations.</p>
+              <p>I would investigate calibration techniques such as temperature scaling and evaluate reliability using calibration curves and Brier scores.</p>
+              <p>This would help me understand whether predicted probabilities provide a suitable foundation for measuring longitudinal changes.</p>
+              <h4>3. Controlled Model Architecture Experiments</h4>
+              <p>The established baselines provide a starting point for investigating alternative model configurations.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Proposed controlled experiments">
+                  <thead>
+                    <tr><th scope="col">Proposed experiment</th><th scope="col">Research objective</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">ResNet-18 baseline</th><td data-heading="Research objective">Preserve existing reference performance</td></tr>
+                    <tr><th scope="row">DenseNet-121</th><td data-heading="Research objective">Investigate deeper feature representations</td></tr>
+                    <tr><th scope="row">Focal loss</th><td data-heading="Research objective">Examine difficult and imbalanced examples</td></tr>
+                    <tr><th scope="row">AdamW optimization</th><td data-heading="Research objective">Investigate optimization and regularization</td></tr>
+                    <tr><th scope="row">Disease-specific thresholds</th><td data-heading="Research objective">Improve disease-dependent decisions</td></tr>
+                    <tr><th scope="row">Calibrated probabilities</th><td data-heading="Research objective">Investigate reliability of probability changes</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I would introduce these changes individually before evaluating combined configurations.</p>
+              <p>This would make it easier to attribute observed performance improvements to particular architectural or training decisions.</p>
+              <h4>4. Learning Disease Progression Directly</h4>
+              <p>The current longitudinal pipeline derives progression from independently generated image probabilities.</p>
+              <p>An alternative research direction would involve training a model specifically to recognize changes between examinations.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed model for directly learning change</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches">
+                    <div><span class="path-node">Earlier chest X-ray</span><span class="path-node">Shared image encoder</span><span class="path-node">Earlier image embedding</span></div>
+                    <div><span class="path-node">Follow-up chest X-ray</span><span class="path-node">Shared image encoder</span><span class="path-node">Follow-up image embedding</span></div>
+                  </div>
+                  <span class="path-node">Temporal feature comparison</span>
+                  <span class="path-node">Include elapsed examination time</span>
+                  <span class="path-node">Temporal learning module</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Improved</span></div>
+                    <div><span class="path-node">Stable</span></div>
+                    <div><span class="path-node">Worsened</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>I would investigate shared-weight image encoders, temporal attention, and sequence-based architectures to determine whether learning directly from repeated examinations improves progression agreement.</p>
+              <p>This proposed architecture would require carefully constructed longitudinal reference labels and independent patient-level evaluation.</p>
+              <h4>5. Explainable Longitudinal Predictions</h4>
+              <p>My earlier medical imaging projects included Grad-CAM-based visualization experiments.</p>
+              <p>I would extend that work by examining how highlighted image regions change between earlier and later radiographs.</p>
+              <p>For example, if a model predicts improvement in pleural effusion, I would investigate whether the relevant activation patterns change consistently across examinations.</p>
+              <p>Evaluating these explanations would require additional localization references and expert review before drawing conclusions about their medical reliability.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I Learned From Building This Pipeline</h3>
+              <p>One of the biggest lessons from this project was how much of machine learning research depends on the engineering surrounding the model.</p>
+              <p>Training a neural network is only one part of the process.</p>
+              <p>Dataset construction, preprocessing, patient identification, temporal ordering, uncertainty representation, metric calculation, and artifact management all influence the final research findings.</p>
+              <p>The difference between 305 and 490 disease resolution records was a particularly important example.</p>
+              <p>The underlying prediction architecture had remained unchanged, yet the representation of uncertain observations substantially altered the resulting progression analysis.</p>
+              <p>I also developed a greater appreciation for the importance of evaluating individual research objectives separately.</p>
+              <p>A high classification AUROC provides evidence about discrimination within an evaluation dataset. Understanding whether a patient's condition changes across examinations requires additional temporal reasoning, calibrated probabilities, reliable reference labels, and appropriate evaluation strategies.</p>
+              <p>Building the unified verification framework gave me a way to investigate these questions systematically.</p>
+              <p>It also established a foundation that I can use to measure future experimental changes against documented reference results.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Conclusion</h3>
+              <p>I began this project with three independently developed chest X-ray research pipelines and a need to establish a consistent experimental foundation.</p>
+              <p>The resulting framework consolidated multi-class classification, binary pneumonia detection, multi-label thoracic disease recognition, longitudinal progression analysis, and report agreement evaluation.</p>
+              <p>Across these experiments, I established a four-class validation accuracy of 92.63%, reproduced a pneumonia classification AUROC of 0.9854, and evaluated an eight-disease classifier with a macro AUROC of 0.7944.</p>
+              <p>The longitudinal analysis generated 8,120 model-derived progression records and supported agreement evaluation across 973 matched patient-disease observations.</p>
+              <p>The resulting mean resolution agreement F1-score of 0.2263 revealed a substantial opportunity for further investigation.</p>
+              <p>I also identified how a change in uncertainty representation could increase apparent disease resolution counts by approximately 60.66%.</p>
+              <p>These findings have shaped the direction of my subsequent research.</p>
+              <p>I am particularly interested in developing medical imaging models that can incorporate previous examinations, account for uncertainty, and explain how their predictions change throughout a patient's observation history.</p>
+              <p>The unified pipeline provides the experimental foundation for investigating those questions while maintaining traceability across existing and future results.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a Glance</h3>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Project summary">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project name</th><td data-heading="Details">Unified Thoracic Disease Classification and Longitudinal Analysis</td></tr>
+                    <tr><th scope="row">Domain</th><td data-heading="Details">Medical Imaging, Computer Vision, Deep Learning, Research Engineering</td></tr>
+                    <tr><th scope="row">Programming language</th><td data-heading="Details">Python</td></tr>
+                    <tr><th scope="row">Deep learning framework</th><td data-heading="Details">PyTorch, Torchvision</td></tr>
+                    <tr><th scope="row">Data processing</th><td data-heading="Details">Pandas, NumPy</td></tr>
+                    <tr><th scope="row">Evaluation</th><td data-heading="Details">Scikit-learn</td></tr>
+                    <tr><th scope="row">Visualization</th><td data-heading="Details">Matplotlib</td></tr>
+                    <tr><th scope="row">Model architecture</th><td data-heading="Details">ResNet-18 and existing classification checkpoints</td></tr>
+                    <tr><th scope="row">Research pipelines integrated</th><td data-heading="Details">3</td></tr>
+                    <tr><th scope="row">Largest indexed dataset</th><td data-heading="Details">55,976 chest X-rays</td></tr>
+                    <tr><th scope="row">Unique indexed patients</th><td data-heading="Details">14,669</td></tr>
+                    <tr><th scope="row">Radiographic studies</th><td data-heading="Details">50,272</td></tr>
+                    <tr><th scope="row">Thoracic abnormalities</th><td data-heading="Details">8</td></tr>
+                    <tr><th scope="row">Multi-class validation accuracy</th><td data-heading="Details">92.63%</td></tr>
+                    <tr><th scope="row">Binary pneumonia AUROC</th><td data-heading="Details">0.9854</td></tr>
+                    <tr><th scope="row">Multi-label macro AUROC</th><td data-heading="Details">0.7944</td></tr>
+                    <tr><th scope="row">Model progression records</th><td data-heading="Details">8,120</td></tr>
+                    <tr><th scope="row">Matched agreement records</th><td data-heading="Details">973</td></tr>
+                    <tr><th scope="row">Mean resolution agreement F1</th><td data-heading="Details">0.2263</td></tr>
+                    <tr><th scope="row">Automated benchmark checks</th><td data-heading="Details">55</td></tr>
+                    <tr><th scope="row">Verification outcome</th><td data-heading="Details">52 passed, 3 unverified, 0 failed</td></tr>
+                    <tr><th scope="row">Research status</th><td data-heading="Details">Baseline consolidation implemented, longitudinal optimization and validation ongoing</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer" id="source">
+              <h3>Source Code</h3>
+              <p><a href="https://github.com/baloog/Thorassic_Unified">View the complete GitHub repository</a></p>
+              <h4>Technical implementation</h4>
+              <ul>
+                <li><a href="https://github.com/baloog/Thorassic_Unified/blob/main/config/master_config.py">Master Configuration</a></li>
+                <li><a href="https://github.com/baloog/Thorassic_Unified/blob/main/config/benchmarks.py">Benchmark Configuration</a></li>
+                <li><a href="https://github.com/baloog/Thorassic_Unified/blob/main/scripts/consolidate.py">Consolidation Pipeline</a></li>
+                <li><a href="https://github.com/baloog/Thorassic_Unified/blob/main/scripts/establish_project_a_baseline.py">Classification Baseline Inference</a></li>
+                <li><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/c_model_progression.py">Longitudinal Model Progression</a></li>
+                <li><a href="https://github.com/baloog/Thorassic_Unified/blob/main/src/recompute/c_agreement.py">Model and Report Agreement</a></li>
+                <li><a href="https://github.com/baloog/Thorassic_Unified/blob/main/verify/harness.py">Automated Verification Harness</a></li>
+                <li><a href="https://github.com/baloog/Thorassic_Unified/tree/main/outputs">Experimental Outputs</a></li>
+              </ul>
+
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/Thorassic_Unified">View on GitHub</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/Thorassic_Unified#readme">Read the README</a>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

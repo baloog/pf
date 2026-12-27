@@ -1008,6 +1008,13 @@ body.light-mode .about-card {
   text-align: center;
 }
 
+/* Keep the full pneumonia poster, including its printed labels, inside the card. */
+.project-card .project-card__banner--poster {
+  height: auto;
+  aspect-ratio: 48 / 25;
+}
+.project-card__banner--poster img { object-fit: contain; }
+
 .hero-image-layer .image-placeholder {
   display: none;
   position: absolute;
@@ -1298,6 +1305,12 @@ body.light-mode .about-card {
 
   .project-card__banner {
     height: 220px;
+  }
+
+  /* Keep all scans visible when a sequence spans the single-column grid. */
+  .project-card .project-card__banner--sequence {
+    height: auto;
+    aspect-ratio: 2 / 1;
   }
 }
 

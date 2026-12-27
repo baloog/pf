@@ -1,0 +1,116 @@
+/* The supplied poster has its own text. Keep the illustration separate from the project title. */
+#project-main .hero {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: #10091a;
+}
+.hero-image-layer {
+  position: relative;
+  aspect-ratio: 48 / 25;
+  background: #10091a;
+}
+.hero-image { object-fit: contain; filter: none; }
+.hero__overlay { display: none; }
+#project-main .hero__content {
+  max-width: 100%;
+  padding: clamp(1.5rem, 3vw, 3rem) 1.25rem;
+  background: linear-gradient(135deg, #0b0010, #210e35);
+  color: #fff;
+  text-wrap: balance;
+}
+.hero .eyebrow { margin-bottom: 0.75rem; font-size: 0.7rem; }
+.hero h1 { font-size: clamp(1.18rem, 2.2vw, 2.15rem); line-height: 1.2; }
+.hero__headline { margin: 0.8rem auto 0; font-size: 0.95rem; color: #daceec; }
+
+/* Study figures use the shared project palette and reading layout. */
+.pneumonia-story .study-demo { overflow-wrap: anywhere; }
+.pneumonia-story .study-demo > :last-child { margin-bottom: 0; }
+.pneumonia-story .study-note { margin: 1rem 0; }
+.pneumonia-story .study-links { margin-top: 1.2rem; }
+.pneumonia-story .study-result { margin: 1rem 0 0; }
+.pneumonia-story :is(.path-node, code) { overflow-wrap: anywhere; }
+.pneumonia-story .file-patterns { --code-language: "Filename patterns"; }
+.pneumonia-story #implementation .text-table tbody th { width: 45%; }
+.pneumonia-story #source ul { margin-bottom: 1.6rem; }
+.pneumonia-story :is(#original-data, #all-data, #repeated-data, #partition-data, #error-data, #sequence-data) tbody tr:last-child,
+.pneumonia-story #history-data tbody tr:last-child,
+.pneumonia-story #history-data tbody tr:nth-child(6) {
+  background: var(--wash);
+  color: var(--signal);
+}
+.pneumonia-story #error-data tbody :is(tr:first-child td:nth-child(3), tr:nth-child(2) td:nth-child(2)) {
+  font-weight: 650;
+  background: var(--tint);
+  color: var(--accent);
+}
+.pneumonia-story .bar-track span { background: var(--accent); }
+.pneumonia-story .picked .bar-track span { background: var(--signal); }
+.pneumonia-story .study-bars + .study-stats { margin-top: 1.5rem; }
+.pneumonia-story .score-control { margin-top: 1.1rem; }
+.pneumonia-story .score-plot { margin: 0.95rem 0 1.4rem; }
+.pneumonia-story .score-plot svg { display: block; width: 100%; overflow: visible; }
+.pneumonia-story .score-plot text { fill: var(--text-muted); font: 12px system-ui, sans-serif; }
+.pneumonia-story .score-plot .score-value { fill: var(--text); font-size: 14px; font-weight: 650; }
+.pneumonia-story .sample-name {
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.65rem;
+  padding: 0.9rem 0.6rem;
+  text-align: center;
+  font: 600 clamp(0.9rem, 1.6vw, 1.08rem)/1.55 ui-monospace, Consolas, monospace;
+}
+.pneumonia-story #delta-equation { margin-bottom: 0; }
+#error-grid {
+  display: grid;
+  grid-template-columns: repeat(39, minmax(0, 1fr));
+  gap: clamp(2px, 0.35vw, 5px);
+  margin: 1.5rem 0 1rem;
+}
+#error-grid i { aspect-ratio: 1; background: var(--accent); border-radius: 50%; opacity: 0.76; }
+#error-grid i.incorrect { background: var(--signal); border-radius: 2px; opacity: 1; }
+#activation-map { display: block; width: 100%; height: auto; border-radius: 0.65rem; margin: 1rem 0; }
+#activation-lab .study-options:last-child { margin-top: 1.15rem; }
+
+/* Each exported overlay stays at its original aspect ratio. Both pairs work without JS. */
+.pneumonia-story .scan-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.65rem, 2vw, 1.15rem);
+  margin-top: 1.5rem;
+}
+.pneumonia-story .scan-pair h4 { margin: 0; grid-column: 1 / -1; font-size: 1.03rem; }
+.pneumonia-story .scan-pair a {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: 1rem 0.5rem;
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: 0.8rem;
+  text-decoration: none;
+}
+.pneumonia-story .scan-pair a:hover { border-color: var(--signal); }
+.pneumonia-story .scan-pair img { display: block; width: min(100%, 224px); height: auto; }
+.pneumonia-story .scan-pair span { margin: 0; color: var(--text); letter-spacing: 0.04em; font-size: 0.82rem; text-transform: none; }
+.pneumonia-story #scan-viewer .study-note:last-child { margin-top: 1.2rem; }
+
+@media (max-width: 620px), (min-width: 921px) and (max-width: 1000px) {
+  .pneumonia-story #implementation .text-table tbody th { width: 100%; }
+  .pneumonia-story .compact-table td::before { overflow-wrap: normal; max-width: 56%; }
+  .pneumonia-story .compact-table td { gap: 0.6rem; }
+  .pneumonia-story #scan-data td { flex-wrap: wrap; }
+  .pneumonia-story .scan-pair a { padding: 0.65rem 0.35rem; }
+  #error-grid { grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 3px; }
+}
+@media (max-width: 480px) {
+  .pneumonia-story .story-equation { padding-inline: 0.25rem; }
+  .pneumonia-story .study-options button { padding-inline: 0.5rem; }
+  .pneumonia-story .bar-row strong { font-size: 0.84rem; }
+  .pneumonia-story .bar-row { grid-template-columns: minmax(0, 1fr); }
+  .pneumonia-story .score-plot text { font-size: 11px; }
+  .pneumonia-story .score-plot .score-value { font-size: 12px; }
+  .pneumonia-story .scan-pair { grid-template-columns: 1fr; }
+  .pneumonia-story .sample-name { font-size: 0.8rem; }
+  .pneumonia-story .story-table:not(.compact-table, .study-terms) :is(th, td) { padding-inline: 0.26rem; }
+}

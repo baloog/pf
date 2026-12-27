@@ -150,8 +150,8 @@ document.addEventListener('DOMContentLoaded', function () {
     sectionObserver.observe(section);
   });
 
-  const revealObserver = new IntersectionObserver(
-    function (entries) {
+  const createRevealObserver = threshold => new IntersectionObserver(
+    function (entries, observer) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add('reveal-visible');
@@ -179,18 +179,22 @@ document.addEventListener('DOMContentLoaded', function () {
             entry.target.classList.add('contact-glow-active');
           }
           
-          revealObserver.unobserve(entry.target);
+          observer.unobserve(entry.target);
         }
       });
     },
     {
-      threshold: 0.12,
+      threshold,
       rootMargin: '0px 0px -8% 0px',
     }
   );
 
+  const revealObserver = createRevealObserver(0.12);
+  // The full project grid can be taller than eight screens on mobile.
+  const projectsObserver = createRevealObserver(0);
   revealItems.forEach(function (item) {
-    revealObserver.observe(item);
+    const observer = item.id === 'projects' ? projectsObserver : revealObserver;
+    observer.observe(item);
   });
 
   const typedCopy = document.querySelector('.hero__copy--typing');

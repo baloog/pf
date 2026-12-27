@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>When a Pneumonia Model’s Score Falls, Is the Patient Improving? | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="Building an explainable deep learning pipeline that combines pneumonia classification, patient-level longitudinal analysis, and Grad-CAM localization to investigate changes across repeated chest radiographs." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="pneumonia-longitudinal.css" />
+    <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="pneumonia-longitudinal.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#project-main">Skip to project content</a>
+    <main id="project-main">
+      <section class="hero reveal-on-scroll">
+        <div class="hero-image-layer" aria-hidden="true">
+          <img class="hero-image" src="../assets/banner/pneumonia-longitudinal.png" alt="Longitudinal pneumonia progression analysis banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <div class="image-placeholder" aria-hidden="true">Project banner unavailable</div>
+        </div>
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+          <p class="eyebrow">Project Detail</p>
+          <h1 class="hero__title">Longitudinal Pneumonia Progression Analysis Using Deep Learning and Explainable AI</h1>
+          <p class="hero__headline">5,856 chest X-rays • 98.66% best validation accuracy</p>
+        </div>
+      </section>
+      <article class="section section--soft xray-story study-article pneumonia-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Medical AI / Longitudinal Analysis</span>
+          <h2 id="article-title">When a Pneumonia Model’s Score Falls, Is the Patient Improving?</h2>
+          <a class="research-link" href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/Project%20Analysis.md">Read the detailed project analysis</a>
+          <p class="story-deck">Building an explainable deep learning pipeline that combines pneumonia classification, patient-level longitudinal analysis, and Grad-CAM localization to investigate changes across repeated chest radiographs.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#overview">The question</a></li>
+                <li><a href="#questions">Three research goals</a></li>
+                <li><a href="#dataset">Dataset and splits</a></li>
+                <li><a href="#metadata">Filename metadata</a></li>
+                <li><a href="#pipeline">Complete pipeline</a></li>
+                <li><a href="#preprocessing">Image preparation</a></li>
+                <li><a href="#classifier">ResNet-18</a></li>
+                <li><a href="#training">Model training</a></li>
+                <li><a href="#history">Training history</a></li>
+                <li><a href="#evaluation">Test performance</a></li>
+                <li><a href="#errors">Confusion matrix</a></li>
+                <li><a href="#auroc">AUROC and accuracy</a></li>
+                <li><a href="#predictions">Image probabilities</a></li>
+                <li><a href="#algorithm">Progression rule</a></li>
+                <li><a href="#trajectories">Example sequences</a></li>
+                <li><a href="#distribution">All groups</a></li>
+                <li><a href="#test-groups">Test groups</a></li>
+                <li><a href="#gradcam">How Grad-CAM works</a></li>
+                <li><a href="#localization">Bounding boxes</a></li>
+                <li><a href="#scans">Scan comparisons</a></li>
+                <li><a href="#implementation">Code and data</a></li>
+                <li><a href="#limitations">Limitations</a></li>
+                <li><a href="#future">Future work</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#conclusion">Conclusion</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+                <li><a href="#source">Source code</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+
+          <div class="story-copy">
+            <div id="overview">
+              <h3>What Happens After a Model Detects Pneumonia?</h3>
+              <p>When I started working with chest X-ray classification, one of my primary objectives was to understand how effectively a convolutional neural network could distinguish between normal radiographs and those associated with pneumonia.</p>
+              <p>The classification problem itself was relatively straightforward to formulate.</p>
+              <p>Given a chest X-ray, the model would estimate the probability that the image belonged to either the normal or pneumonia category.</p>
+              <p>However, I became interested in what I could do with those predictions when multiple radiographs were available for the same patient.</p>
+              <p>Suppose a model examines three chest X-rays belonging to an individual and assigns pneumonia probabilities of 0.94, 0.72, and 0.31.</p>
+              <p>Although the first two images might receive the same classification label, the underlying probabilities suggest that the model's assessment is changing considerably across observations.</p>
+              <p class="story-question">Could those changes provide useful information about progression?</p>
+              <figure class="study-demo" id="scan-lab" hidden>
+                <figcaption>Three scans, two labels, one open question</figcaption>
+                <p class="study-note">Select a scan in this hypothetical sequence. The model assigns the class with the higher probability.</p>
+                <div class="study-options" id="scan-choice" role="group" aria-label="Choose a scan"><button type="button">Scan 1</button><button type="button">Scan 2</button><button type="button">Scan 3</button></div>
+                <div class="score-plot" id="scan-plot"></div>
+                <div class="study-stats" id="scan-stats"></div>
+                <p class="study-result" id="scan-result" role="status"></p>
+                <nav class="study-links" aria-label="Explore the study"><a href="#trajectory-lab">Try the progression rule</a><a href="#scan-viewer">Compare the Grad-CAM images</a></nav>
+              </figure>
+              <p>I also wanted to understand which regions of the radiographs influenced the model's predictions. If the predicted probability changed between examinations, would the image regions associated with those predictions change as well?</p>
+              <p>These questions led me to develop a research pipeline combining three areas of machine learning.</p>
+              <ul>
+                <li>Deep learning-based pneumonia classification.</li>
+                <li>Longitudinal analysis of patient-level prediction sequences.</li>
+                <li>Explainable artificial intelligence using Grad-CAM and bounding-box visualization.</li>
+              </ul>
+              <p>The resulting system processed 5,856 chest X-rays, generated prediction probabilities for individual images, organized observations into 3,081 filename-derived patient groups, and produced visual explanations for selected sequences.</p>
+              <p>Through this project, I investigated how far a conventional image classification model could be extended toward longitudinal medical image analysis.</p>
+            </div>
+
+            <section id="questions">
+              <h3>Understanding the Research Problem</h3>
+              <p>I divided the project into three interconnected research questions.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Research questions and approaches">
+                  <thead>
+                    <tr><th scope="col">Research question</th><th scope="col">Computational approach</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Can a neural network distinguish pneumonia from normal radiographs?</th><td data-heading="Computational approach">Binary image classification</td></tr>
+                    <tr><th scope="row">Can changes in model probabilities describe differences across repeated observations?</th><td data-heading="Computational approach">Longitudinal probability analysis</td></tr>
+                    <tr><th scope="row">Which image regions contribute to the model's predictions?</th><td data-heading="Computational approach">Gradient-weighted class activation mapping</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Each question required a different representation of the same underlying dataset.</p>
+              <p>The classification model processed individual images.</p>
+              <p>The longitudinal analysis required sequences of images associated with the same patient identifier.</p>
+              <p>The explainability component required access to the internal feature representations and gradients of the trained neural network.</p>
+              <p>I designed the pipeline so that these components could operate independently while sharing a common metadata and prediction structure.</p>
+            </section>
+
+            <section id="dataset">
+              <h3>Exploring the Chest X-Ray Dataset</h3>
+              <p>The dataset contained radiographs belonging to three original categories.</p>
+              <div class="story-table results-table">
+                <table id="original-data" aria-label="Original dataset categories">
+                  <thead>
+                    <tr><th scope="col">Original category</th><th scope="col">Images</th><th scope="col">Percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Normal</th><td data-heading="Images">1,583</td><td data-heading="Percentage">27.03%</td></tr>
+                    <tr><th scope="row">Bacterial pneumonia</th><td data-heading="Images">2,780</td><td data-heading="Percentage">47.47%</td></tr>
+                    <tr><th scope="row">Viral pneumonia</th><td data-heading="Images">1,493</td><td data-heading="Percentage">25.50%</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Images">5,856</td><td data-heading="Percentage">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>For this experiment, I combined bacterial and viral pneumonia into a single positive category.</p>
+              <p>This produced a binary classification problem.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Zero for normal and one for bacterial or viral pneumonia"><mrow><mi>y</mi><mo>=</mo><mo>{</mo><mtable columnalign="left"><mtr><mtd><mn>0</mn></mtd><mtd><mtext>Normal</mtext></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mtext>Bacterial or viral pneumonia</mtext></mtd></mtr></mtable></mrow></math></div>
+              <p>The resulting dataset contained 4,273 pneumonia images and 1,583 normal images.</p>
+              <h4>Dataset distribution</h4>
+              <div class="story-table results-table">
+                <table id="binary-data" aria-label="Training labels across all images">
+                  <thead>
+                    <tr><th scope="col">Binary category</th><th scope="col">Images</th><th scope="col">Percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Normal</th><td data-heading="Images">1,583</td><td data-heading="Percentage">27.03%</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td data-heading="Images">4,273</td><td data-heading="Percentage">72.97%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="mix-lab" hidden>
+                <figcaption>How the class balance changes</figcaption>
+                <div class="study-options" id="mix-choice" role="group" aria-label="Dataset labels"><button type="button">Original labels</button><button type="button">Binary labels</button></div>
+                <div id="mix-bars" class="study-bars"></div>
+                <p class="study-result" id="mix-result" role="status"></p>
+              </figure>
+              <p>The distribution immediately highlighted a challenge.</p>
+              <p>A classifier that assigned every image to the pneumonia category would achieve approximately 72.97% accuracy across the complete collection without learning meaningful distinctions between the two classes.</p>
+              <p>This made it important to evaluate individual class performance, recall, precision, and probability-based discrimination alongside accuracy.</p>
+              <h4>Dataset partitioning</h4>
+              <div class="story-table">
+                <table id="partition-data" aria-label="Training, validation and test splits">
+                  <thead>
+                    <tr><th scope="col">Partition</th><th scope="col">Images</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Original training partition</th><td data-heading="Images">5,232</td></tr>
+                    <tr><th scope="row">Training subset after validation split</th><td data-heading="Images">4,708</td></tr>
+                    <tr><th scope="row">Validation subset</th><td data-heading="Images">524</td></tr>
+                    <tr><th scope="row">Test partition</th><td data-heading="Images">624</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Images">5,856</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I reserved 10% of the original training partition for internal validation using stratified sampling.</p>
+              <p>The original test partition remained separate from the training and validation split. <a class="story-ref" href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/train_classifier.py">GitHub</a></p>
+            </section>
+
+            <section id="metadata">
+              <h3>Building a Patient-Aware Metadata Pipeline</h3>
+              <p>One of the first engineering problems I needed to solve involved the organization of the dataset.</p>
+              <p>A conventional image classification pipeline can operate using an image path and a corresponding class label.</p>
+              <p>For longitudinal analysis, I needed additional information describing which images belonged together and how they should be ordered.</p>
+              <p>The filenames provided a structure from which I could extract these attributes.</p>
+              <p>The filenames followed three patterns.</p>
+              <div class="story-code file-patterns">
+                <pre tabindex="0" aria-label="Filename examples"><code>NORMAL-&lt;PATIENT_ID&gt;-&lt;SCAN_ORDER&gt;.jpeg
+BACTERIA-&lt;PATIENT_ID&gt;-&lt;SCAN_ORDER&gt;.jpeg
+VIRUS-&lt;PATIENT_ID&gt;-&lt;SCAN_ORDER&gt;.jpeg</code></pre>
+              </div>
+              <p>I implemented a metadata generation script that traversed the dataset directories, parsed filenames, assigned binary classification labels, and constructed a structured CSV file.</p>
+              <p>A simplified version of the filename parsing logic is shown below.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>name = os.path.splitext(filename)[0]
+parts = name.split(<span>"-"</span>)
+
+label_text = parts[0]
+patient_id = parts[1]
+scan_order = int(parts[-1])</code></pre>
+              </div>
+              <p>The resulting metadata structure included the following information.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Fields parsed from the image metadata">
+                  <thead>
+                    <tr><th scope="col">Field</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>file_name</code></th><td data-heading="Purpose">Original image filename</td></tr>
+                    <tr><th scope="row"><code>file_path</code></th><td data-heading="Purpose">Location of the radiograph</td></tr>
+                    <tr><th scope="row"><code>split</code></th><td data-heading="Purpose">Training or test partition</td></tr>
+                    <tr><th scope="row"><code>patient_id</code></th><td data-heading="Purpose">Identifier extracted from the filename</td></tr>
+                    <tr><th scope="row"><code>scan_order</code></th><td data-heading="Purpose">Numerical observation order</td></tr>
+                    <tr><th scope="row"><code>binary_class</code></th><td data-heading="Purpose">Normal or pneumonia classification target</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This metadata layer became the connection between image classification and longitudinal analysis.</p>
+              <figure class="study-demo" id="filename-lab" hidden>
+                <figcaption>Reading a filename</figcaption>
+                <p class="study-note">Choose a category and observation number for this fictional group. The number at the end gives the order of the scan.</p>
+                <div class="study-options" id="file-choice" role="group" aria-label="Filename prefix"><button type="button">NORMAL</button><button type="button">BACTERIA</button><button type="button">VIRUS</button></div>
+                <div class="score-control"><label class="range-label" for="file-order">Scan order<output for="file-order"></output></label><input type="range" id="file-order" min="1" max="10" value="3" step="1" /></div>
+                <div class="sample-name" id="sample-name"></div>
+                <div class="study-stats" id="file-stats"></div>
+                <p class="study-result" id="file-result" role="status"></p>
+              </figure>
+              <figure class="story-flow">
+                <figcaption>What a filename contributes to the dataset</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Chest X-ray directories</span>
+                  <span class="path-node">Directory traversal</span>
+                  <span class="path-node">Filename parsing</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Original disease label</span><span class="path-node">Binary label mapping</span></div>
+                    <div><span class="path-node">Patient identifier</span></div>
+                    <div><span class="path-node">Scan order</span></div>
+                  </div>
+                  <span class="path-node">Metadata CSV</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Model training</span></div>
+                    <div><span class="path-node">Image inference</span></div>
+                    <div><span class="path-node">Longitudinal grouping</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>There was an important limitation to this approach.</p>
+              <p class="study-aside">The patient identifiers and scan ordering were inferred from filenames. The dataset structure did not independently establish examination timestamps, elapsed time, or clinically verified follow-up relationships.</p>
+              <p>I therefore treated the resulting sequences as an exploratory representation of repeated observations.</p>
+            </section>
+
+            <section id="pipeline">
+              <h3>Designing the Complete Machine Learning Pipeline</h3>
+              <p>I organized the project into separate modules for preprocessing, training, inference, longitudinal analysis, and explainability.</p>
+              <figure class="story-flow">
+                <figcaption>How one checkpoint supports two analyses</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Chest X-ray images</span>
+                  <span class="path-node">Metadata generation</span>
+                  <span class="path-node">Image preprocessing</span>
+                  <span class="path-node">ResNet-18 training</span>
+                  <span class="path-node">Best model checkpoint</span>
+                  <span class="path-node">Image-level inference</span>
+                  <span class="path-node">Prediction probabilities</span>
+                  <span class="path-node">Patient grouping and scan ordering</span>
+                  <span class="path-node">Probability change analysis</span>
+                  <span class="path-node">Patient trajectory summaries</span>
+                  <span class="path-node">Selected progression examples</span>
+                  <span class="path-node">Grad-CAM activation heatmaps</span>
+                  <span class="path-node">Connected components</span>
+                  <span class="path-node">Bounding-box visualizations</span>
+                </div>
+              </figure>
+              <p>The modular architecture allowed me to reuse the trained model across multiple experiments.</p>
+              <p>Once image-level predictions had been generated, I could modify the longitudinal analysis without retraining the classifier.</p>
+              <p>Similarly, I could investigate different Grad-CAM thresholds and visualization strategies using the existing checkpoint.</p>
+            </section>
+
+            <section id="preprocessing">
+              <h3>Preparing Chest X-Rays for Deep Learning</h3>
+              <p>The original radiographs required a consistent input representation before they could be processed by ResNet-18.</p>
+              <p>I converted the images into RGB format and resized them to 224 × 224 pixels.</p>
+              <p>The RGB conversion allowed me to use the existing three-channel input architecture of an ImageNet-pretrained network.</p>
+              <h4>Training transformations</h4>
+              <p>The training pipeline included image resizing, random horizontal flipping, random rotation, tensor conversion, and normalization.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(degrees=10),
+    transforms.ToTensor(),
+    transforms.Normalize(
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
+    )
+])</code></pre>
+              </div>
+              <p>The augmentation process introduced controlled variations into the training images.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Preprocessing operations">
+                  <thead>
+                    <tr><th scope="col">Transformation</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">RGB conversion</th><td data-heading="Purpose">Compatibility with the pretrained architecture</td></tr>
+                    <tr><th scope="row">Resizing</th><td data-heading="Purpose">Consistent input dimensions</td></tr>
+                    <tr><th scope="row">Horizontal flipping</th><td data-heading="Purpose">Introduce orientation variation</td></tr>
+                    <tr><th scope="row">Random rotation</th><td data-heading="Purpose">Introduce limited positional variation</td></tr>
+                    <tr><th scope="row">Tensor conversion</th><td data-heading="Purpose">Prepare images for PyTorch</td></tr>
+                    <tr><th scope="row">Normalization</th><td data-heading="Purpose">Standardize image channel distributions</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>For validation and inference, I retained deterministic preprocessing and excluded random augmentation.</p>
+              <p>This ensured that repeated evaluation of an image used a consistent input representation.</p>
+              <p>Horizontal flipping is one augmentation I would revisit in subsequent medical imaging experiments, particularly if the research objective involves anatomical laterality or location-specific findings.</p>
+            </section>
+
+            <section id="classifier">
+              <h3>Building the Pneumonia Classifier With ResNet-18</h3>
+              <p>I selected ResNet-18 as the backbone for the classification model.</p>
+              <p>Its relatively compact architecture allowed me to experiment with transfer learning while retaining access to convolutional feature maps suitable for Grad-CAM analysis.</p>
+              <h4>Understanding Residual Learning</h4>
+              <p>A conventional neural network layer learns a transformation of its input.</p>
+              <p>Residual networks introduce connections that allow the input to bypass intermediate transformations.</p>
+              <p>A simplified residual block can be expressed as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="A residual block adds the learned transformation to its input"><mrow><mi>y</mi><mo>=</mo><mi>F</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>x</mi></mrow></math></div>
+              <p>where <math><mrow><mi>F</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math> represents the learned residual transformation.</p>
+              <figure class="story-flow">
+                <figcaption>The two paths through a residual block</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Input feature map</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Convolution</span><span class="path-node">Batch normalization</span><span class="path-node">ReLU activation</span><span class="path-node">Convolution</span><span class="path-node">Batch normalization</span></div>
+                    <div><span class="path-node">Identity connection</span></div>
+                  </div>
+                  <span class="path-node">Element-wise addition</span>
+                  <span class="path-node">ReLU activation</span>
+                  <span class="path-node">Output feature map</span>
+                </div>
+              </figure>
+              <p>These connections facilitate gradient propagation through deeper networks.</p>
+              <p>For this project, I initialized the model using ImageNet-pretrained weights and replaced the original classification layer with a two-class output layer.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>model = models.resnet18(
+    weights=models.ResNet18_Weights.IMAGENET1K_V1
+)
+
+in_features = model.fc.in_features
+model.fc = nn.Linear(
+    in_features,
+    NUM_CLASSES
+)</code></pre>
+              </div>
+              <p>The resulting model produced two output logits for each radiograph.</p>
+              <h4>Classification architecture</h4>
+              <figure class="story-flow">
+                <figcaption>From pixels to class probabilities</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">224 × 224 RGB radiograph</span>
+                  <span class="path-node">Initial convolution</span>
+                  <span class="path-node">Max pooling</span>
+                  <span class="path-node">Residual stage 1 · 64 channels</span>
+                  <span class="path-node">Residual stage 2 · 128 channels</span>
+                  <span class="path-node">Residual stage 3 · 256 channels</span>
+                  <span class="path-node">Residual stage 4 · 512 channels</span>
+                  <span class="path-node">Global average pooling</span>
+                  <span class="path-node">512-dimensional representation</span>
+                  <span class="path-node">Fully connected layer</span>
+                  <span class="path-node">Two output logits</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Normal probability</span></div>
+                    <div><span class="path-node">Pneumonia probability</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The output representation supported both discrete classification and continuous probability analysis.</p>
+            </section>
+
+            <section id="training">
+              <h3>Training the Model</h3>
+              <p>I implemented the training pipeline using PyTorch and optimized the neural network using Adam.</p>
+              <h4>Training configuration</h4>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Classifier settings">
+                  <thead>
+                    <tr><th scope="col">Hyperparameter</th><th scope="col">Configuration</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Architecture</th><td data-heading="Configuration">ResNet-18</td></tr>
+                    <tr><th scope="row">Initialization</th><td data-heading="Configuration">ImageNet pretrained weights</td></tr>
+                    <tr><th scope="row">Input resolution</th><td data-heading="Configuration">224 × 224</td></tr>
+                    <tr><th scope="row">Number of classes</th><td data-heading="Configuration">2</td></tr>
+                    <tr><th scope="row">Batch size</th><td data-heading="Configuration">32</td></tr>
+                    <tr><th scope="row">Training epochs</th><td data-heading="Configuration">15</td></tr>
+                    <tr><th scope="row">Learning rate</th><td data-heading="Configuration">0.0001</td></tr>
+                    <tr><th scope="row">Weight decay</th><td data-heading="Configuration">0.0001</td></tr>
+                    <tr><th scope="row">Optimizer</th><td data-heading="Configuration">Adam</td></tr>
+                    <tr><th scope="row">Loss function</th><td data-heading="Configuration">Cross-Entropy Loss</td></tr>
+                    <tr><th scope="row">Validation fraction</th><td data-heading="Configuration">10%</td></tr>
+                    <tr><th scope="row">Random seed</th><td data-heading="Configuration">42</td></tr>
+                    <tr><th scope="row">DataLoader workers</th><td data-heading="Configuration">4</td></tr>
+                    <tr><th scope="row">Device support</th><td data-heading="Configuration">CUDA or CPU</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Loss Function</h4>
+              <p>Since this was a mutually exclusive binary classification problem implemented using two output logits, I used cross-entropy loss.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Average binary cross-entropy loss across N images with two class outputs"><mrow><mi>ℒ</mi><mo>=</mo><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mrow><mn>2</mn></mrow></munderover><msub><mi>y</mi><mrow><mi>i</mi><mo>,</mo><mi>c</mi></mrow></msub><mi>log</mi><mo>(</mo><msub><mi>p</mi><mrow><mi>i</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>)</mo></mrow></math></div>
+              <p>The optimization configuration followed this implementation.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>criterion = nn.CrossEntropyLoss()
+
+optimizer = torch.optim.Adam(
+    model.parameters(),
+    lr=LEARNING_RATE,
+    weight_decay=WEIGHT_DECAY
+)</code></pre>
+              </div>
+              <p>During training, I monitored both training and validation performance and saved the selected model checkpoint for subsequent inference.</p>
+            </section>
+
+            <section id="history">
+              <h3>Examining the Training History</h3>
+              <p>The training log provided a useful view of how the model behaved throughout optimization.</p>
+              <h4>Recorded training performance</h4>
+              <div class="story-table compact-table results-table">
+                <table id="history-data" aria-label="Recorded training and validation metrics for epochs 5 through 15">
+                  <thead>
+                    <tr><th scope="col">Epoch</th><th scope="col">Training loss</th><th scope="col">Training accuracy</th><th scope="col">Validation loss</th><th scope="col">Validation accuracy</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">5</th><td data-heading="Training loss">0.0289</td><td data-heading="Training accuracy">98.87%</td><td data-heading="Validation loss">0.0609</td><td data-heading="Validation accuracy">96.95%</td></tr>
+                    <tr><th scope="row">6</th><td data-heading="Training loss">0.0248</td><td data-heading="Training accuracy">99.04%</td><td data-heading="Validation loss">0.0477</td><td data-heading="Validation accuracy">98.28%</td></tr>
+                    <tr><th scope="row">7</th><td data-heading="Training loss">0.0173</td><td data-heading="Training accuracy">99.47%</td><td data-heading="Validation loss">0.0844</td><td data-heading="Validation accuracy">97.52%</td></tr>
+                    <tr><th scope="row">8</th><td data-heading="Training loss">0.0219</td><td data-heading="Training accuracy">99.34%</td><td data-heading="Validation loss">0.0515</td><td data-heading="Validation accuracy">97.90%</td></tr>
+                    <tr><th scope="row">9</th><td data-heading="Training loss">0.0125</td><td data-heading="Training accuracy">99.55%</td><td data-heading="Validation loss">0.1139</td><td data-heading="Validation accuracy">96.37%</td></tr>
+                    <tr><th scope="row">10</th><td data-heading="Training loss">0.0148</td><td data-heading="Training accuracy">99.47%</td><td data-heading="Validation loss">0.2967</td><td data-heading="Validation accuracy">91.98%</td></tr>
+                    <tr><th scope="row">11</th><td data-heading="Training loss">0.0320</td><td data-heading="Training accuracy">98.85%</td><td data-heading="Validation loss">0.0608</td><td data-heading="Validation accuracy">98.28%</td></tr>
+                    <tr><th scope="row">12</th><td data-heading="Training loss">0.0164</td><td data-heading="Training accuracy">99.38%</td><td data-heading="Validation loss">0.1394</td><td data-heading="Validation accuracy">94.66%</td></tr>
+                    <tr><th scope="row">13</th><td data-heading="Training loss">0.0164</td><td data-heading="Training accuracy">99.49%</td><td data-heading="Validation loss">0.0522</td><td data-heading="Validation accuracy">97.71%</td></tr>
+                    <tr><th scope="row">14</th><td data-heading="Training loss">0.0183</td><td data-heading="Training accuracy">99.34%</td><td data-heading="Validation loss">0.0487</td><td data-heading="Validation accuracy">98.47%</td></tr>
+                    <tr><th scope="row">15</th><td data-heading="Training loss">0.0186</td><td data-heading="Training accuracy">99.24%</td><td data-heading="Validation loss">0.0447</td><td data-heading="Validation accuracy">98.66%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="history-lab" hidden>
+                <figcaption>What happened at epoch 10?</figcaption>
+                <p class="study-note">Explore the recorded portion of the training log, from epoch 5 through epoch 15.</p>
+                <div class="study-options" id="history-choice" role="group" aria-label="Metric for training history"><button type="button">Accuracy</button><button type="button">Loss</button></div>
+                <div class="study-key"><span>Training</span><span>Validation</span></div>
+                <div class="score-plot" id="history-plot"></div>
+                <div class="score-control"><label class="range-label" for="epoch">Epoch<output for="epoch"></output></label><input type="range" id="epoch" min="5" max="15" value="10" step="1" /></div>
+                <div class="study-stats" id="epoch-stats"></div>
+                <p class="study-result" id="epoch-result" role="status"></p>
+              </figure>
+              <p>The highest validation accuracy occurred during the final epoch.</p>
+              <p>However, the transition between epochs nine and eleven was particularly interesting.</p>
+              <p>Validation accuracy dropped to 91.98% during epoch ten, despite training accuracy remaining above 99%.</p>
+              <p>Validation loss increased considerably during the same epoch before recovering.</p>
+              <p>This indicated instability in the model's validation performance across successive training epochs.</p>
+              <p>It also reinforced the importance of preserving training logs and evaluating the model on a separate test partition.</p>
+            </section>
+
+            <section id="evaluation">
+              <h3>Evaluating the Model on Unseen Images</h3>
+              <p>The best internal validation accuracy reached 98.66%.</p>
+              <p>I subsequently examined the 624 test predictions stored in the image prediction dataset.</p>
+              <p>The test results provided a more informative picture of the model's generalization performance.</p>
+              <div class="story-table">
+                <table id="test-data" aria-label="Performance on the held-out test partition">
+                  <thead>
+                    <tr><th scope="col">Evaluation metric</th><th scope="col">Result</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Test images</th><td data-heading="Result">624</td></tr>
+                    <tr><th scope="row">Correct predictions</th><td data-heading="Result">555</td></tr>
+                    <tr><th scope="row">Incorrect predictions</th><td data-heading="Result">69</td></tr>
+                    <tr><th scope="row">Test accuracy</th><td data-heading="Result">88.94%</td></tr>
+                    <tr><th scope="row">Test AUROC</th><td data-heading="Result">0.9854</td></tr>
+                    <tr><th scope="row">Macro F1-score</th><td data-heading="Result">0.8732</td></tr>
+                    <tr><th scope="row">Balanced accuracy</th><td data-heading="Result">85.34%</td></tr>
+                    <tr><th scope="row">Pneumonia sensitivity</th><td data-heading="Result">99.74%</td></tr>
+                    <tr><th scope="row">Specificity</th><td data-heading="Result">70.94%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>The difference between validation and test accuracy was approximately 9.72 percentage points.</strong></p>
+              <p>This discrepancy became an important part of my evaluation.</p>
+              <p>I wanted to understand whether the model struggled equally across both categories or whether its errors were concentrated within a particular class.</p>
+            </section>
+
+            <section id="errors">
+              <h3>Confusion Matrix</h3>
+              <p>I reconstructed the confusion matrix using the saved test predictions.</p>
+              <div class="story-table compact-table results-table">
+                <table id="error-data" aria-label="Confusion matrix for 624 test images">
+                  <thead>
+                    <tr><th scope="col">Actual / Predicted</th><th scope="col">Normal</th><th scope="col">Pneumonia</th><th scope="col">Total</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Normal</th><td data-heading="Normal">166</td><td data-heading="Pneumonia">68</td><td data-heading="Total">234</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td data-heading="Normal">1</td><td data-heading="Pneumonia">389</td><td data-heading="Total">390</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Normal">167</td><td data-heading="Pneumonia">457</td><td data-heading="Total">624</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Of the 390 pneumonia images, the model correctly classified 389.</p>
+              <p>However, it classified 68 of the 234 normal images as pneumonia.</p>
+              <p><strong>This meant that 68 of the 69 total classification errors were false-positive pneumonia predictions.</strong></p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="68 out of 69 errors equals 98.55 percent"><mrow><mfrac><mrow><mn>68</mn></mrow><mrow><mn>69</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>=</mo><mn>98.55</mn><mo>%</mo></mrow></math></div>
+              <figure class="study-demo" id="error-lab" hidden>
+                <figcaption>Where did the 69 errors come from?</figcaption>
+                <p class="study-note">Each tile counts one test image. Use the actual label to choose the denominator.</p>
+                <div class="study-options" id="error-choice" role="group" aria-label="Test images to include"><button type="button">All images</button><button type="button">Actual normal</button><button type="button">Actual pneumonia</button></div>
+                <div id="error-grid" aria-hidden="true"></div>
+                <div class="study-key"><span>Correct</span><span>Incorrect</span></div>
+                <div class="study-stats" id="error-stats"></div>
+                <p class="study-result" id="error-result" role="status"></p>
+              </figure>
+              <p>Understanding this concentration of errors was considerably more valuable than examining accuracy alone.</p>
+              <h4>Classification report</h4>
+              <div class="story-table compact-table results-table">
+                <table aria-label="Test metrics for each class">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1-score</th><th scope="col">Support</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Normal</th><td data-heading="Precision">0.9940</td><td data-heading="Recall">0.7094</td><td data-heading="F1-score">0.8279</td><td data-heading="Support">234</td></tr>
+                    <tr><th scope="row">Pneumonia</th><td data-heading="Precision">0.8512</td><td data-heading="Recall">0.9974</td><td data-heading="F1-score">0.9185</td><td data-heading="Support">390</td></tr>
+                    <tr><th scope="row">Macro average</th><td data-heading="Precision">0.9226</td><td data-heading="Recall">0.8534</td><td data-heading="F1-score">0.8732</td><td data-heading="Support">624</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="auroc">
+              <h3>Why Was AUROC So High When Accuracy Was Lower?</h3>
+              <p>One question I found particularly interesting was how the model could achieve an AUROC of 0.9854 while producing a test accuracy of 88.94%.</p>
+              <p>The explanation lies in what the two metrics measure.</p>
+              <p>Accuracy evaluates the classification decisions made at a particular operating threshold.</p>
+              <p>AUROC evaluates how effectively the model ranks positive observations above negative observations across different thresholds.</p>
+              <p>The model demonstrated strong ranking performance within the test dataset, while its existing decision rule generated a considerable number of false-positive predictions.</p>
+              <p>This suggested that threshold selection deserved further investigation.</p>
+              <p>I would evaluate alternative operating thresholds using a separate validation population and examine their effects on sensitivity, specificity, precision, and recall.</p>
+              <p>The test results would remain reserved for evaluating the selected configuration.</p>
+            </section>
+
+            <section id="predictions">
+              <h3>Moving From Individual Predictions to Patient-Level Analysis</h3>
+              <p>Image classification produced a discrete prediction for each radiograph.</p>
+              <p>For longitudinal analysis, I needed to preserve the underlying probabilities.</p>
+              <p>During inference, I applied Softmax to the model outputs.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>softmax = nn.Softmax(dim=1)
+outputs = model(images)
+probs = softmax(outputs)
+preds = probs.argmax(dim=1)</code></pre>
+              </div>
+              <p>For the pneumonia category, the predicted probability can be expressed as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Pneumonia probability using softmax for two logits"><mrow><msub><mi>P</mi><mtext>pneumonia</mtext></msub><mo>=</mo><mfrac><mrow><msup><mi>e</mi><msub><mi>z</mi><mn>1</mn></msub></msup></mrow><mrow><msup><mi>e</mi><msub><mi>z</mi><mn>0</mn></msub></msup><mo>+</mo><msup><mi>e</mi><msub><mi>z</mi><mn>1</mn></msub></msup></mrow></mfrac></mrow></math></div>
+              <p>I saved the resulting probabilities alongside the image metadata.</p>
+              <h4>Image-level prediction schema</h4>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Saved image-level fields">
+                  <thead>
+                    <tr><th scope="col">Field</th><th scope="col">Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>split</code></th><td data-heading="Description">Original dataset partition</td></tr>
+                    <tr><th scope="row"><code>file_name</code></th><td data-heading="Description">Image filename</td></tr>
+                    <tr><th scope="row"><code>file_path</code></th><td data-heading="Description">Original image location</td></tr>
+                    <tr><th scope="row"><code>patient_id</code></th><td data-heading="Description">Filename-derived patient identifier</td></tr>
+                    <tr><th scope="row"><code>scan_order</code></th><td data-heading="Description">Observation sequence number</td></tr>
+                    <tr><th scope="row"><code>true_label</code></th><td data-heading="Description">Dataset classification label</td></tr>
+                    <tr><th scope="row"><code>pred_label</code></th><td data-heading="Description">Predicted binary category</td></tr>
+                    <tr><th scope="row"><code>p_normal</code></th><td data-heading="Description">Estimated normal probability</td></tr>
+                    <tr><th scope="row"><code>p_pneu</code></th><td data-heading="Description">Estimated pneumonia probability</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This produced a reusable prediction dataset containing 5,856 image-level records.</p>
+              <p>The saved probabilities allowed me to investigate patient-level patterns without repeatedly performing neural network inference.</p>
+            </section>
+
+            <section id="algorithm">
+              <h3>Designing the Longitudinal Analysis Algorithm</h3>
+              <p>I organized the prediction records by patient identifier and sorted each group using its recorded scan order.</p>
+              <p>For each group containing multiple images, I extracted the initial and final pneumonia probabilities.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>df_sorted = df.sort_values(
+    [<span>"patient_id"</span>, <span>"scan_order"</span>]
+)
+
+<b>for</b> patient_id, group <b>in</b> df_sorted.groupby(<span>"patient_id"</span>):
+    first_row = group.iloc[0]
+    last_row = group.iloc[-1]
+
+    p_first = first_row[<span>"p_pneu"</span>]
+    p_last = last_row[<span>"p_pneu"</span>]
+    delta = p_last - p_first</code></pre>
+              </div>
+              <p>The resulting probability difference described the direction and magnitude of change between the two endpoints.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Probability change from the first scan to the last"><mrow><mi>Δ</mi><mi>P</mi><mo>=</mo><msub><mi>P</mi><mtext>last</mtext></msub><mo>−</mo><msub><mi>P</mi><mtext>first</mtext></msub></mrow></math></div>
+              <p>I introduced a fixed threshold of 0.15 to classify these changes.</p>
+              <h4>Trajectory classification rules</h4>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Trajectory assignments by probability change">
+                  <thead>
+                    <tr><th scope="col">Condition</th><th scope="col">Assigned trajectory</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Only one available observation</th><td data-heading="Assigned trajectory">Single scan</td></tr>
+                    <tr><th scope="row"><math><mrow><mi>Δ</mi><mi>P</mi><mo>≤</mo><mo>−</mo><mn>0.15</mn></mrow></math></th><td data-heading="Assigned trajectory">Improved</td></tr>
+                    <tr><th scope="row"><math><mrow><mi>Δ</mi><mi>P</mi><mo>≥</mo><mn>0.15</mn></mrow></math></th><td data-heading="Assigned trajectory">Worsened</td></tr>
+                    <tr><th scope="row"><math><mrow><mo>−</mo><mn>0.15</mn><mo>&lt;</mo><mi>Δ</mi><mi>P</mi><mo>&lt;</mo><mn>0.15</mn></mrow></math></th><td data-heading="Assigned trajectory">Stable or uncertain</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="story-flow">
+                <figcaption>How the rule assigns a trajectory</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Patient prediction records</span>
+                  <span class="path-node">Sort by scan order</span>
+                  <span class="path-node">Multiple observations?</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>No</b>Single scan</span></div>
+                    <div><span class="path-node"><b>Yes</b>Extract first and last probabilities</span><span class="path-node">Calculate probability difference</span><span class="path-node"><b>Change threshold</b>At most −0.15 · Improved<br>At least +0.15 · Worsened<br>Between thresholds · Stable or uncertain</span></div>
+                  </div>
+                  <span class="path-node">Patient summary</span>
+                </div>
+              </figure>
+              <p>The threshold provided a simple, interpretable baseline for investigating changes in classifier output.</p>
+              <p>I deliberately retained a stable-or-uncertain category because small probability differences could arise from image acquisition variation, preprocessing, model uncertainty, or other factors.</p>
+              <p class="study-aside">These categories describe the behavior of the model across ordered observations. They do not establish medically confirmed changes in pneumonia severity.</p>
+            </section>
+
+            <section id="trajectories">
+              <h3>Understanding the Trajectory Calculations</h3>
+              <p>The following examples illustrate how the algorithm interprets different probability sequences.</p>
+              <div class="story-table compact-table results-table">
+                <table id="example-data" aria-label="Illustrative trajectory calculations">
+                  <thead>
+                    <tr><th scope="col">Example</th><th scope="col">Initial probability</th><th scope="col">Final probability</th><th scope="col">Change</th><th scope="col">Assigned trajectory</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">A</th><td data-heading="Initial probability">0.95</td><td data-heading="Final probability">0.32</td><td data-heading="Change">−0.63</td><td data-heading="Assigned trajectory">Improved</td></tr>
+                    <tr><th scope="row">B</th><td data-heading="Initial probability">0.21</td><td data-heading="Final probability">0.89</td><td data-heading="Change">+0.68</td><td data-heading="Assigned trajectory">Worsened</td></tr>
+                    <tr><th scope="row">C</th><td data-heading="Initial probability">0.91</td><td data-heading="Final probability">0.87</td><td data-heading="Change">−0.04</td><td data-heading="Assigned trajectory">Stable or uncertain</td></tr>
+                    <tr><th scope="row">D</th><td data-heading="Initial probability">0.12</td><td data-heading="Final probability">0.20</td><td data-heading="Change">+0.08</td><td data-heading="Assigned trajectory">Stable or uncertain</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These are illustrative calculations demonstrating the implemented decision rules.</p>
+              <figure class="study-demo" id="trajectory-lab" hidden>
+                <figcaption>Try the first-to-last rule</figcaption>
+                <p class="study-note">Choose a worked example or edit the probabilities. The threshold is fixed at ±0.15. A single scan has no change to measure.</p>
+                <div class="study-options" id="trajectory-choice" role="group" aria-label="Probability example"><button type="button">A</button><button type="button">B</button><button type="button">C</button><button type="button">D</button><button type="button">Single scan</button></div>
+                <div class="score-control"><label class="range-label" for="first-score">First scan<output for="first-score"></output></label><input type="range" id="first-score" min="0" max="100" value="95" step="1" /></div>
+                <div class="score-control"><label class="range-label" for="last-score">Last scan<output for="last-score"></output></label><input type="range" id="last-score" min="0" max="100" value="32" step="1" /></div>
+                <div class="sample-name" id="delta-equation"></div>
+                <p class="study-result" id="trajectory-result" role="status"></p>
+              </figure>
+              <p>One limitation of this approach is that two patients can receive identical trajectory labels despite experiencing very different intermediate prediction patterns.</p>
+              <p>For instance, consider two hypothetical sequences.</p>
+              <div class="story-table results-table">
+                <table id="sequence-data" aria-label="Ordered scores for two hypothetical sequences">
+                  <thead>
+                    <tr><th scope="col">Observation</th><th scope="col">Sequence A</th><th scope="col">Sequence B</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Scan 1</th><td data-heading="Sequence A">0.90</td><td data-heading="Sequence B">0.90</td></tr>
+                    <tr><th scope="row">Scan 2</th><td data-heading="Sequence A">0.70</td><td data-heading="Sequence B">0.20</td></tr>
+                    <tr><th scope="row">Scan 3</th><td data-heading="Sequence A">0.50</td><td data-heading="Sequence B">0.95</td></tr>
+                    <tr><th scope="row">Scan 4</th><td data-heading="Sequence A">0.30</td><td data-heading="Sequence B">0.30</td></tr>
+                    <tr><th scope="row">Overall change</th><td data-heading="Sequence A">−0.60</td><td data-heading="Sequence B">−0.60</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo" id="sequence-lab" hidden>
+                <figcaption>What gets lost between the endpoints?</figcaption>
+                <div class="study-options" id="sequence-choice" role="group" aria-label="Which scores to display"><button type="button">All four scans</button><button type="button">Endpoints only</button></div>
+                <div class="study-key"><span>Sequence A</span><span>Sequence B</span></div>
+                <div class="score-plot" id="sequence-plot"></div>
+                <div class="study-stats" id="sequence-stats"></div>
+                <p class="study-result" id="sequence-result" role="status"></p>
+              </figure>
+              <p>Both sequences would receive the improved label.</p>
+              <p>The first demonstrates a consistent decrease, while the second demonstrates considerable fluctuation.</p>
+              <p>This became one of the motivations for exploring more sophisticated temporal representations in my subsequent medical imaging research.</p>
+            </section>
+
+            <section id="distribution">
+              <h3>Longitudinal Analysis Results</h3>
+              <p>The complete prediction dataset produced 3,081 unique filename-derived patient groups.</p>
+              <h4>Full dataset trajectory distribution</h4>
+              <div class="story-table results-table">
+                <table id="all-data" aria-label="All filename-derived groups">
+                  <thead>
+                    <tr><th scope="col">Trajectory</th><th scope="col">Groups</th><th scope="col">Percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Single scan</th><td data-heading="Groups">1,751</td><td data-heading="Percentage">56.83%</td></tr>
+                    <tr><th scope="row">Stable or uncertain</th><td data-heading="Groups">1,314</td><td data-heading="Percentage">42.65%</td></tr>
+                    <tr><th scope="row">Improved</th><td data-heading="Groups">11</td><td data-heading="Percentage">0.36%</td></tr>
+                    <tr><th scope="row">Worsened</th><td data-heading="Groups">5</td><td data-heading="Percentage">0.16%</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Groups">3,081</td><td data-heading="Percentage">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Approximately 43.17% of the groups contained multiple observations.</p>
+              <p>When I restricted the analysis to those 1,330 groups, the distribution became clearer.</p>
+              <h4>Multiple-observation groups</h4>
+              <div class="story-table results-table">
+                <table id="repeated-data" aria-label="Groups with more than one scan">
+                  <thead>
+                    <tr><th scope="col">Trajectory</th><th scope="col">Groups</th><th scope="col">Percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Stable or uncertain</th><td data-heading="Groups">1,314</td><td data-heading="Percentage">98.80%</td></tr>
+                    <tr><th scope="row">Improved</th><td data-heading="Groups">11</td><td data-heading="Percentage">0.83%</td></tr>
+                    <tr><th scope="row">Worsened</th><td data-heading="Groups">5</td><td data-heading="Percentage">0.38%</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Groups">1,330</td><td data-heading="Percentage">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Only 16 groups crossed the selected probability change threshold.</strong></p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="16 out of 1,330 groups equals approximately 1.20 percent"><mrow><mfrac><mrow><mn>16</mn></mrow><mrow><mn>1330</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>≈</mo><mn>1.20</mn><mo>%</mo></mrow></math></div>
+              <p>Several factors could contribute to this result.</p>
+              <p>The classifier could produce consistently high probabilities for images belonging to the pneumonia category. The threshold might be too restrictive for the probability distribution. The available observations might also contain limited variation in their underlying classification labels.</p>
+              <p>These possibilities required further investigation before drawing conclusions about disease progression.</p>
+            </section>
+
+            <section id="test-groups">
+              <h3>Separating Test-Only Trajectories</h3>
+              <p>The original longitudinal analysis combined predictions across the available dataset partitions.</p>
+              <p>To understand the behavior of the model on the test partition independently, I examined the saved 624 test predictions separately.</p>
+              <p>The test partition contained 431 unique filename-derived patient identifiers.</p>
+              <div class="story-table compact-table results-table">
+                <table id="group-data" aria-label="Full dataset and test partition group counts">
+                  <thead>
+                    <tr><th scope="col">Trajectory</th><th scope="col">Full dataset</th><th scope="col">Test partition</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Single scan</th><td data-heading="Full dataset">1,751</td><td data-heading="Test partition">351</td></tr>
+                    <tr><th scope="row">Stable or uncertain</th><td data-heading="Full dataset">1,314</td><td data-heading="Test partition">76</td></tr>
+                    <tr><th scope="row">Improved</th><td data-heading="Full dataset">11</td><td data-heading="Test partition">2</td></tr>
+                    <tr><th scope="row">Worsened</th><td data-heading="Full dataset">5</td><td data-heading="Test partition">2</td></tr>
+                    <tr><th scope="row">Total groups</th><td data-heading="Full dataset">3,081</td><td data-heading="Test partition">431</td></tr>
+                    <tr><th scope="row">Multiple-observation groups</th><td data-heading="Full dataset">1,330</td><td data-heading="Test partition">80</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Four of the 80 test groups with multiple observations crossed the threshold.</p>
+              <p>That represented 5% of the eligible test groups.</p>
+              <figure class="study-demo" id="group-lab" hidden>
+                <figcaption>How often did scores cross the threshold?</figcaption>
+                <div class="study-options" id="group-choice" role="group" aria-label="Groups to analyze"><button type="button">Full dataset</button><button type="button">Test partition</button></div>
+                <div id="group-bars" class="study-bars"></div>
+                <div class="study-stats" id="group-stats"></div>
+                <p class="study-result" id="group-result" role="status"></p>
+              </figure>
+              <p>An additional observation emerged when examining their underlying binary labels.</p>
+              <p><strong>None of the 431 test groups contained a transition between the normal and pneumonia ground-truth categories.</strong></p>
+              <p class="study-aside">This meant that the available test labels could support image classification evaluation, but they could not independently verify the predicted improvement and worsening categories.</p>
+              <p>The distinction is especially important because changes in classifier confidence can occur even when the dataset's assigned disease category remains unchanged.</p>
+              <p>A dedicated longitudinal evaluation dataset containing verified examination dates and progression annotations would be necessary to evaluate that task directly.</p>
+            </section>
+
+            <section id="gradcam">
+              <h3>Making the Classifier Explainable With Grad-CAM</h3>
+              <p>After developing the classification and longitudinal components, I wanted to investigate which image regions contributed to the pneumonia predictions.</p>
+              <p>A probability value tells me how strongly the classifier favors a category.</p>
+              <p>It provides limited information about the spatial evidence influencing that decision.</p>
+              <p>I implemented Gradient-weighted Class Activation Mapping, commonly known as Grad-CAM, to visualize regions associated with the pneumonia class.</p>
+              <h4>How Grad-CAM Works</h4>
+              <p>During a forward pass, the convolutional layers of ResNet-18 produce feature maps containing spatial information about the input image.</p>
+              <p>I selected the final residual block as the target layer.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>target_layer = model.layer4[-1]</code></pre>
+              </div>
+              <p>I then captured the activations and gradients associated with the pneumonia output.</p>
+              <p>For a target category <math><mrow><mi>c</mi></mrow></math>, the importance weight of feature map <math><mrow><mi>k</mi></mrow></math> is calculated by averaging the gradients spatially.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Importance weight for feature map k is the spatial mean of the gradients for class c"><mrow><msubsup><mi>α</mi><mi>k</mi><mi>c</mi></msubsup><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>Z</mi></mrow></mfrac><msub><mo>∑</mo><mi>i</mi></msub><msub><mo>∑</mo><mi>j</mi></msub><mfrac><mrow><mo>∂</mo><msup><mi>y</mi><mi>c</mi></msup></mrow><mrow><mo>∂</mo><msubsup><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>k</mi></msubsup></mrow></mfrac></mrow></math></div>
+              <p>The resulting activation map is calculated as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Grad-CAM uses the positive part of the weighted sum of feature maps"><mrow><msubsup><mi>L</mi><mtext>Grad-CAM</mtext><mi>c</mi></msubsup><mo>=</mo><mi>ReLU</mi><mo>(</mo><msub><mo>∑</mo><mi>k</mi></msub><msubsup><mi>α</mi><mi>k</mi><mi>c</mi></msubsup><msup><mi>A</mi><mi>k</mi></msup><mo>)</mo></mrow></math></div>
+              <p>The implementation included gradient extraction, spatial averaging, weighted feature combination, and rectification.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>gradients = self.gradients
+b, c, h, w = gradients.shape
+
+alpha = gradients.view(
+    b, c, -1
+).mean(dim=2)
+
+cam = F.relu(cam)</code></pre>
+              </div>
+              <p>The resulting heatmap highlighted spatial regions contributing positively to the selected class score.</p>
+              <h4>Grad-CAM architecture</h4>
+              <figure class="story-flow">
+                <figcaption>Following the pneumonia score back through the network</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Chest X-ray</span>
+                  <span class="path-node">ResNet-18</span>
+                  <div class="path-branches">
+                    <div><span class="path-node">Final residual feature maps</span></div>
+                    <div><span class="path-node">Pneumonia class score</span><span class="path-node">Backward propagation</span><span class="path-node">Feature map gradients</span><span class="path-node">Spatial gradient averaging</span></div>
+                  </div>
+                  <span class="path-node">Weighted feature combination</span>
+                  <span class="path-node">ReLU activation</span>
+                  <span class="path-node">Normalized Grad-CAM heatmap</span>
+                  <span class="path-node">Overlay and localization</span>
+                </div>
+              </figure>
+              <p>The heatmaps gave me a way to inspect the model's spatial behavior and investigate potential reliance on irrelevant image regions.</p>
+            </section>
+
+            <section id="localization">
+              <h3>Converting Grad-CAM Heatmaps Into Multiple Bounding Boxes</h3>
+              <p>Although heatmaps are useful for visual inspection, I wanted a representation that made separate high-activation regions easier to identify.</p>
+              <p>A single bounding box around the entire activation map could include large areas of relatively low activation.</p>
+              <p>I implemented a connected-component approach capable of generating multiple bounding boxes from a single heatmap.</p>
+              <h4>Step 1 — Thresholding the Activation Map</h4>
+              <p>I first converted the normalized Grad-CAM heatmap into a binary mask.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>HEATMAP_THRESHOLD = 0.5
+mask = heatmap &gt;= HEATMAP_THRESHOLD</code></pre>
+              </div>
+              <p>Mathematically, the binary mask can be represented as</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Keep an activation when it reaches or exceeds 0.5"><mrow><mi>M</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo><mo>=</mo><mo>{</mo><mtable columnalign="left"><mtr><mtd><mn>1</mn></mtd><mtd><mi>H</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo><mo>≥</mo><mn>0.5</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mi>H</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo><mo>&lt;</mo><mn>0.5</mn></mtd></mtr></mtable></mrow></math></div>
+              <p>This retained regions whose normalized activation met the selected threshold.</p>
+              <h4>Step 2 — Identifying Connected Regions</h4>
+              <p>I identified spatially connected components within the binary mask.</p>
+              <p>Each connected component represented a continuous region of elevated activation.</p>
+              <h4>Step 3 — Removing Small Components</h4>
+              <p>I introduced a minimum component area of 50 pixels.</p>
+              <div class="story-code">
+                <pre tabindex="0" aria-label="Python example"><code>MIN_COMPONENT_AREA = 50</code></pre>
+              </div>
+              <p>This removed small isolated activation regions before constructing the bounding boxes.</p>
+              <h4>Step 4 — Generating Bounding Coordinates</h4>
+              <p>For each remaining connected component, I calculated its minimum and maximum spatial coordinates.</p>
+              <div class="story-equation" tabindex="0"><math display="block" aria-label="Bounding coordinates are the minimum and maximum x and y of component k"><mrow><msub><mi>B</mi><mi>k</mi></msub><mo>=</mo><mo>(</mo><msub><mi>x</mi><mi>min</mi></msub><mo>,</mo><msub><mi>y</mi><mi>min</mi></msub><mo>,</mo><msub><mi>x</mi><mi>max</mi></msub><mo>,</mo><msub><mi>y</mi><mi>max</mi></msub><mo>)</mo></mrow></math></div>
+              <p>The corresponding rectangles were drawn over the resized radiographs.</p>
+              <figure class="story-flow">
+                <figcaption>One rectangle per retained component</figcaption>
+                <div class="path-chart">
+                  <span class="path-node">Grad-CAM heatmap</span>
+                  <span class="path-node">Resize activation map</span>
+                  <span class="path-node">Threshold at 0.5</span>
+                  <span class="path-node">Binary activation mask</span>
+                  <span class="path-node">Connected-component labeling</span>
+                  <span class="path-node">Area at least 50 pixels?</span>
+                  <div class="path-branches">
+                    <div><span class="path-node"><b>No</b>Discard component</span></div>
+                    <div><span class="path-node"><b>Yes</b>Calculate bounding coordinates</span><span class="path-node">Draw multiple bounding boxes</span><span class="path-node">Save visualization and coordinates</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The resulting visualizations provided a compact way to examine distinct regions contributing to the pneumonia class prediction.</p>
+              <p class="study-aside">The boxes were generated from model activations. Their spatial accuracy against radiologist-defined pneumonia regions remains an open evaluation question.</p>
+              <figure class="study-demo" id="activation-lab" hidden>
+                <figcaption>From high activations to separate boxes</figcaption>
+                <p class="study-note">This synthetic 56 × 36 grid illustrates the filtering step. Adjust the cutoff and the minimum area to see which connected regions keep their boxes.</p>
+                <div class="study-options" id="map-choice" role="group" aria-label="Display activation values or mask"><button type="button">Activation map</button><button type="button">Binary mask</button></div>
+                <canvas id="activation-map" width="672" height="432" role="img" aria-label="Illustrative activation grid with retained regions outlined in green"></canvas>
+                <div class="score-control"><label class="range-label" for="cutoff">Activation threshold<output for="cutoff"></output></label><input type="range" id="cutoff" min="10" max="95" value="50" step="5" /></div>
+                <div class="score-control"><label class="range-label" for="area">Minimum area in pixels<output for="area"></output></label><input type="range" id="area" min="1" max="180" value="50" step="1" /></div>
+                <div class="study-stats" id="map-stats"></div>
+                <p class="study-result" id="map-result" role="status"></p>
+                <div class="study-options"><button type="button" id="reset-map">Restore 0.50 and 50 pixels</button></div>
+              </figure>
+            </section>
+
+            <section id="scans">
+              <h3>Examining Earlier and Later Radiographs</h3>
+              <p>I integrated the visualization pipeline with the longitudinal analysis.</p>
+              <p>The visualization script selected up to five improved and five worsened groups, allowing me to examine their corresponding initial and final radiographs.</p>
+              <p>For each selected case, the pipeline could preserve the following information.</p>
+              <ul>
+                <li>Patient identifier and scan order.</li>
+                <li>Original image filename.</li>
+                <li>Estimated pneumonia probability.</li>
+                <li>Grad-CAM activation regions.</li>
+                <li>Bounding-box coordinates.</li>
+                <li>Generated visualization path.</li>
+              </ul>
+              <p>The repository contains saved visualization examples that allow these outputs to be examined directly.</p>
+              <figure class="study-demo scan-viewer" id="scan-viewer">
+                <figcaption>Earlier and later scans from the project</figcaption>
+                <p class="study-note">The green rectangles mark regions selected by the Grad-CAM pipeline. The filenames supply the sequence order. Open either image to inspect the original export.</p>
+                <div hidden id="viewer-controls"><div class="study-options" id="viewer-choice" role="group" aria-label="Choose a filename-derived group"><button type="button">Group 3932811</button><button type="button">Group 5272604</button></div></div>
+                <div class="scan-pair">
+                  <h4>Patient group 3932811</h4>
+                  <a href="../assets/images/pneumonia/PID-3932811_scan-1.jpeg" aria-label="Open group 3932811, scan 1"><img loading="lazy" width="224" height="224" src="../assets/images/pneumonia/PID-3932811_scan-1.jpeg" alt="Chest X-ray with green activation boxes for group 3932811, scan 1" /><span>Earlier · Scan 1</span></a>
+                  <a href="../assets/images/pneumonia/PID-3932811_scan-3.jpeg" aria-label="Open group 3932811, scan 3"><img loading="lazy" width="224" height="224" src="../assets/images/pneumonia/PID-3932811_scan-3.jpeg" alt="Chest X-ray with green activation boxes for group 3932811, scan 3" /><span>Later · Scan 3</span></a>
+                </div>
+                <div class="scan-pair">
+                  <h4>Patient group 5272604</h4>
+                  <a href="../assets/images/pneumonia/PID-5272604_scan-1.jpeg" aria-label="Open group 5272604, scan 1"><img loading="lazy" width="224" height="224" src="../assets/images/pneumonia/PID-5272604_scan-1.jpeg" alt="Chest X-ray with green activation boxes for group 5272604, scan 1" /><span>Earlier · Scan 1</span></a>
+                  <a href="../assets/images/pneumonia/PID-5272604_scan-2.jpeg" aria-label="Open group 5272604, scan 2"><img loading="lazy" width="224" height="224" src="../assets/images/pneumonia/PID-5272604_scan-2.jpeg" alt="Chest X-ray with green activation boxes for group 5272604, scan 2" /><span>Later · Scan 2</span></a>
+                </div>
+                <p class="study-note">These boxes show model activations. Independent annotations would be needed to evaluate localization.</p>
+              </figure>
+              <div class="story-table compact-table results-table">
+                <table id="scan-data" aria-label="Saved Grad-CAM examples for the two groups">
+                  <thead>
+                    <tr><th scope="col">Example</th><th scope="col">Earlier observation</th><th scope="col">Later observation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Patient group 3932811</th><td data-heading="Earlier observation"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/outputs/vis/bboxes/PID-3932811_scan-1_BACTERIA-3932811-0001.jpeg">View scan 1</a></td><td data-heading="Later observation"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/outputs/vis/bboxes/PID-3932811_scan-3_VIRUS-3932811-0003.jpeg">View scan 3</a></td></tr>
+                    <tr><th scope="row">Patient group 5272604</th><td data-heading="Earlier observation"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/outputs/vis/bboxes/PID-5272604_scan-1_BACTERIA-5272604-0001.jpeg">View scan 1</a></td><td data-heading="Later observation"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/outputs/vis/bboxes/PID-5272604_scan-2_VIRUS-5272604-0002.jpeg">View scan 2</a></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>One aspect I would investigate further is whether changes in activation regions correspond to meaningful changes in the underlying radiographs.</p>
+              <p>That investigation would require reliable anatomical alignment, consistent image acquisition, and independent localization annotations.</p>
+            </section>
+
+            <section id="implementation">
+              <h3>Engineering the Project for Reproducibility</h3>
+              <p>I separated the implementation into nine primary Python modules.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Implementation modules">
+                  <thead>
+                    <tr><th scope="col">Source file</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/build_metadata.py"><code>build_metadata.py</code></a></th><td data-heading="Responsibility">Dataset traversal and filename parsing</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/config.py"><code>config.py</code></a></th><td data-heading="Responsibility">Paths, hyperparameters and device configuration</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/dataset.py"><code>dataset.py</code></a></th><td data-heading="Responsibility">Custom PyTorch dataset implementation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/transforms.py"><code>transforms.py</code></a></th><td data-heading="Responsibility">Image preprocessing and augmentation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/train_classifier.py"><code>train_classifier.py</code></a></th><td data-heading="Responsibility">Transfer learning and checkpoint generation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/infer_save_predictions.py"><code>infer_save_predictions.py</code></a></th><td data-heading="Responsibility">Image-level inference and probability export</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/longitudinal_analysis.py"><code>longitudinal_analysis.py</code></a></th><td data-heading="Responsibility">Patient grouping and trajectory calculation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/gradcam_utils.py"><code>gradcam_utils.py</code></a></th><td data-heading="Responsibility">Activation and gradient extraction</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/generate_boxes.py"><code>generate_boxes.py</code></a></th><td data-heading="Responsibility">Multi-region localization and visualization</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The pipeline also generated reusable experimental artifacts.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Experimental artifacts">
+                  <thead>
+                    <tr><th scope="col">Artifact</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/data/metadata.csv"><code>metadata.csv</code></a></th><td data-heading="Purpose">Indexed image records</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/data/image_predictions.csv"><code>image_predictions.csv</code></a></th><td data-heading="Purpose">Model probabilities and classification outputs</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/data/patient_longitudinal_summary.csv"><code>patient_longitudinal_summary.csv</code></a></th><td data-heading="Purpose">Patient-level trajectory summaries</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/data/bbox_results.csv"><code>bbox_results.csv</code></a></th><td data-heading="Purpose">Localization output records</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/outputs/logs/training_log.txt"><code>training_log.txt</code></a></th><td data-heading="Purpose">Epoch-level training and validation history</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/outputs/models/best_model.pt"><code>best_model.pt</code></a></th><td data-heading="Purpose">Selected model checkpoint</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/tree/main/outputs/vis/bboxes"><code>outputs/vis/bboxes/</code></a></th><td data-heading="Purpose">Generated visual explanations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This organization allowed me to reuse the prediction files when I subsequently developed my <a href="thoracic-unified.html#article">Unified Thoracic Disease Research Pipeline</a>.</p>
+              <p>The pneumonia project became the binary classification and trajectory analysis component of that broader research framework.</p>
+            </section>
+
+            <section id="limitations">
+              <h3>Challenges and Research Limitations</h3>
+              <h4>Validation and Test Performance Differences</h4>
+              <p>The difference between 98.66% validation accuracy and 88.94% test accuracy demonstrated the importance of examining generalization across dataset partitions.</p>
+              <p>The internal validation split was created using image-level stratified sampling.</p>
+              <p>Because some patient identifiers appear across multiple images, this splitting strategy introduces a potential risk of related observations appearing in both training and validation subsets.</p>
+              <p>I would address this by implementing patient-grouped validation and explicitly auditing identifier overlap between partitions.</p>
+              <h4>Reliability of Scan Ordering</h4>
+              <p>The longitudinal component depends on identifiers and observation numbers extracted from filenames.</p>
+              <p>Without verified acquisition timestamps, I cannot establish the amount of time between observations or guarantee that the numerical sequence represents a clinical follow-up history.</p>
+              <p>This remains one of the most important limitations of the current prototype.</p>
+              <h4>Interpreting Classification Probabilities</h4>
+              <p>A pneumonia classifier estimates the likelihood associated with its learned classification task.</p>
+              <p>A change in that probability does not necessarily correspond to a proportional change in disease severity.</p>
+              <p>Probability calibration, image quality, acquisition conditions, and model confidence all require investigation before these outputs can support more advanced progression analysis.</p>
+              <h4>Limited Progression Ground Truth</h4>
+              <p>The dataset provides image-level classification labels.</p>
+              <p class="study-aside">It does not provide the independently verified improvement, worsening, and stability annotations required to calculate meaningful longitudinal accuracy.</p>
+              <p>The 16 threshold-crossing groups therefore represent model-generated observations requiring further validation.</p>
+              <h4>Grad-CAM Localization</h4>
+              <p>The Grad-CAM bounding boxes depend on the selected convolutional layer, heatmap normalization, activation threshold, and minimum component area.</p>
+              <p>Their qualitative appearance alone cannot establish localization accuracy.</p>
+              <p>A supervised localization dataset would allow me to evaluate these regions using metrics such as intersection over union and localization recall.</p>
+            </section>
+
+            <section id="future">
+              <h3>What I Would Build Next</h3>
+              <h4>Patient-Level Cross-Validation</h4>
+              <p>I would introduce grouped cross-validation to ensure that all images associated with a patient identifier remain within the same partition.</p>
+              <p>This would provide a stronger evaluation of generalization to previously unseen individuals.</p>
+              <p>I would compare the original image-level validation performance against patient-grouped validation results.</p>
+              <h4>Probability Calibration and Threshold Optimization</h4>
+              <p>The difference between the observed AUROC and test accuracy suggests that decision threshold selection deserves further investigation.</p>
+              <p>I would evaluate the following approaches.</p>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Proposed calibration and threshold experiments">
+                  <thead>
+                    <tr><th scope="col">Experiment</th><th scope="col">Research objective</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Temperature scaling</th><td data-heading="Research objective">Improve probability calibration</td></tr>
+                    <tr><th scope="row">Reliability diagrams</th><td data-heading="Research objective">Examine predicted confidence</td></tr>
+                    <tr><th scope="row">Brier score</th><td data-heading="Research objective">Quantify probability prediction error</td></tr>
+                    <tr><th scope="row">ROC threshold analysis</th><td data-heading="Research objective">Examine sensitivity and specificity</td></tr>
+                    <tr><th scope="row">Precision-recall analysis</th><td data-heading="Research objective">Investigate class imbalance</td></tr>
+                    <tr><th scope="row">Progression threshold sensitivity</th><td data-heading="Research objective">Measure the effect of different probability change thresholds</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These experiments would help determine how much of the observed classification behavior depends on the selected operating point.</p>
+              <h4>Learning From the Complete Observation Sequence</h4>
+              <p>The current progression algorithm examines the initial and final probabilities.</p>
+              <p>I would extend it with features representing intermediate observations.</p>
+              <p>I would consider the following features.</p>
+              <ul>
+                <li>Maximum probability change.</li>
+                <li>Average prediction probability.</li>
+                <li>Probability variance.</li>
+                <li>Direction of progression.</li>
+                <li>Number of significant changes.</li>
+                <li>Sustained decreases or increases.</li>
+                <li>Time between examinations.</li>
+              </ul>
+              <p>With an appropriately annotated longitudinal dataset, I would also investigate architectures that learn directly from repeated radiographs.</p>
+              <h4>Proposed temporal architecture</h4>
+              <figure class="story-flow">
+                <figcaption>Proposed model for a full series of examinations</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Earlier radiograph</span></div>
+                    <div><span class="path-node">Intermediate radiograph</span></div>
+                    <div><span class="path-node">Latest radiograph</span></div>
+                  </div>
+                  <span class="path-node">Shared CNN encoder</span>
+                  <span class="path-node">Ordered image embeddings</span>
+                  <span class="path-node">Combine with examination timestamps</span>
+                  <span class="path-node">Temporal feature integration</span>
+                  <span class="path-node">LSTM or temporal attention</span>
+                  <span class="path-node">Progression classifier</span>
+                  <div class="path-branches path-three">
+                    <div><span class="path-node">Improved</span></div>
+                    <div><span class="path-node">Stable</span></div>
+                    <div><span class="path-node">Worsened</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This would allow me to investigate whether temporal relationships between learned image representations provide additional information beyond individual classification probabilities.</p>
+              <h4>Expanding to Multiple Thoracic Abnormalities</h4>
+              <p>Pneumonia represented an initial opportunity to explore longitudinal medical imaging.</p>
+              <p>I subsequently expanded this research direction through my <a href="thoracic-progression.html#article">multi-label MIMIC-CXR work</a>, where I investigated eight thoracic abnormalities and compared model-derived progression with report-derived observations.</p>
+              <p>That extension introduced additional challenges involving uncertain labels, multiple images per study, disease-specific thresholds, and patient-level agreement evaluation.</p>
+              <p>The pneumonia project provided the foundation for several of those research questions.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I Learned</h3>
+              <p>One of the most valuable lessons from this project was understanding the distinction between classification performance and the interpretation of model outputs.</p>
+              <p>A neural network can achieve strong discrimination between image categories while still producing an undesirable distribution of classification errors.</p>
+              <p>The test AUROC of 0.9854 demonstrated strong ranking performance within the available dataset. The confusion matrix revealed that the classifier generated a disproportionate number of false-positive pneumonia predictions.</p>
+              <p>Both findings were necessary to understand the model's behavior.</p>
+              <p>I also learned how quickly a seemingly straightforward extension of an image classifier can introduce an entirely different research problem.</p>
+              <p>Once I began grouping predictions by patient identifier, the reliability of metadata, scan ordering, probability calibration, and longitudinal ground truth became just as important as the neural network architecture.</p>
+              <p>The explainability component introduced another dimension to this work.</p>
+              <p>Grad-CAM gave me a way to investigate spatial regions contributing to model predictions, while connected-component analysis allowed me to represent several activation regions within a single radiograph.</p>
+              <p>Together, these components helped me explore medical imaging research from the perspectives of prediction, interpretation, and temporal analysis.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Conclusion</h3>
+              <p>I developed this project to investigate how a conventional chest X-ray classification model could support more advanced longitudinal and explainability experiments.</p>
+              <p>Using an ImageNet-pretrained ResNet-18, I trained a binary pneumonia classifier across a dataset of 5,856 radiographs.</p>
+              <p>The model achieved an internal validation accuracy of 98.66%, a test accuracy of 88.94%, and a test AUROC of 0.9854.</p>
+              <p>I extended the classification pipeline by organizing predictions into 3,081 filename-derived patient groups, evaluating probability changes across 1,330 groups with multiple observations, and generating Grad-CAM visualizations with multi-region bounding boxes.</p>
+              <p>The project also revealed important limitations in how classification probabilities can be interpreted across repeated radiographs.</p>
+              <p>Those limitations helped shape my subsequent research into multi-label thoracic disease classification, longitudinal progression modeling, and systematic benchmark verification.</p>
+              <p>The question that continues to interest me is how medical imaging models can move toward understanding the relationship between examinations while providing interpretable evidence for their predictions.</p>
+              <p>This project was an early step in that direction.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a Glance</h3>
+              <div class="story-table text-table study-terms">
+                <table aria-label="Project summary">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project name</th><td data-heading="Details">Explainable Longitudinal Pneumonia Analysis Using Chest X-Rays</td></tr>
+                    <tr><th scope="row">Domain</th><td data-heading="Details">Medical Imaging, Computer Vision, Deep Learning, Explainable AI</td></tr>
+                    <tr><th scope="row">Programming language</th><td data-heading="Details">Python</td></tr>
+                    <tr><th scope="row">Deep learning framework</th><td data-heading="Details">PyTorch, Torchvision</td></tr>
+                    <tr><th scope="row">Data processing</th><td data-heading="Details">Pandas, NumPy, Pillow</td></tr>
+                    <tr><th scope="row">Machine learning utilities</th><td data-heading="Details">Scikit-learn</td></tr>
+                    <tr><th scope="row">Model architecture</th><td data-heading="Details">ResNet-18</td></tr>
+                    <tr><th scope="row">Transfer learning</th><td data-heading="Details">ImageNet pretrained weights</td></tr>
+                    <tr><th scope="row">Explainability</th><td data-heading="Details">Grad-CAM, connected-component analysis</td></tr>
+                    <tr><th scope="row">Input resolution</th><td data-heading="Details">224 × 224</td></tr>
+                    <tr><th scope="row">Dataset size</th><td data-heading="Details">5,856 radiographs</td></tr>
+                    <tr><th scope="row">Training epochs</th><td data-heading="Details">15</td></tr>
+                    <tr><th scope="row">Patient identifier groups</th><td data-heading="Details">3,081</td></tr>
+                    <tr><th scope="row">Multiple-observation groups</th><td data-heading="Details">1,330</td></tr>
+                    <tr><th scope="row">Best validation accuracy</th><td data-heading="Details">98.66%</td></tr>
+                    <tr><th scope="row">Test accuracy</th><td data-heading="Details">88.94%</td></tr>
+                    <tr><th scope="row">Test AUROC</th><td data-heading="Details">0.9854</td></tr>
+                    <tr><th scope="row">Test macro F1-score</th><td data-heading="Details">0.8732</td></tr>
+                    <tr><th scope="row">Pneumonia recall</th><td data-heading="Details">99.74%</td></tr>
+                    <tr><th scope="row">Specificity</th><td data-heading="Details">70.94%</td></tr>
+                    <tr><th scope="row">Progression threshold</th><td data-heading="Details">±0.15</td></tr>
+                    <tr><th scope="row">Research status</th><td data-heading="Details">Implemented research prototype with exploratory longitudinal analysis</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <footer class="story-footer" id="source">
+              <h3>Source Code</h3>
+              <p><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis">View the complete GitHub repository</a></p>
+              <h4>Technical implementation</h4>
+              <ul>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis#readme">Project Documentation</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/Project%20Analysis.md">Detailed Project Analysis</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/build_metadata.py">Metadata Generation</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/train_classifier.py">Model Training</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/infer_save_predictions.py">Prediction Generation</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/longitudinal_analysis.py">Longitudinal Analysis</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/gradcam_utils.py">Grad-CAM Implementation</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/src/generate_boxes.py">Bounding-Box Generation</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/outputs/logs/training_log.txt">Training History</a></li>
+                <li><a href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis/tree/main/outputs/vis/bboxes">Generated Visualizations</a></li>
+              </ul>
+
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis">View on GitHub</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis#readme">Technical Documentation</a>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

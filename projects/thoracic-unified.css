@@ -1,0 +1,200 @@
+.hero__content {
+  max-width: 900px;
+  text-wrap: balance;
+}
+
+.hero h1 {
+  font-size: clamp(1.75rem, 8vw, 3.2rem);
+  line-height: 1.06;
+}
+
+.hero__headline { margin-inline: auto; }
+.hero__headline span { display: block; }
+
+@media (min-width: 681px) {
+  .hero__headline span { display: inline; }
+  .hero__headline span + span::before { content: "• "; }
+}
+
+/* The shared mobile hero shows the full 2:1 image above the title. */
+@media (max-width: 900px) {
+  .hero { padding-block: calc(50vw + 2rem) clamp(4rem, 15vh, 8rem); }
+  .hero-image-layer { background: #031629; }
+}
+
+/* Benchmark figures inherit both palettes and the reading layout from project-article.css. */
+.unified-story .study-demo { overflow-wrap: anywhere; }
+.unified-story .study-demo > :last-child { margin-bottom: 0; }
+.unified-story .study-note { margin: 1rem 0; }
+.unified-story .study-links { margin-top: 1.25rem; }
+.unified-story .benchmark-jump { display: inline-block; margin-top: 1rem; font-size: 0.93rem; }
+.unified-story .study-result { margin: 1rem 0 0; }
+.unified-story :is(.path-node, code) { overflow-wrap: anywhere; }
+.unified-story #implementation .text-table tbody th { width: 49%; }
+.unified-story #source ul { margin-bottom: 2rem; }
+.unified-story #auroc-data :is(th, td):nth-child(2) { text-align: left; }
+.unified-story #auroc-data td:last-child { width: 35%; }
+.unified-story .data-bar { margin-top: 0.4rem; }
+.unified-story :is(#auroc-data, #trajectory-data, #report-data, #agreement-data, #check-data) tbody tr:last-child {
+  background: var(--wash);
+  color: var(--signal);
+}
+.unified-story #matrix-data :is(tr:nth-child(1) td:nth-child(2), tr:nth-child(2) td:nth-child(3),
+  tr:nth-child(3) td:nth-child(4), tr:nth-child(4) td:nth-child(5)) {
+  color: var(--signal);
+  background: var(--wash);
+  font-weight: 650;
+}
+
+/* Relative segment sizes use the number of prediction records, including all splits for B. */
+.record-strip, .record-counts { display: flex; gap: 0.3rem; }
+.record-strip { margin-top: 1.35rem; }
+.record-strip span {
+  flex-basis: 0;
+  padding-block: 0.8rem;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+  text-align: center;
+  border-radius: 0.45rem;
+}
+.record-strip .selected { color: var(--panel); background: var(--signal); }
+.record-counts { margin: 0.55rem 0 1.2rem; font-size: 0.9rem; justify-content: space-between; }
+.record-counts .selected { color: var(--signal); font-weight: 650; }
+.project-readout {
+  padding: 1.15rem;
+  border-radius: 0.75rem;
+  background: var(--tint);
+  display: grid;
+  gap: 0.45rem;
+}
+.project-readout span { color: var(--text-muted); font-size: 0.9rem; }
+.unified-story .project-readout strong { color: var(--signal); font-size: clamp(1.25rem, 3.4vw, 1.7rem); line-height: 1.2; }
+.project-readout p { margin: 0; }
+.unified-story .bar-track span { background: var(--accent); }
+.unified-story :is(.highlight, [aria-pressed="true"]) .bar-track span { background: var(--signal); }
+#matrix-lab .study-stats { margin-top: 1.5rem; }
+.unified-story .bar-row strong { font-size: 0.92rem; }
+
+/* The middle band runs from –0.15 to +0.15 on a fixed –1 to +1 scale. */
+.unified-story .benchmark-range { margin-top: 1rem; }
+#endpoint-preset { margin-bottom: 1rem; }
+.endpoint-expression {
+  padding: 0.8rem;
+  border-radius: 0.6rem;
+  color: var(--text);
+  text-align: center;
+  font-size: clamp(0.98rem, 2vw, 1.25rem);
+  font-weight: 600;
+  background: var(--tint);
+}
+.delta-scale { padding: 1.2rem 0.35rem 0; margin-bottom: 1rem; }
+.change-track {
+  position: relative;
+  height: 0.9rem;
+  border-radius: 1rem;
+  background: linear-gradient(to right, var(--faint) 42.5%, var(--tint) 42.5% 57.5%, var(--faint) 57.5%);
+}
+.change-track::before {
+  content: "";
+  position: absolute;
+  inset: -0.3rem 42.5%;
+  border-inline: 1px dashed var(--text-muted);
+}
+.change-track i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+#averaged-scale .change-track i { top: -15%; }
+#averaged-scale .change-track i + i { top: 115%; background: var(--signal); border-radius: 2px; }
+.change-ticks { height: 2.2rem; margin-top: 0.95rem; position: relative; font-size: 0.8rem; color: var(--text-muted); }
+.change-ticks span { position: absolute; white-space: nowrap; }
+.change-ticks span:nth-child(2), .change-ticks span:last-child { transform: translateX(-100%); }
+
+.unified-story #finding-bars { gap: 0.25rem; margin-top: 1.1rem; }
+#finding-bars button {
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+}
+#finding-bars button:hover { border-color: var(--accent); }
+#finding-bars button[aria-pressed="true"] { background: var(--wash); border-color: var(--signal); }
+#finding-bars .bar-track { height: 0.45rem; }
+.label-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.8rem;
+  margin-top: 1.25rem;
+  font-size: 0.92rem;
+}
+.label-track span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  padding: 0.9rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  font-weight: 600;
+}
+.label-track span:last-child { background: var(--wash); color: var(--signal); }
+.label-track span + span::before {
+  content: "→";
+  color: var(--text-muted);
+  position: absolute;
+  right: 100%;
+  width: 1.8rem;
+}
+#check-lab label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+#check-target, .trial-control button {
+  appearance: auto;
+  border-radius: 0.6rem;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  min-height: 44px;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+#check-target { width: 100%; margin-bottom: 1.1rem; }
+.trial-control { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+.trial-control div { display: grid; text-align: center; }
+.trial-control span { font-size: 0.83rem; color: var(--text-muted); }
+.trial-control strong { font-size: 1.45rem; }
+.trial-control button { font-size: 1.3rem; line-height: 1; min-width: 44px; color: var(--accent); }
+.trial-control button:hover, #check-target:hover { border-color: var(--accent); }
+.trial-control button:disabled { opacity: 0.5; cursor: default; }
+#check-result.failed { background: var(--tint); border-color: var(--accent); }
+
+@media (max-width: 620px), (min-width: 921px) and (max-width: 1000px) {
+  .unified-story #implementation .text-table tbody th { width: 100%; }
+  .label-track { grid-template-columns: 1fr; gap: 1.4rem; }
+  .label-track span + span::before { content: "↓"; right: auto; bottom: 100%; }
+  .unified-story .compact-table td::before { overflow-wrap: normal; max-width: 54%; }
+  .unified-story #project-comparison td { flex-direction: column; text-align: left; gap: 0.15rem; }
+  .unified-story #project-comparison td::before { font-weight: 650; }
+}
+@media (max-width: 480px) {
+  .unified-story .story-equation { padding-inline: 0.2rem; }
+  .unified-story .study-options button { padding-inline: 0.5rem; }
+  .unified-story .bar-row strong { font-size: 0.84rem; }
+  .record-counts { font-size: 0.77rem; }
+  .project-readout { padding: 0.9rem; }
+  .trial-control { gap: 0.5rem; }
+  .unified-story #check-target { font-size: 1rem; }
+  #finding-bars button { padding-inline: 0.4rem; font-size: 0.9rem; }
+  .unified-story #auroc-data td:last-child { width: 26%; }
+  .unified-story #patient-bars .bar-row, .unified-story #class-bars .bar-row { grid-template-columns: minmax(0, 1fr); }
+}

@@ -435,6 +435,50 @@
           </article>
 
           <article class="project-card">
+            <a class="project-card__banner-link" href="projects/thoracic-unified.html">
+              <div class="project-card__banner project-card__banner--sequence">
+                <img src="assets/banner/thoracic-unified.png" alt="Unified thoracic benchmark illustration showing sequential chest X-rays and progression graphs" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                <div class="project-card__banner-placeholder" aria-hidden="true">Project banner unavailable</div>
+              </div>
+            </a>
+            <h3>Unified Thoracic Disease Classification and Longitudinal Progression Benchmarking</h3>
+            <p class="project-card__category">Medical AI / Longitudinal Benchmarking</p>
+            <p class="project-card__summary">I brought together 18,547 prediction records from three chest X-ray projects to study how well the models detect findings and track changes between exams.</p>
+            <p class="project-card__tech">Python • PyTorch • Torchvision • ResNet-18 • NumPy • Pandas • Scikit-learn • Matplotlib • MIMIC-CXR-JPG</p>
+            <ul class="project-card__highlights">
+              <li>Measured a macro AUROC of 0.7944 across eight thoracic findings.</li>
+              <li>Measured a mean resolution F1 of 0.2263 across 973 matched patient–disease records.</li>
+              <li>Tracked 55 benchmark checks and traced a discrepancy of 185 apparent resolutions to how uncertain labels were handled.</li>
+            </ul>
+            <div class="project-card__actions">
+              <a class="btn btn--outline project-card__details-link" href="projects/thoracic-unified.html">View Project Details</a>
+              <a class="project-card__link" href="https://github.com/baloog/Thorassic_Unified" aria-label="View the unified thoracic benchmark on GitHub">GitHub Link</a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <a class="project-card__banner-link" href="projects/pneumonia-longitudinal.html">
+              <div class="project-card__banner project-card__banner--poster">
+                <img src="assets/banner/pneumonia-longitudinal.png" alt="Longitudinal Pneumonia Progression Analysis project banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                <div class="project-card__banner-placeholder" aria-hidden="true">Project banner unavailable</div>
+              </div>
+            </a>
+            <h3>Longitudinal Pneumonia Progression Analysis Using Deep Learning and Explainable AI</h3>
+            <p class="project-card__category">Medical AI / Longitudinal Analysis</p>
+            <p class="project-card__summary">I used ResNet-18 to score 5,856 chest X-rays and explored what a falling pneumonia score could tell us across repeated scans.</p>
+            <p class="project-card__tech">Python • PyTorch • ResNet-18 • NumPy • Pandas • Scikit-learn • Matplotlib • Grad-CAM</p>
+            <ul class="project-card__highlights">
+              <li>Validation accuracy peaked at 98.66%. Accuracy on 624 test images was 88.94%.</li>
+              <li>Found that 16 of 1,330 groups with multiple scans crossed the ±0.15 change threshold.</li>
+              <li>Compared Grad-CAM activation boxes on earlier and later images.</li>
+            </ul>
+            <div class="project-card__actions">
+              <a class="btn btn--outline project-card__details-link" href="projects/pneumonia-longitudinal.html">View Project Details</a>
+              <a class="project-card__link" href="https://github.com/baloog/pneumonia-longitudinal-xray-analysis" aria-label="View the longitudinal pneumonia analysis on GitHub">GitHub Link</a>
+            </div>
+          </article>
+
+          <article class="project-card">
             <a class="project-card__banner-link" href="projects/heart-disease.html">
               <div class="project-card__banner">
                 <img src="assets/banner/heart-disease.png" alt="Heart Disease Prediction System project banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
@@ -477,6 +521,28 @@
             <div class="project-card__actions">
               <a class="btn btn--outline project-card__details-link" href="projects/project4lonely.html">View Project Details</a>
               <a class="project-card__link" href="https://github.com/baloog/Loneliness_Prediction" aria-label="View Loneliness_Prediction on GitHub">GitHub Link</a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <a class="project-card__banner-link" href="projects/ucla-temporal.html">
+              <div class="project-card__banner">
+                <img src="assets/banner/ucla-temporal.png" alt="Temporal prediction of UCLA loneliness scores project banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                <div class="project-card__banner-placeholder" aria-hidden="true">Project banner unavailable</div>
+              </div>
+            </a>
+            <h3>Temporal Prediction of UCLA Loneliness Scores Using Machine Learning and Behavioral Feature Engineering</h3>
+            <p class="project-card__category">Mental Health ML / Temporal Regression</p>
+            <p class="project-card__summary">I compared three ways to estimate UCLA Loneliness Scale scores from daily ratings, including how often elevated ratings appeared and how long they lasted.</p>
+            <p class="project-card__tech">Python • Pandas • NumPy • Scikit-learn • XGBoost • Matplotlib • Seaborn • Git</p>
+            <ul class="project-card__highlights">
+              <li>Evaluated 856 daily observations from 38 participants using five-fold cross-validation.</li>
+              <li>Compared raw sequences, sequences with observation masks and 17 behavioral features.</li>
+              <li>The behavioral model reduced mean absolute error by 18.48% versus raw sequences. It explained 8.09% of the variation in UCLA scores.</li>
+            </ul>
+            <div class="project-card__actions">
+              <a class="btn btn--outline project-card__details-link" href="projects/ucla-temporal.html">View Project Details</a>
+              <a class="project-card__link" href="https://github.com/baloog/Loneliness_UCLA_temporal" aria-label="View temporal UCLA loneliness prediction on GitHub">GitHub Link</a>
             </div>
           </article>
 

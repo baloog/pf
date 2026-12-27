@@ -93,8 +93,11 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - `chest-xray-pipeline.png`
    - `tb-normal-classifier.png`
    - `thoracic-progression.png`
+   - `thoracic-unified.png`
+   - `pneumonia-longitudinal.png`
    - `heart-disease.png`
    - `project4lonely.png`
+   - `ucla-temporal.png`
    - `project4lonely-update.png`
    - `llm-time-series.png`
    - `unhack.png`
@@ -103,8 +106,11 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
 3. The project cards on the main page are now:
    - Chest X-ray AI Pipeline
    - Longitudinal Thoracic Disease Progression Analysis
+   - Unified Thoracic Disease Classification and Longitudinal Progression Benchmarking
+   - Longitudinal Pneumonia Progression Analysis Using Deep Learning and Explainable AI
    - Heart Disease Prediction System
    - Project4Lonely
+   - Temporal Prediction of UCLA Loneliness Scores Using Machine Learning and Behavioral Feature Engineering
    - Project4Lonely_Update
    - LLM Time Series Benchmark
    - TimeLess (Unhhackathon)
@@ -124,8 +130,11 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - `chest-xray-pipeline.html`
    - `tb-normal-classifier.html`
    - `thoracic-progression.html`
+   - `thoracic-unified.html`
+   - `pneumonia-longitudinal.html`
    - `heart-disease.html`
    - `project4lonely.html`
+   - `ucla-temporal.html`
    - `project4lonely-update.html`
    - `llm-time-series.html`
    - `unhack.html`
@@ -172,9 +181,28 @@ The second visible project opens [What Changed Between Two X-Rays?](projects/tho
 
 See the [source and testing notes](DOCUMENTATION.md#longitudinal-thoracic-article) for the data checks and which values came from the manuscript.
 
+### Editing the unified thoracic benchmark
+
+The homepage card and [article](projects/thoracic-unified.html) share [thoracic-unified.png](assets/banner/thoracic-unified.png). Keep the repository spelling `Thorassic_Unified` in the GitHub and README links. Update chapter IDs and the contents links together. The [page styles](projects/thoracic-unified.css) extend the shared article layout and theme.
+
+1. The [page script](projects/thoracic-unified.js) reads the project counts, confusion matrix, trajectories, endpoint examples, finding scores, policy counts and benchmark limits directly from the HTML tables. Keep table IDs, column order and total rows consistent with the script.
+2. The probability sliders use hundredths. The endpoint comparison uses half-hundredths to include both threshold boundaries exactly. If the rule changes, update the slider examples, diagrams, explanatory text, scale markings and `labelFor()` together.
+3. Keep the recorded check results separate from the simulation. Numerical tolerances are evaluated in ten-thousandths and record counts use whole numbers. Update the homepage and `proj-thoracic-unified` chatbot answer if the figures change.
+4. Check the [eight interactive examples](DOCUMENTATION.md#interactive-benchmark-examples), both themes, narrow layouts and the chapter menu after editing.
+
+### Editing the pneumonia progression project
+
+The homepage and [pneumonia article](projects/pneumonia-longitudinal.html) share the [1920 × 1000 poster](assets/banner/pneumonia-longitudinal.png). The printed text is part of the image. The [page styles](projects/pneumonia-longitudinal.css) place the project name below it. If you change the image dimensions, check the poster aspect ratios on both pages.
+
+1. Keep the browser title, article heading and summary in sync. Match each chapter ID to its link in `.story-nav ol`. The detailed project analysis belongs below the heading. Source and output links use the repository’s `main` branch.
+2. The [page script](projects/pneumonia-longitudinal.js) reads dataset, epoch, confusion matrix, trajectory and group values from the tables. Keep their IDs and column order intact. When changing the dataset, also review the captions, homepage card and `proj-pneumonia` response.
+3. The trajectory sliders use integer hundredths to test both threshold boundaries exactly. The activation example is a standalone synthetic grid. Editing its settings does not affect the four saved Grad-CAM images.
+4. Keep the JPEGs in [assets/images/pneumonia](assets/images/pneumonia) aligned with the group IDs, scan numbers, alt text and source links in `#scan-data`. Preserve the exports at their original size and keep the ordering limitation visible.
+5. Check [all ten examples](DOCUMENTATION.md#exploring-the-pneumonia-article), both themes, compact navigation and both scan pairs with scripting disabled.
+
 ### Editing the heart disease article
 
-The third visible project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Its banner remains at `assets/banner/heart-disease.png`. The title, article, tables, Python, MathML, diagram labels and default control values live in [heart-disease.html](projects/heart-disease.html). The [page stylesheet](projects/heart-disease.css) and [page script](projects/heart-disease.js) extend the shared article layout and navigation.
+The fifth visible project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Its banner remains at `assets/banner/heart-disease.png`. The title, article, tables, Python, MathML, diagram labels and default control values live in [heart-disease.html](projects/heart-disease.html). The [page stylesheet](projects/heart-disease.css) and [page script](projects/heart-disease.js) extend the shared article layout and navigation.
 
 1. The header and reading card use the same layout and [theme colors](projects/project-article.css) as the two X-ray articles. Keep the 19 chapter links in reading order, each with a matching section ID. Below 921px, the contents menu stays at the top while reading. Escape closes it.
 2. The comparison below the introduction reads the two rows in `#boosting` in button order. The sample size is defined in the script. Keep the default comparison numbers, the other results tables, the homepage card and the chatbot answer `proj-heart` in sync. Keep the tuned result's overlap warning directly below its table.
@@ -185,16 +213,26 @@ The third visible project opens [Can Machine Learning Predict Heart Disease?](pr
 
 ### Editing the loneliness prediction article
 
-The fourth project opens [project4lonely.html](projects/project4lonely.html). The related multi-task project has a separate file named `project4lonely-update.html`. Keep the banner at `assets/banner/project4lonely.png` and the [repository link](https://github.com/baloog/Loneliness_Prediction).
+The sixth project opens [project4lonely.html](projects/project4lonely.html). The related multi-task project has a separate file named `project4lonely-update.html`. Keep the banner at `assets/banner/project4lonely.png` and the [repository link](https://github.com/baloog/Loneliness_Prediction).
 
 1. Edit the prose, native HTML tables, MathML, Python excerpts and seven workflow diagrams directly in the article. Keep the 25 chapter links in reading order with matching section IDs. Update each compact table’s `data-heading` labels when its column headings change.
 2. Use [project4lonely.css](projects/project4lonely.css) for the charts and paired opening example. The shared article files provide the palette, mobile tables, study controls, navigation, reading progress, code controls and diagram layout.
 3. [Project JavaScript](projects/project4lonely.js) reads the tables with IDs `sleep-data`, `source-data`, `selection-data`, `fold-data`, `model-data`, `ranking-data`, `trend-data` and `regression-data`. Keep their column order consistent with the script. Check the axis limits, comparison text and range controls after changing any values.
 4. Update the homepage card in [index.html](index.html) and the `proj-lonely` entry in [chatbot.js](chatbot.js) with any changes to the study summary. Keep the initial 33-person classifier results distinct from the later daily-report analysis. Use the [example checks](DOCUMENTATION.md#loneliness-prediction-article) to verify the page.
 
+### Editing the temporal prediction article
+
+The seventh visible project uses [ucla-temporal.html](projects/ucla-temporal.html), [ucla-temporal.css](projects/ucla-temporal.css) and [ucla-temporal.js](projects/ucla-temporal.js). The homepage card and article use [the same banner](assets/banner/ucla-temporal.png). Keep its filename when replacing the artwork.
+
+1. Keep chapter headings and IDs aligned with `.story-nav ol`. The GitHub link belongs below the title. Keep the six Python source links and the results link in `#source` current. Preserve the shared article stylesheet and script.
+2. Keep the five example counts in `#recorded-days`. The coverage grid reads them directly. The fold sizes are 8, 8, 8, 7 and 7. The mask example uses eight invented values to show the distinction between a recorded value and an imputed one.
+3. Each pattern contains 12 ratings. The three opening patterns have the same mean and the same distribution. Keep the four-observation periods in `features()` consistent with the bar labels. The example column uses the feature names in the second cell of each `#feature-data` row. Preserve those names when editing the descriptions.
+4. Keep the three models in raw, masked and behavioral order in `#model-data`, `#config-data` and `#max-errors`. Keep the input counts in the first configuration row and the comparison counts in `#benefit-data`. If the results change, update the explanatory text, correlation and importance bars, homepage highlights and `proj-ucla-temporal` chatbot answer.
+5. Use the [seven example checks](DOCUMENTATION.md#exploring-the-temporal-study) in both themes. Test chapter navigation on mobile and select observations by button or arrow key. Reload to clear the examples. See that the article and tables still work with JavaScript disabled.
+
 ### Editing the LLM time series benchmark article
 
-The sixth project uses [llm-time-series.html](projects/llm-time-series.html), [llm-time-series.css](projects/llm-time-series.css) and [llm-time-series.js](projects/llm-time-series.js). Keep the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark) as the GitHub destination and the [technical report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md) below the title.
+The ninth project uses [llm-time-series.html](projects/llm-time-series.html), [llm-time-series.css](projects/llm-time-series.css) and [llm-time-series.js](projects/llm-time-series.js). Keep the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark) as the GitHub destination and the [technical report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md) below the title.
 
 1. Edit the headings, article text, tables, MathML, code examples and workflow diagrams in the HTML. Keep chapter links aligned with section IDs. Each narrow table uses the corresponding `data-heading` labels for individual values.
 2. The next-value, window and token examples read the numeric MathML entries near them. Keep the window size, token intervals, slider limits and chart scales aligned with the article examples. The waveform demo uses illustrative signals and repeatable noise.
@@ -204,7 +242,7 @@ The sixth project uses [llm-time-series.html](projects/llm-time-series.html), [l
 
 ### Editing the TimeLess article
 
-The seventh project uses [unhack.html](projects/unhack.html), [unhack.css](projects/unhack.css) and [unhack.js](projects/unhack.js). Keep the existing `assets/banner/unhack.png` image, shared article styles and scripts, and the repository URL. The [test notes](DOCUMENTATION.md#timeless-article) list expected values.
+The tenth project uses [unhack.html](projects/unhack.html), [unhack.css](projects/unhack.css) and [unhack.js](projects/unhack.js). Keep the existing `assets/banner/unhack.png` image, shared article styles and scripts, and the repository URL. The [test notes](DOCUMENTATION.md#timeless-article) list expected values.
 
 1. Update each chapter heading and its link in the contents list together. Keep Dart indentation in the code blocks and escape angle brackets in generic types. The stylesheet sets `--code-language` to Dart.
 2. The session replay reads app names and durations from `.history`. The example starts at 9 AM and spans an hour. If you change it, update the clock labels, totals, start time and default slider position together.
@@ -214,17 +252,17 @@ The seventh project uses [unhack.html](projects/unhack.html), [unhack.css](proje
 
 ### Editing NutriQuest
 
-The eighth card and [project page](projects/nutriquest.html) share the [NutriQuest banner](assets/banner/nutriquest.png). Keep the same filename and 1920 × 1000 dimensions when updating the artwork.
+The eleventh card and [project page](projects/nutriquest.html) share the [NutriQuest banner](assets/banner/nutriquest.png). Keep the same filename and 1920 × 1000 dimensions when updating the artwork.
 
 1. Edit the manuscript in [nutriquest.html](projects/nutriquest.html). Keep chapter IDs in sync with `.story-nav ol`, preserve indentation in the Python blocks and update the MathML and diagrams alongside the prose. Keep the [README link](https://github.com/baloog/npq#readme) under the title. The footer and module table link to the Python files.
 2. Use [nutriquest.css](projects/nutriquest.css) for page-specific styles. The article inherits its palette, navigation, tables, code blocks and theme switch from the common project template. Keep the interactive figures hidden until [nutriquest.js](projects/nutriquest.js) initializes them.
 3. The meal tracker reads `#food-records tbody` in the order food name, calories, protein, carbohydrates, fat and vitamin score. Use plain numbers. Keep `#xp-records`, the sample trio, `foodScore()`, the food artwork and the worked examples consistent. The three additional challenge cards in `penalties` use values from [temp.py](https://github.com/baloog/npq/blob/main/temp.py).
 4. The character controls and SVG artwork share option names. Update both together. The `progress()` function carries excess XP across levels. The round timer uses milliseconds. Keep its duration, reward threshold, points and `roundXP()` consistent with the challenge instructions and the independent score comparison.
-5. Test the [interactive examples](DOCUMENTATION.md#playing-the-browser-examples) on a narrow screen and with the keyboard. The demo profile and snapshot reset on reload. If the project changes, update the eighth card in [index.html](index.html) and the `proj-nutriquest` answer in [chatbot.js](chatbot.js).
+5. Test the [interactive examples](DOCUMENTATION.md#playing-the-browser-examples) on a narrow screen and with the keyboard. The demo profile and snapshot reset on reload. If the project changes, update the tenth card in [index.html](index.html) and the `proj-nutriquest` answer in [chatbot.js](chatbot.js).
 
 ### Editing the Talk Mail article
 
-The ninth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
+The twelfth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
 
 1. Keep the 25 chapter links in reading order and match each fragment to its section ID. Edit the text and workflow labels directly in the HTML. The shared diagram rules in `project-article.css` also apply to TimeLess.
 2. The practice inbox reads the paragraphs in `#sarah-body`, `#sarah-task`, `#sarah-reply` and the corresponding `#interview-*` blocks. Edit those original examples to update the inbox. The interactive drafts and demo Sent list last only until the page reloads.

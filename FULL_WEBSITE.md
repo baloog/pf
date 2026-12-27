@@ -28,12 +28,15 @@ No external or fabricated resume data was added beyond the provided specificatio
 - Project cards now include clickable banner images, consistent theme support, and dedicated detail pages in the `projects/` folder.
 - The first project opens [the explainable chest X-ray article](projects/chest-xray-pipeline.html#article). Its contents list links to the data, methods, validation results, Grad-CAM comparison, pipeline diagram and reflections.
 - The second project opens [What Changed Between Two X-Rays?](projects/thoracic-progression.html#article). Readers can compare model scores from five studies and see how intermediate visits change the interpretation of a patient's history.
-- The third project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Compare baseline models, change a decision threshold and explore why refitting on the full dataset affects the recorded score.
-- The fourth project opens [Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article). Compare four models, explore validation folds and trace daily ratings. The [article notes](DOCUMENTATION.md#loneliness-prediction-article) distinguish the original classification study from its follow-up experiments.
-- The sixth project opens [LLM Time Series Benchmark](projects/llm-time-series.html#article). Change a waveform, move a training window, compare recorded experiments and inspect temporal explanations. The [article notes](DOCUMENTATION.md#llm-time-series-benchmark-article) cover the benchmark scope and scores.
-- The seventh project opens [TimeLess](projects/unhack.html#article). Try the 30-minute limit, replay an hour of app usage and explore a 26-hour week. [Editing and testing notes](DOCUMENTATION.md#timeless-article) cover the local voice preview and the prototype’s limits.
-- The eighth project opens [NutriQuest](projects/nutriquest.html#article), a Python and Pygame article with a [playable example](projects/nutriquest.html#play). A single temporary player connects character customization, meal tracking, a timed challenge and a JSON snapshot. See the [feature notes](DOCUMENTATION.md#nutriquest) and [editing guide](EDIT.md#editing-nutriquest).
-- The ninth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
+- The third project opens [the unified thoracic benchmark](projects/thoracic-unified.html#article). Inspect classification errors, compare progression rules and investigate how uncertain labels affect transition counts. The [article notes](DOCUMENTATION.md#unified-thoracic-benchmark) cover all eight interactive examples.
+- The fourth project opens [When a Pneumonia Model’s Score Falls, Is the Patient Improving?](projects/pneumonia-longitudinal.html#article). Explore test errors, compare hypothetical score sequences and inspect four saved Grad-CAM images. The [article notes](DOCUMENTATION.md#longitudinal-pneumonia-progression) explain the data and limitations.
+- The fifth project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Compare baseline models, change a decision threshold and explore why refitting on the full dataset affects the recorded score.
+- The sixth project opens [Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article). Compare four models, explore validation folds and trace daily ratings. The [article notes](DOCUMENTATION.md#loneliness-prediction-article) distinguish the original classification study from its follow-up experiments.
+- The seventh project opens [Does the Way We Experience Loneliness Matter as Much as How Often We Feel It?](projects/ucla-temporal.html#article). Reorder fictional ratings, inspect all 17 predictors and compare three regression models. The [study notes](DOCUMENTATION.md#temporal-prediction-article) cover example data and interpretation.
+- The ninth project opens [LLM Time Series Benchmark](projects/llm-time-series.html#article). Change a waveform, move a training window, compare recorded experiments and inspect temporal explanations. The [article notes](DOCUMENTATION.md#llm-time-series-benchmark-article) cover the benchmark scope and scores.
+- The tenth project opens [TimeLess](projects/unhack.html#article). Try the 30-minute limit, replay an hour of app usage and explore a 26-hour week. [Editing and testing notes](DOCUMENTATION.md#timeless-article) cover the local voice preview and the prototype’s limits.
+- The eleventh project opens [NutriQuest](projects/nutriquest.html#article), a Python and Pygame article with a [playable example](projects/nutriquest.html#play). A single temporary player connects character customization, meal tracking, a timed challenge and a JSON snapshot. See the [feature notes](DOCUMENTATION.md#nutriquest) and [editing guide](EDIT.md#editing-nutriquest).
+- The twelfth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
 - Each project has a **Dark mode** switch below the banner on the right. It shares the homepage preference. See [theme behavior](DOCUMENTATION.md#project-theme-switch).
 - Skills: Categorized technical skill cards for languages, frameworks, web development, databases, tools, and concepts.
 - Certifications & Workshops: Included as part of achievement and community-related mentions.
@@ -49,6 +52,7 @@ assets/
   images/
     profile.png
     COVID-95.png
+    pneumonia/        # Paired Grad-CAM JPEGs for two groups
   resume/
     (placeholder path for Vignesh_Balaji_Resume.pdf)
   audio/
@@ -62,8 +66,11 @@ assets/
     chest-xray-pipeline.png
     tb-normal-classifier.png
     thoracic-progression.png
+    thoracic-unified.png
+    pneumonia-longitudinal.png
     heart-disease.png
     project4lonely.png
+    ucla-temporal.png
     project4lonely-update.png
     llm-time-series.png
     unhack.png
@@ -79,12 +86,21 @@ projects/
   thoracic-progression.html
   thoracic-progression.css
   thoracic-progression.js
+  thoracic-unified.html
+  thoracic-unified.css
+  thoracic-unified.js
+  pneumonia-longitudinal.html
+  pneumonia-longitudinal.css
+  pneumonia-longitudinal.js
   heart-disease.html
   heart-disease.css
   heart-disease.js
   project4lonely.html
   project4lonely.css
   project4lonely.js
+  ucla-temporal.html
+  ucla-temporal.css
+  ucla-temporal.js
   project4lonely-update.html
   llm-time-series.html
   llm-time-series.css

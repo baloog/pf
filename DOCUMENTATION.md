@@ -333,6 +333,52 @@ The article cites the [COVID-19 Radiography Database](https://www.kaggle.com/dat
 
 The source comparison covered 17 tables with 346 cells, 69 workflow labels, the Python example, and the manuscript's headings and prose. Headless Chrome checks covered widths from 320 to 1440 pixels, both themes, the two comparisons, keyboard input, chapter links and the previous article. These are website and transcription checks. They do not independently validate the medical model.
 
+## Unified thoracic benchmark
+
+[Can a Chest X-Ray Model Detect Disease and Understand How It Changes Over Time?](projects/thoracic-unified.html#article) is the third visible project. The [README](https://github.com/baloog/Thorassic_Unified#readme) appears below the title. The [implementation table](projects/thoracic-unified.html#implementation) links to the Python files and recorded outputs. The article uses the shared theme switch, chapter menu, reading progress bar and copy controls. The manuscript, 25 tables, nine diagrams, eleven display equations and five Python examples remain visible without scripting.
+
+### Interactive benchmark examples
+
+| Example | What to verify |
+| --- | --- |
+| [Record counts](projects/thoracic-unified.html#project-lab) | The 18,547 predictions combine 4,233 reconstructed validation images for A, 5,856 records for B and 8,458 test records for C. Project B evaluates classification on a 624-image test subset. |
+| [Confusion matrix](projects/thoracic-unified.html#matrix-lab) | Select Lung Opacity to see 173 errors out of 312 overall. Each bar uses the selected class as its denominator. |
+| [Pneumonia trajectories](projects/thoracic-unified.html#trajectory-lab) | The direct change rule includes ±0.15. Selecting a single scan removes the second slider and the change calculation. |
+| [Repeat scans](projects/thoracic-unified.html#patients-lab) | Excluding single scans leaves 1,330 patients. Sixteen cross the threshold. |
+| [Endpoint averaging](projects/thoracic-unified.html#endpoint-lab) | Two studies at 0.80 and 0.60 yield a direct change of −0.20 and an averaged change of −0.10. With a third study, change the middle probability to see its effect on the endpoint. |
+| [Finding ranks](projects/thoracic-unified.html#finding-lab) | Switching tasks preserves the selection. Atelectasis ranks fifth for classification AUROC and eighth for resolution F1. The two metrics answer different questions. |
+| [Uncertain labels](projects/thoracic-unified.html#uncertainty-lab) | The example contrasts a missing follow-up with a zero. The historical count was 305 and the recomputation yielded 490. The original uncertainty-preserving labels are needed to reproduce the first count. |
+| [Benchmark check](projects/thoracic-unified.html#check-lab) | The simulator accepts the exact tolerance boundary. Moving one unit beyond it fails. The recorded run stays at 52 passed, three unverified, zero failed and zero skipped. Some comparisons use preserved artifacts. |
+
+These examples run locally on the page using aggregate table values and illustrative probabilities. They do not run the Python models, infer patient outcomes or regenerate the historical data. See the [editing guide](EDIT.md#editing-the-unified-thoracic-benchmark).
+
+The built-in image generator produced [the banner](assets/banner/thoracic-unified.png). The scans and charts illustrate the project and contain no patient data or measured results. The final prompt was
+
+> Create a wide 2:1 portfolio banner for a medical AI research project. Three sequential frontal chest X-rays show the same thorax over time, with subtle glowing cyan localization contours over changing lung regions. Weave in a fine layered neural network, a temporal progression graph, and small unlabeled diagnostic probability bars. Deep midnight blue, luminous cyan, crisp radiographic detail, restrained scientific editorial design. Keep the middle dark enough for a white title added later. Use fictional scans, no words, numbers, identifying marks, or logos.
+
+## Longitudinal pneumonia progression
+
+[When a Pneumonia Model’s Score Falls, Is the Patient Improving?](projects/pneumonia-longitudinal.html#article) is the fourth visible project. The homepage, chatbot and article label 98.66% as the best internal validation accuracy and 88.94% as accuracy on the 624-image test set. The article links to the [project analysis](https://github.com/baloog/pneumonia-longitudinal-xray-analysis/blob/main/Project%20Analysis.md) under the title, with links to the implementation, data and README at the end.
+
+The [banner artwork](assets/banner/pneumonia-longitudinal.png) contains its own text and illustrative scans. This page places the formal project title under the poster to keep the lettering clear. The homepage uses the full poster aspect ratio. Its Projects section begins to appear when it enters the viewport, even when less than 12% of the tall grid fits onscreen. Other sections keep their previous reveal threshold.
+
+### Exploring the pneumonia article
+
+| Example | Expected behavior |
+| --- | --- |
+| [Opening scores](projects/pneumonia-longitudinal.html#scan-lab) | The fictional scores 0.94 and 0.72 give the same class. At 0.31 the label changes. A score alone cannot confirm recovery. |
+| [Class balance](projects/pneumonia-longitudinal.html#mix-lab) | Combining 2,780 bacterial and 1,493 viral images produces 4,273 pneumonia labels. The 72.97% majority baseline applies to the full collection. |
+| [Filename parsing](projects/pneumonia-longitudinal.html#filename-lab) | Changing the prefix updates the binary label. Changing scan order keeps the example group ID fixed. |
+| [Training history](projects/pneumonia-longitudinal.html#history-lab) | The chart reads epochs 5 to 15 from the table. Validation accuracy at epoch 10 is 91.98%, with loss of 0.2967. |
+| [Test errors](projects/pneumonia-longitudinal.html#error-lab) | Each tile counts a test image. There were 68 false positives and one false negative. Select the actual class to inspect the denominator. |
+| [Trajectory rule](projects/pneumonia-longitudinal.html#trajectory-lab) | A change of exactly −0.15 or +0.15 qualifies as a change in trajectory. A single scan has no measurable change. |
+| [Endpoint comparison](projects/pneumonia-longitudinal.html#sequence-lab) | Both sequences drop 0.60. Summing absolute changes across four scans gives 0.60 for A and 2.10 for B. |
+| [Repeated scans](projects/pneumonia-longitudinal.html#group-lab) | The threshold was reached by 16 of 1,330 eligible groups overall and four of 80 in the test split. All grouping and ordering came from filenames. The dataset lacks verified progression labels. |
+| [Activation filtering](projects/pneumonia-longitudinal.html#activation-lab) | A synthetic grid demonstrates thresholding, four-neighbor component labeling and area filtering. The default cutoff of 0.50 and minimum of 50 pixels retain two boxes. |
+| [Scan viewer](projects/pneumonia-longitudinal.html#scan-viewer) | The four original [repository exports](https://github.com/baloog/pneumonia-longitudinal-xray-analysis/tree/main/outputs/vis/bboxes) are stored in [assets/images/pneumonia](assets/images/pneumonia). Group 3932811 shows scans 1 and 3. Group 5272604 shows scans 1 and 2. The green boxes describe model activation. They have no independent localization annotations. |
+
+The examples run locally without loading the model or raw prediction dataset. With JavaScript disabled, both scan pairs, 23 tables, eight workflow diagrams, eleven equations, ten Python examples and one filename block remain in the article. See the [editing guide](EDIT.md#editing-the-pneumonia-progression-project).
+
 ## Heart disease article
 
 [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article) presents Vignesh Balaji Ravichandran's manuscript in 19 chapters. It has 12 tables, seven MathML equations, eight formatted Python examples and six diagrams drawn with HTML and CSS. The original project banner and shared theme switch remain above the article. The reading progress bar, chapter navigation and four shortcuts help readers return to individual examples. See [editing instructions](EDIT.md#editing-the-heart-disease-article).
@@ -347,7 +393,7 @@ The manuscript describes binary classification using 13 features from 303 Clevel
 
 ### Checking the heart disease article
 
-1. On the third project card and in the chatbot, follow the heart disease links. Verify the GitHub destination, the dark mode switch, and the direct links to individual chapters. Check both desktop and phone widths.
+1. On the fifth project card and in the chatbot, follow the heart disease links. Verify the GitHub destination, the dark mode switch, and the direct links to individual chapters. Check both desktop and phone widths.
 2. Switch baselines, then select each feature filter. Expect 13 total, six numerical and seven categorical. In preprocessing, category 2 should highlight the vector 0, 0, 1, 0.
 3. In [the forest](projects/heart-disease.html#ensemble), changing the first tree from 60% to 100% moves the mean from 55% to 65%. Reset restores the original values.
 4. In [cross-validation](projects/heart-disease.html#folds), step through all five iterations. Each fold validates once. The 40 and 3,200 configuration presets produce 200 and 16,000 fits before refitting. Compare the two evaluation methods to see the overlap change from 61 to zero.
@@ -358,7 +404,7 @@ The checks covered manuscript transcription, Python syntax, local references, bo
 
 ## Loneliness prediction article
 
-[Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article) is the fourth visible project. It keeps the [original banner](assets/banner/project4lonely.png), existing page address and [GitHub repository](https://github.com/baloog/Loneliness_Prediction). The project card and the `proj-lonely` chatbot answer lead to this article. The [multi-task project](projects/project4lonely-update.html) has its own page.
+[Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article) is the sixth visible project. It keeps the [original banner](assets/banner/project4lonely.png), existing page address and [GitHub repository](https://github.com/baloog/Loneliness_Prediction). The project card and the `proj-lonely` chatbot answer lead to this article. The [multi-task project](projects/project4lonely-update.html) has its own page.
 
 ### Reading the results
 
@@ -385,9 +431,31 @@ The page shares the article theme, reading progress, chapter menu and copy contr
 
 Check the homepage card, chatbot, back links, both themes, keyboard controls and viewport widths from 320 to 1440 pixels. The content checks compare the article against the supplied manuscript. The Python examples were syntax-checked. These checks do not retrain the models or independently reproduce their scores. See the [editing guide](EDIT.md#editing-the-loneliness-prediction-article) for details.
 
+## Temporal prediction article
+
+[Does the Way We Experience Loneliness Matter as Much as How Often We Feel It?](projects/ucla-temporal.html#article) is the seventh visible project, immediately after the [loneliness classification study](projects/project4lonely.html#article). Its homepage card and article share [the existing banner](assets/banner/ucla-temporal.png). The title links to the [repository](https://github.com/baloog/Loneliness_UCLA_temporal). The [source section](projects/ucla-temporal.html#source) links to daily aggregation, matrix construction, feature extraction, all three regressors and the reported results.
+
+The article estimates one continuous UCLA score for each of 38 participants using 856 daily ratings. Each position represents a recorded observation. A sequence can span gaps in calendar time. The study uses shuffled five-fold validation with one row per participant. Forecasting a future assessment would require a defined cutoff before the assessment.
+
+### Exploring the temporal study
+
+| Example | What to check |
+| --- | --- |
+| [Equal averages](projects/ucla-temporal.html#pattern-lab) | All three fictional patterns average 5. Alternating separates four elevated observations into four runs. “Edit this sequence” opens the feature editor with the selected pattern. |
+| [Sequence coverage](projects/ucla-temporal.html#coverage-lab) | The five recorded counts come from the article. P1 fills 23 positions and P3 fills all 35. Unfilled positions describe sequence completeness. |
+| [Validation](projects/ucla-temporal.html#fold-lab) | Three folds hold out eight participants and two hold out seven. The marks illustrate counts without exposing the participant assignments. |
+| [Observation masks](projects/ucla-temporal.html#mask-lab) | The demonstration uses eight fictional positions. With five observations the three added values equal 5 and their mask entries remain zero. The full experiment combines 35 values with 35 indicators. |
+| [Predictor editor](projects/ucla-temporal.html#feature-lab) | Edit twelve fictional ratings in three groups of four. All 17 example values update. The threshold is strictly above 5. The editor uses population standard deviations. |
+| [Model comparison](projects/ucla-temporal.html#model-lab) | Compare MAE, RMSE, R² and input count. The raw sequence model has negative R², so its bar extends left of zero. |
+| [Individual errors](projects/ucla-temporal.html#individual-lab) | The behavioral model has smaller absolute errors for 25 of 38 participants versus raw sequences and 23 of 38 versus masked sequences. The marks show grouped counts only. |
+
+The behavioral configuration reduced MAE from 5.0554 to 4.1213 points (18.48%). Its R² of 0.0809 and maximum absolute error of 10.94 points show the limits of these estimates. Input representation, model complexity and regularization changed together. The comparison cannot isolate the effect of feature engineering.
+
+The examples run in the browser without storing ratings, retrieving participant records or training a model. Without JavaScript the article retains 23 sections, 22 tables, 13 displayed equations, five workflow diagrams and 11 Python examples. The shared template handles navigation, reading progress, code copying and the theme switch. See the [editing guide](EDIT.md#editing-the-temporal-prediction-article).
+
 ## LLM time series benchmark article
 
-[Can Language Models Understand Time Series? I Built a Benchmark to Find Out](projects/llm-time-series.html#article) is the sixth visible project. The banner and page address are unchanged. The link below the title opens the [Project Understanding Report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md). The homepage and article link to the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark). The footer also links to [experimental outputs](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs).
+[Can Language Models Understand Time Series? I Built a Benchmark to Find Out](projects/llm-time-series.html#article) is the ninth visible project. The banner and page address are unchanged. The link below the title opens the [Project Understanding Report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md). The homepage and article link to the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark). The footer also links to [experimental outputs](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs).
 
 ### Reading the results
 
@@ -416,7 +484,7 @@ The page includes 28 chapter links, 27 tables, 24 displayed MathML expressions, 
 
 ## TimeLess article
 
-[I Built an AI App That Tells Me to Put My Phone Down](projects/unhack.html#article) is the seventh visible project. The homepage, chatbot and article identify the screen-time coach as TimeLess. The article retains the [original banner](assets/banner/unhack.png), the existing URL and the [hackathon repository](https://github.com/baloog/timeless_unhhackapp). See the [editing guide](EDIT.md#editing-the-timeless-article).
+[I Built an AI App That Tells Me to Put My Phone Down](projects/unhack.html#article) is the tenth visible project. The homepage, chatbot and article identify the screen-time coach as TimeLess. The article retains the [original banner](assets/banner/unhack.png), the existing URL and the [hackathon repository](https://github.com/baloog/timeless_unhhackapp). See the [editing guide](EDIT.md#editing-the-timeless-article).
 
 ### What the examples show
 
@@ -442,7 +510,7 @@ The source check compares the manuscript’s prose, table cells and Dart excerpt
 
 ## NutriQuest
 
-[What If Eating Healthy Was a Video Game?](projects/nutriquest.html#article) is the eighth project, between TimeLess and Talk Mail. The card and article share the [existing banner](assets/banner/nutriquest.png). The [README](https://github.com/baloog/npq#readme) appears below the title. The footer links to the standalone implementation, player progression code and mini-game. The chatbot entry `proj-nutriquest` links directly to the story and [player dashboard](projects/nutriquest.html#play).
+[What If Eating Healthy Was a Video Game?](projects/nutriquest.html#article) is the eleventh project, between TimeLess and Talk Mail. The card and article share the [existing banner](assets/banner/nutriquest.png). The [README](https://github.com/baloog/npq#readme) appears below the title. The footer links to the standalone implementation, player progression code and mini-game. The chatbot entry `proj-nutriquest` links directly to the story and [player dashboard](projects/nutriquest.html#play).
 
 The 26 chapters include 20 Python examples, 16 tables, 14 display equations in MathML and 12 workflow diagrams. The article uses the shared reading progress bar, chapter navigation, theme switch and code controls. With JavaScript disabled the manuscript remains readable and the interactive figures stay hidden.
 
@@ -461,7 +529,7 @@ Test the card and chatbot links, both themes and the compact chapter menu. Check
 
 ## Talk Mail article
 
-[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the ninth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
+[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the twelfth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
 
 The manuscript describes a hackathon prototype that combines browser speech features with an Express backend, an AI service and localStorage. The portfolio runs its examples entirely in the browser using prepared text and local audio. It never requests microphone access, calls the prototype’s endpoints, signs into an inbox, sends mail or creates calendar events. Refreshing the article clears the practice drafts and demo Sent folder. The portfolio still remembers the reader’s theme preference.
 
@@ -487,7 +555,7 @@ Check the card and chatbot links, the shared theme preference, narrow screens, c
 
 ## Project theme switch
 
-[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 15 detail pages, including the archived TB classifier and five other pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
+[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 18 detail pages, including the archived TB classifier and five other pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
 
 The homepage button and project switches use the same `applyTheme()` function. A checked project switch means dark mode is active. The homepage retains its previous icon and button behavior. The `theme` preference is shared by pages on the same origin. The script restores it on load and browser history restoration, listens for changes in other tabs and allows a local choice if browser storage is unavailable.
 
