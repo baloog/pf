@@ -131,8 +131,17 @@
       keywords: ['llm', 'llm time series', 'llm time-series', 'llm_timeseries', 'time series benchmark', 'time-series benchmark', 'time-series forecast', 'time series forecast', 'electricity demand', 'numerical tokenization'],
       answer:
         "Vignesh compared LSTM, a Transformer and three offline strategies inspired by language models. The benchmark did not test pretrained LLMs. LSTM and Tokenization both reached <strong>100% accuracy</strong> on the synthetic waveform test. On electricity data, LSTM led classification at <strong>60.29%</strong> and the Prompt Design heuristic had the lowest forecasting MAE at <strong>0.0599</strong>. <a href=\"projects/llm-time-series.html#article\">Read the benchmark &rarr;</a> or <a href=\"projects/llm-time-series.html#runs-lab\">compare forecasting runs &rarr;</a>",
-      related: ['proj-chestxray', 'skills'],
+      related: ['proj-context-budget', 'proj-chestxray', 'skills'],
       verified: false
+    },
+    {
+      id: 'proj-context-budget',
+      label: 'How does Context Budget Guide work?',
+      keywords: ['context budget', 'context budget guide', 'context calculator', 'context_calculator_webapp', 'context window', 'context-window', 'token calculator', 'token estimator', 'token estimation', 'prompt optimization', 'prompt engineering', 'chatgpt and claude'],
+      answer:
+        "I built Context Budget Guide to help you decide what to keep in a prompt. <a href=\"https://context-calculator-webapp.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>Launch the live website ↗</strong></a> or <a href=\"https://context-calculator-webapp.vercel.app/#tools\" target=\"_blank\" rel=\"noopener noreferrer\">try the token calculator ↗</a>. It estimates the size of the text you paste using word and punctuation counts. You can also <a href=\"projects/context-budget-guide.html#article\">read how I built it</a> or <a href=\"https://github.com/baloog/Context_Calculator_Webapp#readme\">see the technical documentation</a>.",
+      related: ['proj-llm-ts', 'proj-talkmail'],
+      verified: true
     },
     {
       id: 'proj-unhack',
@@ -166,7 +175,7 @@
       label: 'What projects have you built?',
       keywords: ['project', 'projects', 'built', 'portfolio', 'work'],
       answer:
-        "I’ve built twelve featured projects. Eight focus on healthcare ML, covering chest X-ray classification, thoracic disease progression, unified thoracic benchmarking, pneumonia progression, heart disease prediction, loneliness classification, UCLA score prediction from daily ratings, and multi-task mental health modeling. The others include an LLM time-series benchmark, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
+        "I’ve built thirteen featured projects. Eight focus on healthcare ML, covering chest X-ray classification, thoracic disease progression, unified thoracic benchmarking, pneumonia progression, heart disease prediction, loneliness classification, UCLA score prediction from daily ratings, and multi-task mental health modeling. The others include an LLM time-series benchmark, Context Budget Guide for estimating tokens and optimizing prompts, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
       related: ['proj-chestxray', 'proj-lonely', 'skills'],
       verified: true
     },

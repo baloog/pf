@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How Much Context Are You Wasting When You Talk to AI? | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="Context Budget Guide estimates token counts in the browser, visualizes context window usage and offers prompt optimization exercises for ChatGPT and Claude." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="context-budget-guide.css" />
+    <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="context-budget-guide.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#project-main">Skip to project content</a>
+    <main id="project-main">
+      <section class="hero guide-hero">
+        <div class="hero-image-layer" aria-hidden="true">
+          <img class="hero-image" src="../assets/banner/context-budget-guide.png" alt="Context Budget Guide banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <div class="image-placeholder" aria-hidden="true">Project banner unavailable</div>
+        </div>
+        <div class="hero__content">
+          <div>
+            <h1 class="hero__title">Context Budget Guide</h1>
+            <p class="hero__headline">Interactive AI Token Calculator and Context Window Optimization Platform</p>
+          </div>
+          <a class="btn btn--guide" href="https://context-calculator-webapp.vercel.app/#tools" target="_blank" rel="noopener noreferrer">Open the calculator<span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <article class="section section--soft study-article guide-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">AI Tools / Prompt Engineering</span>
+          <h2 id="article-title">How Much Context Are You Wasting When You Talk to AI?</h2>
+          <div class="guide-actions">
+            <a class="btn btn--guide" href="https://context-calculator-webapp.vercel.app/" target="_blank" rel="noopener noreferrer">Launch Live Website<span aria-hidden="true">↗</span></a>
+            <a class="research-link" href="https://github.com/baloog/Context_Calculator_Webapp">GitHub Repository</a>
+            <a class="research-link" href="https://github.com/baloog/Context_Calculator_Webapp#readme">Technical Documentation</a>
+          </div>
+          <p class="story-deck">Building an interactive educational web application that helps users understand tokens, manage context windows, optimize prompts, and develop more efficient workflows with ChatGPT and Claude.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#overview">Why I built it</a></li>
+                <li><a href="#problem">The problem</a></li>
+                <li><a href="#window">Context windows</a></li>
+                <li><a href="#tour">Explore the guide</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#visualizing">Visualizing usage</a></li>
+                <li><a href="#estimator">Token calculator</a></li>
+                <li><a href="#formula">The word estimate</a></li>
+                <li><a href="#code">Code and data</a></li>
+                <li><a href="#meter">The budget meter</a></li>
+                <li><a href="#examples">Testing the estimate</a></li>
+                <li><a href="#playbook">Four context decisions</a></li>
+                <li><a href="#prompts">A debugging example</a></li>
+                <li><a href="#workflow">Daily briefing</a></li>
+                <li><a href="#research">A research example</a></li>
+                <li><a href="#checklist">Readiness checklist</a></li>
+                <li><a href="#quiz">Test your knowledge</a></li>
+                <li><a href="#sdlc">Development stages</a></li>
+                <li><a href="#interface">Interface design</a></li>
+                <li><a href="#deployment">Vercel deployment</a></li>
+                <li><a href="#tests">Functional testing</a></li>
+                <li><a href="#limits">Limitations</a></li>
+                <li><a href="#future">What comes next</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#conclusion">Conclusion</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+                <li><a href="#source">Explore the project</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+          <div class="story-copy">
+            <div id="overview">
+              <h3>Why I Built This Application</h3>
+              <p>One of the most common ways I use artificial intelligence is as a development assistant.</p>
+              <p>Whether I am debugging a Python application, experimenting with a machine learning model, developing a web application, or analyzing experimental results, I frequently work through multiple iterations with an AI assistant.</p>
+              <p>A typical conversation might begin with a simple implementation question.</p>
+              <p>I provide some source code, explain what I am trying to accomplish, and receive a suggested solution. I implement the changes, encounter an error, share the error message, and continue refining the implementation.</p>
+              <p>As the conversation grows, it accumulates considerable information.</p>
+              <p>Earlier versions of source code remain in the conversation. Previously resolved errors coexist with current problems. Architectural decisions change. Requirements evolve. Entire files are repeatedly pasted into the same session.</p>
+              <p>Eventually, a relatively simple task can become surrounded by thousands of tokens of historical information.</p>
+              <p>This made me interested in a question that I believe many people using AI tools encounter.</p>
+              <p class="story-question">How much of the information we provide to an AI assistant is actually useful for the task we are trying to complete?</p>
+              <p>I wanted to build an application that could explain this problem in a way that was accessible to developers, students, researchers, and everyday AI users.</p>
+              <p>The result was Context Budget Guide, an interactive web application that combines educational content, visual demonstrations, a real-time token estimator, prompt optimization strategies, and practical exercises.</p>
+              <p class="guide-text-link"><a href="https://context-calculator-webapp.vercel.app/" target="_blank" rel="noopener noreferrer">Explore the application live <span aria-hidden="true">↗</span></a></p>
+            </div>
+
+            <section id="problem">
+              <h3>Understanding the Problem</h3>
+              <p>Many people interact with large language models every day without understanding how those models process information.</p>
+              <p>We type a message, receive an answer, and continue the conversation.</p>
+              <p>Behind that interaction, text is converted into smaller computational units called tokens.</p>
+              <p>A token could represent a word, part of a word, punctuation, whitespace, or other elements of the input.</p>
+              <p>The number of tokens required to represent a particular piece of text depends on the tokenizer used by the underlying model.</p>
+              <p>For someone unfamiliar with language model architecture, these concepts can feel unnecessarily technical.</p>
+              <p>I wanted to make them easier to understand through an interactive representation.</p>
+            </section>
+
+            <section id="window">
+              <h3>What Is a Context Window?</h3>
+              <p>I explain a context window as the working space available to a language model during an interaction.</p>
+              <p>Depending on the application and model architecture, that working space may contain several types of information.</p>
+              <figure class="story-flow">
+                <figcaption>What shares the context window?</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">System instructions</div><div class="path-node">Conversation history</div></div>
+                    <div><div class="path-node">Documents and source code</div><div class="path-node">Tool outputs</div></div>
+                    <div><div class="path-node">Current user request</div></div>
+                  </div>
+                  <div class="path-node">Available model context</div>
+                  <div class="path-node">Model processing</div>
+                  <div class="path-node">Generated response</div>
+                </div>
+              </figure>
+              <p>Every additional piece of information changes the amount and composition of the context available to the model.</p>
+              <p>This becomes particularly relevant during long software development sessions, where users frequently share large code files, terminal logs, technical documentation, and previous implementation attempts.</p>
+              <p>To make this concept tangible, I introduced the idea of a context budget.</p>
+              <p>The objective is to help users understand which information deserves space within their current interaction.</p>
+            </section>
+
+            <section id="tour">
+              <h3>Introducing Context Budget Guide</h3>
+              <p>I designed the application as a single-page interactive learning experience.</p>
+              <p>Users can move between educational sections, explore context management strategies, estimate the approximate token requirements of their prompts, and test their understanding through interactive exercises.</p>
+              <p>The application is organized around nine primary sections.</p>
+              <div class="story-table text-table study-terms" id="guide-data">
+                <table aria-label="Section and Purpose">
+                  <thead>
+                    <tr><th scope="col">Section</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#top" target="_blank" rel="noopener noreferrer">Introduction <span aria-hidden="true">↗</span></a></th><td>Visual demonstration of context consumption</td></tr>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#basics" target="_blank" rel="noopener noreferrer">Basics <span aria-hidden="true">↗</span></a></th><td>Understanding tokens and context windows</td></tr>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#playbook" target="_blank" rel="noopener noreferrer">Playbook <span aria-hidden="true">↗</span></a></th><td>Practical context optimization strategies</td></tr>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#chatgpt" target="_blank" rel="noopener noreferrer">ChatGPT <span aria-hidden="true">↗</span></a></th><td>Platform-specific usage guidance</td></tr>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#claude" target="_blank" rel="noopener noreferrer">Claude <span aria-hidden="true">↗</span></a></th><td>Context management and workflow guidance</td></tr>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#workflow" target="_blank" rel="noopener noreferrer">Workflow <span aria-hidden="true">↗</span></a></th><td>Reusable session restart and handoff strategies</td></tr>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#tools" target="_blank" rel="noopener noreferrer">Tools <span aria-hidden="true">↗</span></a></th><td>Token estimator, interactive checklist and quiz</td></tr>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#sdlc" target="_blank" rel="noopener noreferrer">SDLC <span aria-hidden="true">↗</span></a></th><td>Context management throughout software development</td></tr>
+                    <tr><th scope="row"><a href="https://context-calculator-webapp.vercel.app/#sources" target="_blank" rel="noopener noreferrer">Sources <span aria-hidden="true">↗</span></a></th><td>References to official technical documentation</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I structured the learning experience so that someone unfamiliar with language models could begin with introductory concepts and progressively explore more technical workflows.</p>
+              <p>A developer who already understood tokenization could navigate directly to the estimator or context optimization tools. <a class="story-ref" href="https://github.com/baloog/Context_Calculator_Webapp#readme">GitHub</a></p>
+            </section>
+
+            <section id="architecture">
+              <h3>Designing the Application Architecture</h3>
+              <p>One of the engineering decisions I made early in the project was to keep the architecture lightweight.</p>
+              <p>The application performs educational calculations, manages interface interactions, and presents structured information.</p>
+              <p>These operations could be handled entirely within the browser.</p>
+              <p>I implemented the website using three primary technologies.</p>
+              <div class="story-table text-table study-terms" id="tech-data">
+                <table aria-label="Technology and Responsibility">
+                  <thead>
+                    <tr><th scope="col">Technology</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">HTML5</th><td>Semantic structure and educational content</td></tr>
+                    <tr><th scope="row">CSS3</th><td>Responsive layouts, visual styling and animation</td></tr>
+                    <tr><th scope="row">JavaScript</th><td>Interactive calculations and application behavior</td></tr>
+                    <tr><th scope="row">Browser APIs</th><td>Clipboard functionality and viewport observation</td></tr>
+                    <tr><th scope="row">Vercel</th><td>Hosting and deployment</td></tr>
+                    <tr><th scope="row">Vercel Speed Insights</th><td>Performance monitoring integration</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The implementation uses vanilla JavaScript and requires no frontend framework, package manager, database, or application backend.</p>
+              <figure class="story-flow">
+                <figcaption>System architecture</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Vercel hosts the static web application</div>
+                  <div class="path-node">User browser</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">HTML structure</div><div class="path-node">CSS presentation</div></div>
+                    <div><div class="path-node">JavaScript interaction logic</div><div class="path-node">Token estimator, playbook and checklist</div><div class="path-node">Quiz and template copying</div></div>
+                    <div><div class="path-node">Speed Insights integration</div><div class="path-node">Performance monitoring</div></div>
+                  </div>
+                  <div class="path-node">Interactive guide in the browser</div>
+                </div>
+              </figure>
+              <p>This architecture allowed the core interactive features to operate without an AI provider or external inference API.</p>
+              <p>Users can paste text into the calculator and receive an estimate directly through browser-side JavaScript.</p>
+              <p>The estimator itself performs its calculation locally, avoiding the need to transmit the entered prompt to an AI inference service.</p>
+            </section>
+
+            <section id="visualizing">
+              <h3>Making an Invisible Resource Visible</h3>
+              <p>One challenge in explaining context windows is that users rarely see a direct representation of the information being processed during an AI conversation.</p>
+              <p>A conversation can appear visually manageable while containing lengthy code blocks, documents, and previous responses.</p>
+              <p>I wanted to introduce the concept visually before presenting mathematical explanations.</p>
+              <p>The landing section of the application includes an animated context-window card that represents changing context utilization.</p>
+              <p>The JavaScript implementation updates a percentage value between 38% and 72%.</p>
+              <p>A simplified version of the animation logic follows.</p>
+              <div class="story-code guide-js"><pre><code>let heroValue = 38;
+let heroDirection = 1;
+
+heroValue += heroDirection * 2;
+
+if (heroValue &gt;= 72 || heroValue &lt;= 38) {
+    heroDirection *= -1;
+}</code></pre></div>
+              <p>The changing percentage illustrates how context utilization can increase and decrease as information is added or reorganized.</p>
+              <p>This component is an educational simulation. It does not connect to the user's ChatGPT or Claude account or measure their actual conversation usage.</p>
+              <figure class="study-demo" id="window-lab" hidden>
+                <figcaption>Which parts of the conversation still matter?</figcaption>
+                <p class="study-note">Imagine a 4,000-token window. The current task, the relevant function and its error take up 1,520 tokens. Uncheck older material to see what changes.</p>
+                <div class="guide-reading"><strong id="window-count"></strong><span id="window-percent"></span></div>
+                <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <div class="window-rows">
+                  <div><i></i>Current task and evidence <strong>1,520</strong></div>
+                  <label><input type="checkbox" value="660" checked />Previous version of the file <strong>660</strong></label>
+                  <label><input type="checkbox" value="420" checked />Repeated terminal output <strong>420</strong></label>
+                  <label><input type="checkbox" value="280" checked />Resolved bug report <strong>280</strong></label>
+                </div>
+                <p class="study-result" role="status" id="window-result"></p>
+              </figure>
+              <p>I wanted the visual representation to establish an intuitive understanding that could later be reinforced through the interactive calculator.</p>
+            </section>
+
+            <section id="estimator">
+              <h3>Building the Real-Time Token Estimator</h3>
+              <p>The token estimator is one of the central technical features of the application.</p>
+              <p>It allows users to paste a prompt, paragraph, code snippet, or structured text into a text area and receive an approximate token count as they type.</p>
+              <p>My objective was to provide immediate feedback about the relative size of an input.</p>
+              <p>This required an estimation algorithm that was simple enough to execute continuously within the browser while accounting for some of the differences between natural language and structured technical content.</p>
+              <figure class="study-demo" id="token-lab" hidden>
+                <figcaption>How many tokens are in your prompt?</figcaption>
+                <p id="local-note" class="study-note">Try an example or type your own text. This estimate runs in this tab. The article neither saves the prompt nor sends it to the live site.</p>
+                <div class="study-options" id="token-samples" role="group" aria-label="Load a sample prompt"><button type="button">English</button><button type="button">JavaScript</button><button type="button">Clear</button></div>
+                <label for="sample-prompt">Prompt</label>
+                <textarea id="sample-prompt" aria-describedby="local-note" rows="4" autocomplete="off" spellcheck="false" placeholder="Type or paste a prompt here"></textarea>
+                <div class="guide-reading"><strong id="token-count"></strong><span id="token-percent"></span></div>
+                <progress id="token-progress" max="4000" value="0" aria-label="Illustrative budget used"></progress>
+                <div class="study-stats">
+                  <div><strong id="word-count"></strong><span>Words</span></div>
+                  <div><strong id="symbol-count"></strong><span>Symbols</span></div>
+                  <div><strong id="factor"></strong><span>Multiplier</span></div>
+                </div>
+                <p class="study-result" role="status" id="token-result"></p>
+                <nav class="study-links" aria-label="More about token counts"><a href="https://context-calculator-webapp.vercel.app/#tools" target="_blank" rel="noopener noreferrer">Open the live calculator <span aria-hidden="true">↗</span></a><a href="#formula">See the formula ↓</a></nav>
+              </figure>
+            </section>
+
+            <section id="formula">
+              <h3>Understanding the Estimation Formula</h3>
+              <p>For ordinary English prose, I used an approximate relationship of 750 words per 1,000 tokens.</p>
+              <p>This provides the following baseline calculation.</p>
+              <div class="story-equation"><math display="block" aria-label="Baseline tokens equal the word count divided by 0.75"><msub><mi>T</mi><mi>base</mi></msub><mo>=</mo><mfrac><mrow><mi>W</mi></mrow><mrow><mn>0.75</mn></mrow></mfrac></math></div>
+              <p>The formula uses two quantities.</p>
+              <ul>
+                <li><var>W</var> represents the number of whitespace-separated words.</li>
+                <li><var>T</var><sub>base</sub> represents the estimated token count.</li>
+              </ul>
+              <p>For example, a 750-word document produces an estimate of approximately 1,000 tokens.</p>
+              <div class="story-table results-table" id="words-data">
+                <table aria-label="Word count and Estimated tokens">
+                  <thead>
+                    <tr><th scope="col">Word count</th><th scope="col">Estimated tokens</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">75</th><td>100</td></tr>
+                    <tr><th scope="row">150</th><td>200</td></tr>
+                    <tr><th scope="row">375</th><td>500</td></tr>
+                    <tr><th scope="row">750</th><td>1,000</td></tr>
+                    <tr><th scope="row">1,500</th><td>2,000</td></tr>
+                    <tr><th scope="row">3,000</th><td>4,000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This relationship provides a convenient educational approximation for English text.</p>
+              <p>However, I also needed to consider how developers interact with AI assistants.</p>
+              <p>A large portion of their input may consist of JavaScript, Python, JSON, SQL queries, terminal output, and structured data.</p>
+              <p>These inputs frequently contain punctuation and symbols that a simple word-count approach may underestimate.</p>
+            </section>
+
+            <section id="code">
+              <h3>Accounting for Code and Structured Data</h3>
+              <p>To accommodate punctuation-heavy inputs, I introduced an additional heuristic that examines the number of selected special characters in the text.</p>
+              <p>The estimator considers symbols commonly associated with programming languages and structured data.</p>
+              <p>These include braces, parentheses, brackets, semicolons, mathematical operators, and separators.</p>
+              <p>When the punctuation count exceeds 45% of the whitespace-separated word count, the application applies a multiplier of 1.22.</p>
+              <p>The implemented logic can be represented as follows.</p>
+              <div class="story-code guide-js"><pre><code>function estimateTokens(text) {
+    const trimmed = text.trim();
+
+    if (!trimmed) {
+        return 0;
+    }
+
+    const words = trimmed
+        .split(/\s+/)
+        .filter(Boolean).length;
+
+    const punctuationLoad =
+        (trimmed.match(/[{}[\]();:.,/\\|&lt;&gt;+=_-]/g)
+        || []).length;
+
+    const codeOrDataBoost =
+        punctuationLoad &gt; words * 0.45 ? 1.22 : 1;
+
+    return Math.ceil(
+        (words / 0.75) * codeOrDataBoost
+    );
+}</code></pre></div>
+              <p>The mathematical representation of this approach is</p>
+              <div class="story-equation"><math display="block" aria-label="Use a multiplier of 1.22 when the punctuation count exceeds 45% of the word count. Otherwise use 1."><mi>B</mi><mo>=</mo><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mn>1.22</mn></mtd><mtd><mi>P</mi><mo>&gt;</mo><mn>0.45</mn><mi>W</mi></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mi>P</mi><mo>≤</mo><mn>0.45</mn><mi>W</mi></mtd></mtr></mtable></math></div>
+              <div class="story-equation"><math display="block" aria-label="Round the baseline multiplied by B up to the nearest integer"><mover><mi>T</mi><mo>^</mo></mover><mo>=</mo><mo>⌈</mo><mfrac><mrow><mi>W</mi></mrow><mrow><mn>0.75</mn></mrow></mfrac><mo>×</mo><mi>B</mi><mo>⌉</mo></math></div>
+              <p>Where <var>P</var> represents the number of selected punctuation characters and <var>B</var> represents the adjustment multiplier.</p>
+              <figure class="story-flow">
+                <figcaption>Token estimation workflow</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Trim whitespace from the input</div>
+                  <div class="path-node">Empty input returns zero. Otherwise, count words and selected punctuation.</div>
+                  <div class="path-node">Does punctuation exceed 45% of the word count?</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Yes</div><div class="path-node">Multiply the baseline by 1.22</div></div>
+                    <div><div class="path-node">No</div><div class="path-node">Use the baseline estimate</div></div>
+                  </div>
+                  <div class="path-node">Round up to a whole token</div>
+                  <div class="path-node">Update the count and meter</div>
+                </div>
+              </figure>
+              <p class="study-aside">The 22% adjustment is a heuristic design choice. It has not been calibrated against a representative collection of model-specific tokenizers.</p>
+              <p>An exact token calculation would require implementing the appropriate tokenizer for the selected model.</p>
+              <p>I made the approximate nature of the calculation visible within the application so users could interpret the output appropriately.</p>
+            </section>
+
+            <section id="meter">
+              <h3>Updating the Interface in Real Time</h3>
+              <p>I connected the estimation function to the text input so that the displayed value changes whenever the user modifies the prompt.</p>
+              <p>The application also calculates a visual percentage against a reference budget of 4,000 tokens.</p>
+              <div class="story-code guide-js"><pre><code>const tokens = estimateTokens(tokenText.value);
+
+tokenEstimate.textContent =
+    tokens.toLocaleString();
+
+const percent = Math.min(
+    100,
+    (tokens / 4000) * 100
+);</code></pre></div>
+              <p>The percentage calculation is</p>
+              <div class="story-equation"><math display="block" aria-label="Divide estimated tokens by 4,000 and multiply by 100. Cap usage at 100%."><mi>U</mi><mo>=</mo><mi>min</mi><mo>(</mo><mn>100</mn><mo>,</mo><mfrac><mrow><mover><mi>T</mi><mo>^</mo></mover></mrow><mrow><mn>4000</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>)</mo></math></div>
+              <p>The meter reaches its maximum at 4,000 estimated tokens.</p>
+              <div class="story-table results-table" id="meter-data">
+                <table aria-label="Estimated tokens and Visual budget utilization">
+                  <thead>
+                    <tr><th scope="col">Estimated tokens</th><th scope="col">Visual budget utilization</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">250</th><td>6.25%</td></tr>
+                    <tr><th scope="row">500</th><td>12.5%</td></tr>
+                    <tr><th scope="row">1,000</th><td>25%</td></tr>
+                    <tr><th scope="row">2,000</th><td>50%</td></tr>
+                    <tr><th scope="row">3,000</th><td>75%</td></tr>
+                    <tr><th scope="row">4,000</th><td>100%</td></tr>
+                    <tr><th scope="row">6,000</th><td>100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The numerical token estimate can continue increasing beyond the meter's maximum.</p>
+              <p class="study-aside">I used 4,000 tokens as an illustrative reference budget. It should not be interpreted as the actual context capacity of every AI model.</p>
+              <figure class="study-demo" id="meter-lab" hidden>
+                <figcaption>What happens past 4,000 tokens?</figcaption>
+                <label class="range-label" for="meter-input">Estimated tokens <output id="meter-count" for="meter-input"></output></label>
+                <input type="range" id="meter-input" min="0" max="6000" value="4500" step="50" />
+                <progress id="meter-bar" max="4000" value="0" aria-label="Meter capped at 4,000 tokens"></progress>
+                <p class="study-result" id="meter-result" role="status"></p>
+              </figure>
+            </section>
+
+            <section id="examples">
+              <h3>Testing the Deployed Token Estimator</h3>
+              <p>I examined the behavior of the deployed application using several representative inputs.</p>
+              <div class="story-table compact-table results-table" id="sample-data">
+                <table aria-label="Input and Words and Adjustment and Displayed estimate">
+                  <thead>
+                    <tr><th scope="col">Input</th><th scope="col">Words</th><th scope="col">Adjustment</th><th scope="col">Displayed estimate</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Whitespace-only input</th><td data-heading="Words">0</td><td data-heading="Adjustment">None</td><td data-heading="Displayed estimate">0</td></tr>
+                    <tr><th scope="row">Review the login function and suggest one fix.</th><td data-heading="Words">8</td><td data-heading="Adjustment">Standard</td><td data-heading="Displayed estimate">11</td></tr>
+                    <tr><th scope="row"><code>const x = {a:1, b:2};</code></th><td data-heading="Words">5</td><td data-heading="Adjustment">1.22×</td><td data-heading="Displayed estimate">9</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>For the natural-language example, the calculation produces</p>
+              <div class="story-equation"><math display="block" aria-label="Eight words produce an estimate of eleven tokens"><mo>⌈</mo><mfrac><mrow><mn>8</mn></mrow><mrow><mn>0.75</mn></mrow></mfrac><mo>⌉</mo><mo>=</mo><mn>11</mn></math></div>
+              <p>For the JavaScript example, the punctuation density activates the additional multiplier.</p>
+              <div class="story-equation"><math display="block" aria-label="Five words with the 1.22 multiplier produce nine estimated tokens"><mo>⌈</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>0.75</mn></mrow></mfrac><mo>×</mo><mn>1.22</mn><mo>⌉</mo><mo>=</mo><mn>9</mn></math></div>
+              <p>The live application returned the expected values for these inputs.</p>
+              <p>These checks confirmed that the deployed estimator followed the implemented formula. Measuring its accuracy against actual model tokenization remains a separate evaluation task.</p>
+              <nav class="study-links" aria-label="Try the examples"><a href="https://context-calculator-webapp.vercel.app/#tools" target="_blank" rel="noopener noreferrer">Open the live calculator <span aria-hidden="true">↗</span></a><a href="#token-lab">Experiment in this article ↑</a></nav>
+            </section>
+
+            <section id="playbook">
+              <h3>Developing a Practical Context Optimization Framework</h3>
+              <p>Understanding how many tokens a prompt might consume is useful, but users also need guidance on what to do with that information.</p>
+              <p>I developed an interactive playbook organized around four decisions.</p>
+              <p><strong>Keep, Shrink, Move, and Delete.</strong></p>
+              <p>Each decision represents a different way of managing information before submitting a request to an AI assistant.</p>
+              <div id="guide-playbook">
+                <div class="study-options" id="playbook-tabs" role="tablist" aria-label="Decide which information to include" hidden>
+                  <button id="choice-0" type="button" role="tab" aria-controls="strategy-0">Keep</button>
+                  <button id="choice-1" type="button" role="tab" aria-controls="strategy-1">Shrink</button>
+                  <button id="choice-2" type="button" role="tab" aria-controls="strategy-2">Move</button>
+                  <button id="choice-3" type="button" role="tab" aria-controls="strategy-3">Delete</button>
+                </div>
+                <div id="strategy-0" class="guide-strategy">
+                  <h4>1. Keep</h4>
+                  <p>Some information is essential for completing a task correctly.</p>
+                  <p>For a software development request, I might include the following details.</p>
+                  <ul>
+                    <li>The current objective.</li>
+                    <li>Relevant source code.</li>
+                    <li>Active error messages.</li>
+                    <li>Technical constraints.</li>
+                    <li>Expected output.</li>
+                    <li>Important architectural decisions.</li>
+                  </ul>
+                  <p>Removing these details could make the request ambiguous or incomplete.</p>
+                </div>
+                <div id="strategy-1" class="guide-strategy">
+                  <h4>2. Shrink</h4>
+                  <p>Some information is useful but unnecessarily lengthy.</p>
+                  <p>Examples include extended debugging histories, repeated explanations, previous experimental results, and extensive terminal output.</p>
+                  <p>I encourage users to identify the essential information and summarize it while preserving the details necessary for the next decision.</p>
+                </div>
+                <div id="strategy-2" class="guide-strategy">
+                  <h4>3. Move</h4>
+                  <p>Certain information belongs in a reusable reference document.</p>
+                  <p>A project architecture specification, coding standard, database schema, or research methodology may be useful across multiple conversations.</p>
+                  <p>Maintaining that information in a dedicated document can make future interactions easier to organize.</p>
+                </div>
+                <div id="strategy-3" class="guide-strategy">
+                  <h4>4. Delete</h4>
+                  <p>Some information has become irrelevant to the current task.</p>
+                  <p>Examples include resolved errors, abandoned implementations, duplicate code blocks, and outdated requirements.</p>
+                  <p>Removing these details can make the current objective easier to identify.</p>
+                </div>
+              </div>
+              <figure class="story-flow">
+                <figcaption>Context decision framework</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Is the information relevant to the current task?</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Yes · Do you need the full detail?</div><div class="path-node">Yes · Keep</div><div class="path-node">No · Shrink</div></div>
+                    <div><div class="path-node">No · Will you need it later?</div><div class="path-node">Yes · Move to a reference</div><div class="path-node">No · Delete</div></div>
+                  </div>
+                  <div class="path-node">Focused working context</div>
+                </div>
+              </figure>
+              <p>I implemented these strategies using an interactive tab interface, allowing users to explore one decision at a time.</p>
+              <p>The selected tab updates its accessibility state and displays the corresponding content panel.</p>
+              <div class="story-code guide-js"><pre><code>item.setAttribute(
+    "aria-selected",
+    String(isSelected)
+);
+
+panel.hidden = !isTarget;</code></pre></div>
+              <p>This interaction keeps the educational material organized while reducing the amount of content displayed simultaneously.</p>
+            </section>
+
+            <section id="prompts">
+              <h3>Demonstrating Context Optimization Through a Development Example</h3>
+              <p>Consider a developer experiencing a login authentication error.</p>
+              <p>A common approach is to provide the AI assistant with an entire project directory, several previous conversations, the complete terminal history, and multiple versions of the authentication implementation.</p>
+              <p>The actual issue might involve only two files and a single error message.</p>
+              <p>I wanted the application to encourage users to structure their requests around the information required to solve the problem.</p>
+              <h4>Unstructured request</h4>
+              <blockquote class="study-aside">I am working on a web application and have tried several different authentication implementations. I have included my entire project, previous errors, all the changes I made yesterday, and the complete terminal output. Please find out why everything is failing.</blockquote>
+              <h4>Structured request</h4>
+              <div class="story-code guide-brief" data-copy-label="Copy prompt"><pre><code>Goal:
+Resolve the login failure after token expiration.
+
+Technology:
+Node.js, Express, JWT.
+
+Relevant files:
+- auth.js
+- login.html
+
+Current behavior:
+The login request returns HTTP 401.
+
+Error:
+Token expired.
+
+Constraint:
+Preserve the existing authentication architecture.
+
+Expected output:
+Explain the root cause and provide the minimum
+required code changes.</code></pre></div>
+              <p>The second request communicates a specific objective, relevant implementation details, an observable failure, and an expected result.</p>
+              <p>The objective is to preserve useful information while removing unnecessary ambiguity.</p>
+              <p>That principle influenced almost every interactive component in the application.</p>
+            </section>
+
+            <section id="workflow">
+              <h3>Designing a Reusable Daily Workflow</h3>
+              <p>One of the sections I wanted to make particularly useful was the daily session restart workflow.</p>
+              <p>Long-running projects frequently span multiple days or weeks.</p>
+              <p>A developer may complete several tasks during one session and return the next day with a different objective.</p>
+              <p>Reconstructing the entire conversation history can become cumbersome, especially when the project has changed considerably.</p>
+              <p>I introduced a reusable briefing template that captures the current state of the work.</p>
+              <h4>Daily briefing template</h4>
+              <div class="story-code guide-brief" data-copy-label="Copy template"><pre><code>Goal:
+[One sentence outcome]
+
+Current state:
+- Done:
+- Broken or unknown:
+- Changed since last session:
+
+Use this context first:
+- Important files or links
+- Current error or command output
+
+Constraints:
+- Style
+- Deadline
+- Tests
+- Sources
+- Technical requirements
+
+Next action:
+[The one thing to do now]</code></pre></div>
+              <p>I implemented a copy button using the browser's Clipboard API.</p>
+              <div class="story-code guide-js"><pre><code>await navigator.clipboard.writeText(text);
+
+button.textContent = "Copied";</code></pre></div>
+              <p>The interface provides confirmation after the copy operation and includes fallback guidance when clipboard access is unavailable.</p>
+              <p>This allows users to transfer the template directly into their preferred AI assistant and populate it with their current project details.</p>
+            </section>
+
+            <section id="research">
+              <h3>Applying the Workflow to an Actual Research Project</h3>
+              <p>One way I could use this feature in my own work is when returning to my medical imaging research.</p>
+              <p>A structured briefing might look like this.</p>
+              <div class="story-code guide-brief" data-copy-label="Copy briefing"><pre><code>Goal:
+Investigate discrepancies in disease progression labels.
+
+Current state:
+- ResNet-18 multi-label classification completed.
+- Macro AUROC is 0.7944.
+- Historical resolution count is 305.
+- Recomputed resolution count is 490.
+
+Relevant files:
+- c_progression.py
+- master_config.py
+- test.csv
+- CONSOLIDATION_REPORT.md
+
+Known issue:
+Uncertain labels may have been converted to zero.
+
+Constraints:
+Preserve historical benchmark artifacts.
+Do not retrain the model.
+
+Next action:
+Compare uncertainty handling across both pipelines
+and identify the source of the discrepancy.</code></pre></div>
+              <p>This example communicates the current research problem without requiring the complete history of every previous experiment.</p>
+              <p>It also demonstrates how the application can support practical engineering and research activities.</p>
+              <p class="study-note"><a href="thoracic-unified.html#reproduction">Read why the two pipelines counted 305 and 490 cases.</a></p>
+            </section>
+
+            <section id="checklist">
+              <h3>Building an Interactive Prompt Readiness Checklist</h3>
+              <p>I wanted users to have a simple way to evaluate whether their request was ready before submitting it.</p>
+              <p>I implemented a four-item interactive checklist.</p>
+              <div class="story-table text-table study-terms" id="checks-data">
+                <table aria-label="Checklist item and Purpose">
+                  <thead>
+                    <tr><th scope="col">Checklist item</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">State the goal first</th><td>Establish the primary objective</td></tr>
+                    <tr><th scope="row">Remove repeated logs and stale attempts</th><td>Reduce irrelevant information</td></tr>
+                    <tr><th scope="row">Identify exact files or sections</th><td>Improve task specificity</td></tr>
+                    <tr><th scope="row">Specify the expected response format</th><td>Clarify the deliverable</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="check-progress" hidden>
+                <div class="guide-reading"><strong>Prompt readiness</strong><output id="check-score" role="status"></output></div>
+                <progress max="4" value="0" id="check-bar" aria-label="Completed items"></progress>
+              </div>
+              <p>The application calculates a completion percentage whenever the user selects or clears an item.</p>
+              <div class="story-code guide-js"><pre><code>const score = total
+    ? Math.round((checked / total) * 100)
+    : 0;
+
+checkScore.textContent = `${score}%`;</code></pre></div>
+              <p>The calculation is</p>
+              <div class="story-equation"><math display="block" aria-label="Divide completed items by total items and multiply by 100"><mi>S</mi><mo>=</mo><mfrac><mrow><mi>C</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mo>×</mo><mn>100</mn></math></div>
+              <p>where <var>C</var> represents the number of completed checklist items and <var>N</var> represents the total number of items.</p>
+              <div class="story-table results-table" id="scores-data">
+                <table aria-label="Completed items and Readiness score">
+                  <thead>
+                    <tr><th scope="col">Completed items</th><th scope="col">Readiness score</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">0 of 4</th><td>0%</td></tr>
+                    <tr><th scope="row">1 of 4</th><td>25%</td></tr>
+                    <tr><th scope="row">2 of 4</th><td>50%</td></tr>
+                    <tr><th scope="row">3 of 4</th><td>75%</td></tr>
+                    <tr><th scope="row">4 of 4</th><td>100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The deployed application correctly updated from 0% to 25% when the first checklist item was selected during testing.</p>
+              <p class="study-aside">The score represents completion of the four recommended practices. It does not predict the quality of an AI-generated response.</p>
+            </section>
+
+            <section id="quiz">
+              <h3>Turning Educational Content Into an Interactive Quiz</h3>
+              <p>Reading an explanation and applying it to a practical situation are different learning experiences.</p>
+              <p>I developed a small interactive quiz that allows users to test their understanding immediately after exploring the guide.</p>
+              <p>The current implementation contains four questions covering different context management concepts.</p>
+              <div class="story-table text-table study-terms" id="quiz-data">
+                <table aria-label="Topic and Learning objective">
+                  <thead>
+                    <tr><th scope="col">Topic</th><th scope="col">Learning objective</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Prompt construction</th><td>Identify a focused request</td></tr>
+                    <tr><th scope="row">Prompt caching</th><td>Understand the role of stable instructions</td></tr>
+                    <tr><th scope="row">Session continuity</th><td>Identify useful information for restarting work</td></tr>
+                    <tr><th scope="row">Long conversations</th><td>Recognize the effects of accumulated irrelevant context</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>When the user selects an answer, JavaScript evaluates the selected option against the predefined correct answer and displays an explanation.</p>
+              <figure class="story-flow">
+                <figcaption>How the quiz responds to a choice</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Display a question and its answer options</div>
+                  <div class="path-node">Did the reader select the correct answer?</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Yes</div><div class="path-node">Explain why it works</div></div>
+                    <div><div class="path-node">No</div><div class="path-node">Explain the alternative</div></div>
+                  </div>
+                  <div class="path-node">Next question or finish the quiz</div>
+                </div>
+              </figure>
+              <p>For example, the first question asks users to identify which prompt makes the most efficient use of context.</p>
+              <p>Selecting an overly broad request produces corrective feedback explaining the benefits of specific objectives and relevant files.</p>
+              <p>I wanted the quiz to explain the reasoning behind the answer so users could apply the concept outside the application.</p>
+              <figure class="study-demo" id="quiz-lab" hidden>
+                <figcaption>Which context would you send?</figcaption>
+                <p class="study-note" id="quiz-position"></p>
+                <p id="quiz-question" tabindex="-1"></p>
+                <div class="study-options" id="quiz-answers" role="group" aria-labelledby="quiz-question"></div>
+                <p id="quiz-feedback" role="status"></p>
+                <div class="study-options"><button id="quiz-next" type="button" hidden>Next question</button></div>
+              </figure>
+            </section>
+
+            <section id="sdlc">
+              <h3>Applying Context Management to the Software Development Life Cycle</h3>
+              <p>One section that distinguishes this project from a conventional token calculator is its connection to software engineering workflows.</p>
+              <p>I organized AI-assisted development into four stages.</p>
+              <p><strong>Plan, Build, Verify, and Handoff.</strong></p>
+              <p>Each stage benefits from a different selection of contextual information.</p>
+              <div class="story-table text-table study-terms" id="stages-data">
+                <table aria-label="SDLC stage and Recommended context">
+                  <thead>
+                    <tr><th scope="col">SDLC stage</th><th scope="col">Recommended context</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Plan</th><td>Requirements, constraints, architecture and acceptance criteria</td></tr>
+                    <tr><th scope="row">Build</th><td>Relevant source files, interfaces and implementation requirements</td></tr>
+                    <tr><th scope="row">Verify</th><td>Test cases, observed behavior, errors and expected results</td></tr>
+                    <tr><th scope="row">Handoff</th><td>Completed changes, remaining issues, decisions and next steps</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="story-flow">
+                <figcaption>From requirements to handoff</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Plan · Define the requirements</div>
+                  <div class="path-node">Build · Supply the relevant implementation details</div>
+                  <div class="path-node">Verify · Run tests and check edge cases</div>
+                  <div class="path-node">Are the requirements satisfied?</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">No</div><div class="path-node">Return to the build step</div></div>
+                    <div><div class="path-node">Yes</div><div class="path-node">Handoff · Summarize the current state</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>During planning, providing the complete implementation history may be unnecessary.</p>
+              <p>During debugging, the exact error output and relevant function definitions may be considerably more useful than a lengthy architectural explanation.</p>
+              <p>During handoff, the current state of the project becomes particularly important.</p>
+              <p>I wanted this section to demonstrate how context management can become part of an established engineering workflow.</p>
+            </section>
+
+            <section id="interface">
+              <h3>Designing the User Interface</h3>
+              <p>The application presents several technical concepts that could easily become overwhelming if displayed as a continuous document.</p>
+              <p>I approached the interface as a combination of an educational article and an interactive utility.</p>
+              <p>The landing section introduces the subject visually. Subsequent sections use cards, comparison layouts, interactive tabs, and practical examples to progressively introduce additional information.</p>
+              <h4>Responsive Design</h4>
+              <p>I implemented the layout using CSS Grid and responsive media queries.</p>
+              <p>The main content uses a maximum width of 1,180 pixels, with responsive layouts adapting to different screen sizes.</p>
+              <div class="story-table text-table study-terms" id="screens-data">
+                <table aria-label="Screen configuration and Layout behavior">
+                  <thead>
+                    <tr><th scope="col">Screen configuration</th><th scope="col">Layout behavior</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Desktop</th><td>Multi-column educational sections and interactive cards</td></tr>
+                    <tr><th scope="row">Below 980px</th><td>Simplified grid arrangements</td></tr>
+                    <tr><th scope="row">Below 760px</th><td>Mobile navigation and single-column content</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The mobile navigation uses a toggle button whose expanded state is reflected through accessibility attributes.</p>
+              <p>The navigation also closes after a user selects a destination.</p>
+              <h4>Scroll-Based Animation</h4>
+              <p>I used the Intersection Observer API to introduce sections as they enter the viewport.</p>
+              <p>The following simplified implementation demonstrates the behavior.</p>
+              <div class="story-code guide-js"><pre><code>const revealObserver = new IntersectionObserver(
+    (entries) =&gt; {
+        entries.forEach((entry) =&gt; {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+
+                revealObserver.unobserve(
+                    entry.target
+                );
+            }
+        });
+    }
+);</code></pre></div>
+              <p>Once an element becomes visible, it can be removed from observation.</p>
+              <p>This avoids repeatedly processing the same reveal interaction throughout the user's session.</p>
+              <h4>Accessibility Considerations</h4>
+              <p>I included several accessibility features throughout the interface.</p>
+              <ul>
+                <li>Semantic HTML landmarks.</li>
+                <li>A keyboard-accessible skip link.</li>
+                <li>Visible keyboard focus outlines.</li>
+                <li>Accessible navigation state attributes.</li>
+                <li>Tab and tab-panel relationships.</li>
+                <li>Labels for interactive inputs.</li>
+                <li>Reduced-motion CSS preferences.</li>
+              </ul>
+              <p>These features were particularly relevant because the application is intended to introduce technical concepts to users with different levels of experience and different accessibility requirements.</p>
+            </section>
+
+            <section id="deployment">
+              <h3>Deploying the Application With Vercel</h3>
+              <p>I deployed the application through Vercel so users could access the guide directly from a browser.</p>
+              <p class="guide-text-link"><a href="https://context-calculator-webapp.vercel.app/" target="_blank" rel="noopener noreferrer">Visit Context Budget Guide <span aria-hidden="true">↗</span></a></p>
+              <p>The application files can be served directly as static assets.</p>
+              <figure class="story-flow">
+                <figcaption>How the live guide reaches a browser</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">GitHub repository</div>
+                  <div class="path-node">Vercel deployment</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">Static HTML</div></div>
+                    <div><div class="path-node">CSS stylesheet</div></div>
+                    <div><div class="path-node">JavaScript application</div></div>
+                  </div>
+                  <div class="path-node">User browser</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Interactive educational tools</div></div>
+                    <div><div class="path-node">Performance instrumentation</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>I also included Vercel Speed Insights integration in the application.</p>
+              <p>The implementation uses the static-site script to support real-user performance monitoring when the service is enabled for the deployment.</p>
+              <div class="story-code guide-html"><pre><code>&lt;script defer
+    src="/_vercel/speed-insights/script.js"&gt;
+&lt;/script&gt;</code></pre></div>
+              <p>The deferred loading configuration allows the browser to continue processing the HTML while retrieving the performance instrumentation.</p>
+              <p>This provides a foundation for monitoring real-world performance characteristics as the application receives traffic.</p>
+            </section>
+
+            <section id="tests">
+              <h3>Functional Testing and Observations</h3>
+              <p>I evaluated several interactive features through the deployed website.</p>
+              <div class="story-table compact-table results-table" id="tests-data">
+                <table aria-label="Test and Expected behavior and Observed result">
+                  <thead>
+                    <tr><th scope="col">Test</th><th scope="col">Expected behavior</th><th scope="col">Observed result</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Production website</th><td data-heading="Expected behavior">Application loads successfully</td><td data-heading="Observed result">Passed</td></tr>
+                    <tr><th scope="row">English text estimation</th><td data-heading="Expected behavior">Calculate approximate tokens</td><td data-heading="Observed result">Passed</td></tr>
+                    <tr><th scope="row">JavaScript estimation</th><td data-heading="Expected behavior">Apply punctuation adjustment</td><td data-heading="Observed result">Passed</td></tr>
+                    <tr><th scope="row">Whitespace-only input</th><td data-heading="Expected behavior">Return zero tokens</td><td data-heading="Observed result">Passed</td></tr>
+                    <tr><th scope="row">Interactive playbook</th><td data-heading="Expected behavior">Display selected strategy</td><td data-heading="Observed result">Passed</td></tr>
+                    <tr><th scope="row">Checklist interaction</th><td data-heading="Expected behavior">Update completion percentage</td><td data-heading="Observed result">Passed</td></tr>
+                    <tr><th scope="row">Incorrect quiz response</th><td data-heading="Expected behavior">Display corrective explanation</td><td data-heading="Observed result">Passed</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The live application produced the expected behavior across these tested interactions.</p>
+              <p>The remaining quality assurance work includes broader browser compatibility testing, mobile viewport testing, accessibility auditing, clipboard behavior across permission configurations, and quantitative performance evaluation.</p>
+              <p class="study-aside">I have not established measured reductions in actual AI token consumption or API expenditure. Evaluating those outcomes would require controlled usage experiments.</p>
+            </section>
+
+            <section id="limits">
+              <h3>Challenges and Limitations</h3>
+              <h4>Estimating Tokens Across Different Languages</h4>
+              <p>The current calculation is primarily designed around English text.</p>
+              <p>Languages with different writing systems and word-boundary conventions can produce substantially different relationships between whitespace-separated words and tokens.</p>
+              <p>A multilingual application would benefit from model-specific tokenization.</p>
+              <h4>Estimating Programming Languages</h4>
+              <p>The punctuation adjustment provides a basic distinction between ordinary prose and structured text.</p>
+              <p>However, the relationship between punctuation density and token count varies considerably across JavaScript, Python, SQL, JSON, and other programming languages.</p>
+              <p>A fixed multiplier cannot capture every input structure.</p>
+              <h4>Distinguishing Prompt Size From Total Context Usage</h4>
+              <p>A user may paste a 500-token prompt into the application while their existing AI conversation contains substantially more historical information.</p>
+              <p>The estimator evaluates the supplied text.</p>
+              <p>It does not automatically inspect hidden system instructions, existing conversation history, uploaded documents, tool responses, or account usage limits.</p>
+              <p>This distinction is important when interpreting the displayed estimate.</p>
+              <h4>Maintaining Educational Accuracy</h4>
+              <p>AI platforms evolve frequently.</p>
+              <p>Model capacities, caching behavior, product features, and usage policies can change over time.</p>
+              <p>I included references to official OpenAI and Anthropic documentation so users could investigate the underlying concepts further.</p>
+              <p>Maintaining an educational application in this domain requires periodically revisiting those references and updating platform-specific guidance.</p>
+            </section>
+
+            <section id="future">
+              <h3>What I Would Build Next</h3>
+              <h4>1. Model-Specific Tokenization</h4>
+              <p>The first major improvement I would introduce is exact tokenization for supported models.</p>
+              <p>Users could select a model and compare the existing heuristic estimate against its corresponding tokenizer.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed comparison with model-specific counts</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">User input and model selection</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">Supported OpenAI tokenizer</div></div>
+                    <div><div class="path-node">Supported Claude counting service</div></div>
+                    <div><div class="path-node">Local heuristic estimator</div></div>
+                  </div>
+                  <div class="path-node">Compare token counts</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Estimation difference</div></div>
+                    <div><div class="path-node">Context utilization</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>I would preserve the existing local estimator as a lightweight option while clearly distinguishing provider-specific calculations that require an external service.</p>
+              <h4>2. Measuring Estimation Accuracy</h4>
+              <p>I would build an evaluation dataset containing different types of inputs.</p>
+              <div class="story-table text-table study-terms" id="inputs-data">
+                <table aria-label="Input category and Purpose">
+                  <thead>
+                    <tr><th scope="col">Input category</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">English paragraphs</th><td>Evaluate the current baseline</td></tr>
+                    <tr><th scope="row">Python source code</th><td>Examine indentation and syntax</td></tr>
+                    <tr><th scope="row">JavaScript</th><td>Evaluate punctuation-heavy code</td></tr>
+                    <tr><th scope="row">JSON</th><td>Examine structured data</td></tr>
+                    <tr><th scope="row">SQL queries</th><td>Evaluate database-related prompts</td></tr>
+                    <tr><th scope="row">Multilingual text</th><td>Examine language-dependent estimation</td></tr>
+                    <tr><th scope="row">Terminal logs</th><td>Evaluate debugging workflows</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>For each example, I would compare the estimated token count with the corresponding tokenizer's output.</p>
+              <p>The absolute percentage error could be calculated as</p>
+              <div class="story-equation"><math display="block" aria-label="Absolute difference between estimated and actual tokens divided by actual tokens, multiplied by 100 for a positive actual count"><mi>APE</mi><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>T</mi><mi>estimated</mi></msub><mo>−</mo><msub><mi>T</mi><mi>actual</mi></msub><mo>|</mo></mrow><mrow><msub><mi>T</mi><mi>actual</mi></msub></mrow></mfrac><mo>×</mo><mn>100</mn></math></div>
+              <p>This experiment would allow me to replace the manually selected adjustment multiplier with a more evidence-based estimation strategy.</p>
+              <h4>3. Interactive Prompt Comparison</h4>
+              <p>Another feature I would introduce is a side-by-side prompt comparison tool.</p>
+              <p>Users could enter an original prompt and a revised version to examine their relative token requirements.</p>
+              <p>For example, an illustrative comparison might look like this.</p>
+              <div class="story-table compact-table results-table" id="compare-data">
+                <table aria-label="Measurement and Original prompt and Revised prompt">
+                  <thead>
+                    <tr><th scope="col">Measurement</th><th scope="col">Original prompt</th><th scope="col">Revised prompt</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Estimated tokens</th><td data-heading="Original prompt">2,400</td><td data-heading="Revised prompt">900</td></tr>
+                    <tr><th scope="row">Reference budget utilization</th><td data-heading="Original prompt">60%</td><td data-heading="Revised prompt">22.5%</td></tr>
+                    <tr><th scope="row">Estimated token reduction</th><td data-heading="Original prompt">—</td><td data-heading="Revised prompt">62.5%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These values are hypothetical examples of the proposed interface.</p>
+              <figure class="study-demo" id="compare-lab" hidden>
+                <figcaption>Compare two hypothetical prompts</figcaption>
+                <p class="study-note">This article previews the proposed comparison tool. Start with the estimates above, then change the revised length.</p>
+                <label for="revised" class="range-label">Revised prompt <output id="revised-count" for="revised"></output></label>
+                <input type="range" id="revised" min="0" max="4000" step="50" value="900" />
+                <div class="guide-reading">Original <strong>2,400 tokens · 60%</strong></div>
+                <progress aria-label="Original share of the budget" max="4000" value="2400"></progress>
+                <div class="guide-reading">Revised <strong id="revised-size"></strong></div>
+                <progress id="revised-bar" max="4000" value="0" aria-label="Revised share of the budget"></progress>
+                <p class="study-result" id="revised-result" role="status"></p>
+                <div class="study-options"><button type="button" id="compare-reset">Restore the example</button></div>
+              </figure>
+              <p>The comparison would help users evaluate how much information they had removed while considering whether the revised request still contained the necessary technical details.</p>
+              <h4>4. API Cost Calculator</h4>
+              <p>For developers building AI-powered applications, I would introduce configurable input, output, and cached-token pricing.</p>
+              <p>The general cost calculation could be expressed as</p>
+              <div class="story-equation"><math display="block" aria-label="Add the products of input, output and cached token counts and their respective rates. Divide by one million."><mi>C</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mi>i</mi></msub><msub><mi>R</mi><mi>i</mi></msub><mo>+</mo><msub><mi>T</mi><mi>o</mi></msub><msub><mi>R</mi><mi>o</mi></msub><mo>+</mo><msub><mi>T</mi><mi>c</mi></msub><msub><mi>R</mi><mi>c</mi></msub></mrow><mrow><mn>1,000,000</mn></mrow></mfrac></math></div>
+              <p>where the token categories are counted separately and each rate represents the applicable price per million tokens.</p>
+              <p>This would allow developers to investigate how changes in prompt size and expected output length influence estimated application costs.</p>
+              <h4>5. Persistent Learning Progress</h4>
+              <p>The current implementation maintains its interactive state during the page session.</p>
+              <p>I would extend it using browser storage to preserve these settings and materials.</p>
+              <ul>
+                <li>Checklist progress.</li>
+                <li>Completed quiz questions.</li>
+                <li>Preferred reference budget.</li>
+                <li>Selected model configuration.</li>
+                <li>Optional reusable briefing templates.</li>
+              </ul>
+              <p>I would keep prompt-history storage opt-in because users may enter confidential source code or sensitive project information into the estimator.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I Learned</h3>
+              <p>One of the most interesting aspects of this project was translating a technical concept into an educational experience.</p>
+              <p>Understanding tokenization mathematically is one challenge. Explaining its practical implications to someone who has never worked with language model APIs is a different problem.</p>
+              <p>I had to consider how users would interpret a percentage, what assumptions they might make about a displayed token count, and how each interactive component could reinforce the concepts introduced earlier.</p>
+              <p>I also learned how much functionality can be implemented using standard browser capabilities.</p>
+              <p>The application combines responsive design, real-time calculations, clipboard integration, interactive assessments, dynamic navigation, and viewport-based animations through three primary source files.</p>
+              <p>Another important lesson involved communicating the limitations of an algorithm.</p>
+              <p>A token estimate displayed as an exact integer can appear more authoritative than the underlying calculation justifies.</p>
+              <p>Making the assumptions visible is part of designing a responsible educational tool.</p>
+              <p>This project gave me an opportunity to combine my experience in software development, artificial intelligence, technical communication, and user interface design within a single application.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Conclusion</h3>
+              <p>I built Context Budget Guide to help people understand the information they provide to AI assistants and make more deliberate decisions about how they structure their requests.</p>
+              <p>The application introduces tokens and context windows through interactive demonstrations, provides a real-time heuristic token estimator, and offers practical strategies for organizing development and research conversations.</p>
+              <p>It also includes a reusable session briefing template, an interactive prompt readiness checklist, a knowledge assessment, and guidance for managing context throughout the software development life cycle.</p>
+              <p>The current implementation operates through a lightweight, browser-based architecture and is publicly accessible through Vercel.</p>
+              <p>The most important idea behind the project is that effective AI interaction depends on understanding what information a task requires.</p>
+              <p>Writing a shorter prompt can be helpful. Writing a prompt that preserves the right information, communicates the current objective, and removes unnecessary distractions is a more useful goal.</p>
+              <p>That is the habit I wanted this application to help users develop.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a Glance</h3>
+              <div class="story-table text-table study-terms" id="summary-data">
+                <table aria-label="Category and Details">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project name</th><td>Context Budget Guide</td></tr>
+                    <tr><th scope="row">Domain</th><td>Generative AI Education, Context Engineering, Web Development</td></tr>
+                    <tr><th scope="row">Application type</th><td>Interactive educational web application</td></tr>
+                    <tr><th scope="row">Programming languages</th><td>HTML5, CSS3, JavaScript</td></tr>
+                    <tr><th scope="row">Frontend architecture</th><td>Vanilla JavaScript, event-driven DOM manipulation</td></tr>
+                    <tr><th scope="row">Layout system</th><td>CSS Grid and responsive media queries</td></tr>
+                    <tr><th scope="row">Browser APIs</th><td>Clipboard API, Intersection Observer API</td></tr>
+                    <tr><th scope="row">Deployment</th><td>Vercel</td></tr>
+                    <tr><th scope="row">Performance integration</th><td>Vercel Speed Insights</td></tr>
+                    <tr><th scope="row">Primary source files</th><td>3</td></tr>
+                    <tr><th scope="row">Educational sections</th><td>9</td></tr>
+                    <tr><th scope="row">Context optimization strategies</th><td>4</td></tr>
+                    <tr><th scope="row">Interactive checklist items</th><td>4</td></tr>
+                    <tr><th scope="row">Quiz questions</th><td>4</td></tr>
+                    <tr><th scope="row">SDLC workflow stages</th><td>4</td></tr>
+                    <tr><th scope="row">Token estimation</th><td>Word-count and punctuation-density heuristic</td></tr>
+                    <tr><th scope="row">Reference token budget</th><td>4,000 tokens</td></tr>
+                    <tr><th scope="row">Backend dependencies</th><td>None for core functionality</td></tr>
+                    <tr><th scope="row">External AI inference</th><td>None</td></tr>
+                    <tr><th scope="row">Project status</th><td>Deployed and operational</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="source">
+              <h3>Explore the Project</h3>
+              <a class="btn btn--guide" href="https://context-calculator-webapp.vercel.app/" target="_blank" rel="noopener noreferrer">Launch the Live Website<span aria-hidden="true">↗</span></a>
+              <ul>
+                <li><a href="https://github.com/baloog/Context_Calculator_Webapp">GitHub Repository</a></li>
+                <li><a href="https://github.com/baloog/Context_Calculator_Webapp#readme">Technical Documentation</a></li>
+                <li><a href="https://github.com/baloog/Context_Calculator_Webapp/blob/main/index.html">HTML Implementation</a></li>
+                <li><a href="https://github.com/baloog/Context_Calculator_Webapp/blob/main/script.js">JavaScript Implementation</a></li>
+                <li><a href="https://github.com/baloog/Context_Calculator_Webapp/blob/main/styles.css">CSS Implementation</a></li>
+              </ul>
+            </section>
+            <footer class="story-footer">
+              <div class="project-card__actions">
+                <a class="btn btn--outline" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

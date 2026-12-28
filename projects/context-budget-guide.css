@@ -1,0 +1,179 @@
+/* The cover is a complete poster. The launch strip stays outside its lettering. */
+#project-main .guide-hero {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: #170e2a;
+}
+.guide-hero .hero-image-layer {
+  position: relative;
+  margin-inline: auto;
+  aspect-ratio: 48 / 25;
+  max-height: max(18rem, 100svh - 8.5rem);
+  background: #170e2a;
+}
+.guide-hero .hero-image { object-fit: contain; filter: none; }
+#project-main .guide-hero .hero__content {
+  display: flex;
+  max-width: 78rem;
+  min-height: 8.5rem;
+  margin: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.3rem;
+  padding: 1.15rem clamp(1.25rem, 4vw, 3rem) 1.35rem;
+  text-align: left;
+  text-shadow: none;
+  color: #fff;
+}
+.guide-hero .hero__title {
+  font-size: clamp(1.45rem, 2.3vw, 2.1rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  opacity: 1;
+  transform: none;
+}
+.guide-hero .hero__headline { color: #ded3f0; font-size: 0.96rem; margin: 0.45rem 0 0; text-wrap: balance; }
+.guide-hero .btn { flex-shrink: 0; }
+.guide-hero .btn:focus-visible { outline-color: white; }
+.guide-story .guide-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.6rem;
+  margin: 0.25rem 0 1.8rem;
+}
+.guide-story .guide-actions .research-link { margin: 0; }
+.guide-story .guide-text-link a { font-weight: 650; }
+.guide-story .story-copy .study-aside { margin: 1.4rem 0; }
+.guide-story .study-demo > :last-child { margin-bottom: 0; }
+.guide-story .study-demo { overflow-wrap: anywhere; }
+.guide-story .path-node { overflow-wrap: anywhere; }
+.guide-story .study-links { margin-block: 1.15rem; }
+.guide-story .story-code { --code-language: "JavaScript"; }
+.guide-story .guide-html { --code-language: "HTML"; }
+.guide-story .guide-brief { --code-language: "Text"; }
+.guide-brief pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide-story .story-code button { min-height: 2rem; }
+.guide-story .story-code button:focus-visible { outline-offset: 0; }
+
+/* Prompt readings and the reference budget */
+.guide-reading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+  font-weight: 500;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.guide-reading > span, .guide-reading > output { color: var(--signal); font-weight: 650; }
+#window-count, #token-count { font-size: clamp(1.1rem, 2.2vw, 1.35rem); }
+.guide-story progress, .window-bar {
+  display: flex;
+  width: 100%;
+  height: 0.95rem;
+  border-radius: 1rem;
+  border: none;
+  margin: 0.65rem 0 1.25rem;
+  background: var(--faint);
+  overflow: hidden;
+  appearance: none;
+  --fill: var(--signal);
+}
+.guide-story progress { display: block; }
+.guide-story progress::-webkit-progress-bar { background: transparent; }
+.guide-story progress::-webkit-progress-value { background: var(--fill); border-radius: 1rem; }
+.guide-story progress::-moz-progress-bar { background: var(--fill); border-radius: 1rem; }
+#compare-lab progress:first-of-type { --fill: var(--accent); }
+.window-bar { height: 1.4rem; }
+.window-bar span { background: var(--signal); }
+.window-bar span:nth-child(2), .window-rows label:nth-child(2) { --segment: var(--accent); }
+.window-bar span:nth-child(3), .window-rows label:nth-child(3) { --segment: #ef9f52; }
+.window-bar span:nth-child(4), .window-rows label:nth-child(4) { --segment: #83a6ff; }
+.window-bar span + span { background: var(--segment); box-shadow: inset 2px 0 var(--panel); }
+.window-rows > *, #checks-data label {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  font-size: 0.93rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.window-rows > div { cursor: default; }
+.window-rows > * + * { border-top: 1px solid var(--rule); padding-block: 0.5rem; }
+.window-rows strong { margin-left: auto; }
+.window-rows i, .guide-story input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--segment, var(--signal));
+  cursor: pointer;
+}
+.window-rows i { cursor: default; border-radius: 50%; background: var(--signal); }
+.window-rows label:has(input:not(:checked)) strong { text-decoration: line-through; color: var(--text-muted); }
+#token-lab label { font-weight: 600; display: block; margin-top: 1rem; }
+#sample-prompt {
+  display: block;
+  width: 100%;
+  min-height: 7.5rem;
+  padding: 0.9rem;
+  margin: 0.35rem 0 1.2rem;
+  resize: vertical;
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: 0.65rem;
+  color: var(--text);
+  font: 1rem/1.55 ui-monospace, Consolas, monospace;
+}
+#sample-prompt::placeholder { color: var(--text-muted); }
+#token-lab .study-result, #window-lab .study-result { margin-top: 1rem; }
+.guide-story .range-label { flex-wrap: wrap; }
+#compare-lab .study-result { margin-bottom: 1rem; }
+
+/* The article is readable without JavaScript. Enhanced controls share the project palette. */
+#guide-playbook { margin: 1.5rem 0; }
+#playbook-tabs button[aria-selected="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.guide-strategy[role="tabpanel"] {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 0.85rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  margin-top: 0.7rem;
+}
+.guide-strategy[role="tabpanel"] h4 { margin-top: 0; color: var(--signal); }
+.guide-strategy > :last-child { margin-bottom: 0; }
+#checks-data tr:has(:checked) { background: var(--wash); }
+#check-progress { margin-top: -0.8rem; }
+#quiz-question { color: var(--text); font-weight: 650; }
+#quiz-answers { flex-direction: column; }
+#quiz-answers button { text-align: left; }
+#quiz-answers [aria-disabled="true"] { cursor: default; }
+#quiz-answers .best-answer { border-color: var(--signal); color: var(--signal); background: var(--wash); }
+#quiz-feedback:empty { margin: 0; }
+#quiz-feedback:not(:empty) { margin: 1rem 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .window-bar span { transition: width 250ms ease-out; }
+}
+@media (max-width: 680px) {
+  #project-main .guide-hero .hero__content { flex-direction: column; text-align: center; padding-block: 1.5rem 1.8rem; }
+  .guide-hero .btn { max-width: 22rem; }
+  .guide-story .guide-actions { justify-content: space-between; gap: 1.15rem 0.7rem; }
+  .guide-actions .research-link { font-size: 0.9rem; }
+  #playbook-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  #checks-data label { line-height: 1.4; }
+}
+@media (max-width: 390px) {
+  .guide-story .guide-actions { justify-content: center; }
+  .guide-actions .research-link { font-size: 0.85rem; }
+  .guide-story .story-code pre::before { font-size: 0.67rem; }
+  #token-samples button { flex: 1; font-size: 0.84rem; padding-inline: 0.38rem; }
+  .window-rows > * { gap: 0.45rem; font-size: 0.86rem; }
+}

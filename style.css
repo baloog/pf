@@ -1008,7 +1008,34 @@ body.light-mode .about-card {
   text-align: center;
 }
 
-/* Keep the full pneumonia poster, including its printed labels, inside the card. */
+/* Match the yellow controls and ink on the Context Budget Guide poster. */
+.btn--guide {
+  gap: 0.7rem;
+  background: #ffe465;
+  color: #291846;
+  border: 2px solid #291846;
+  box-shadow: 0 4px 0 #291846;
+  padding: 12px 20px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-shadow: none;
+  text-align: center;
+}
+.btn--guide span { font-size: 1.25em; line-height: 1; }
+.btn--guide:hover, .btn--guide:focus-visible {
+  background: #fff09b;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #291846;
+}
+.btn--guide:focus-visible { outline: 3px solid var(--text); outline-offset: 5px; }
+.project-card__live-link,
+.project-card__live-link + .project-card__link {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Preserve printed text on the 1920 × 1000 project posters. */
 .project-card .project-card__banner--poster {
   height: auto;
   aspect-ratio: 48 / 25;

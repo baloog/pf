@@ -37,7 +37,8 @@
     all('.story-code').forEach(block => {
       const copy = document.createElement('button');
       copy.type = 'button';
-      copy.textContent = 'Copy code';
+      const label = block.dataset.copyLabel || 'Copy code';
+      copy.textContent = label;
       let timer;
       copy.addEventListener('click', async () => {
         const code = block.querySelector('code');
@@ -46,10 +47,10 @@
           copy.textContent = 'Copied';
         } catch {
           window.getSelection().selectAllChildren(code);
-          copy.textContent = 'Code selected';
+          copy.textContent = block.dataset.copyLabel ? 'Text selected' : 'Code selected';
         }
         clearTimeout(timer);
-        timer = setTimeout(() => { copy.textContent = 'Copy code'; }, 2200);
+        timer = setTimeout(() => { copy.textContent = label; }, 2200);
       });
       block.append(copy);
     });

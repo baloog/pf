@@ -482,9 +482,30 @@ Keep each run separate. The LSTM had the lowest MAE of 0.0239 in the individual 
 
 The page includes 28 chapter links, 27 tables, 24 displayed MathML expressions, eight workflow diagrams, four Python examples and two sample prompts. The manuscript comparison checks the original prose, tables and examples in order. Browser checks cover the ten interactions, 76 scores across the comparison controls, navigation, both themes and widths from 320 to 1440 pixels. Without JavaScript, readers retain the article, report links, tables, diagrams, mathematics and examples. The Python excerpts were checked for syntax. The training experiments were not rerun. See the [editing guide](EDIT.md#editing-the-llm-time-series-benchmark-article).
 
+## Context Budget Guide
+
+The tenth project opens [How Much Context Are You Wasting When You Talk to AI?](projects/context-budget-guide.html#article). The **Launch Live Website** text link on the portfolio card and the yellow button beneath the article title open [Context Budget Guide](https://context-calculator-webapp.vercel.app/) in a new tab. **Open the calculator** beneath the banner goes directly to the [live Tools section](https://context-calculator-webapp.vercel.app/#tools). The [guide directory](projects/context-budget-guide.html#tour) also links to each of the nine live sections. Ask the portfolio chatbot about the context calculator for both destinations and the article.
+
+The portfolio article uses the existing light and dark themes. Its examples run in the browser. The estimator uses only the text in its input and has no prompt storage or network calls. Its estimate is an English word-count heuristic with a punctuation adjustment. The 4,000-token denominator is an illustration, independent of model or account limits.
+
+### Checking the interactive article
+
+| Section | What to try |
+| --- | --- |
+| [Context window](projects/context-budget-guide.html#window-lab) | Remove the earlier file, repeated log and resolved bug. The example drops from 2,880 tokens (72%) to 1,520 (38%). |
+| [Local estimator](projects/context-budget-guide.html#token-lab) | The English example gives 11 tokens, JavaScript gives 9 and whitespace gives 0. Exactly 9 selected symbols in 20 words leaves the multiplier at 1. A tenth raises it to 1.22. |
+| [Budget meter](projects/context-budget-guide.html#meter-lab) | Move to 6,000 tokens. The bar remains full and reports a 2,000-token excess. |
+| [Playbook](projects/context-budget-guide.html#playbook) | Use the arrow keys, Home or End to choose Keep, Shrink, Move or Delete. With scripting disabled, all four sections remain readable. |
+| [Daily briefing](projects/context-budget-guide.html#workflow) | Copy the template. If the browser denies clipboard access, the text is selected for manual copying. The [research example](projects/context-budget-guide.html#research) links to the related thoracic study. |
+| [Readiness](projects/context-budget-guide.html#checklist) | Each item contributes 25 percentage points. Clearing an item reverses its contribution. |
+| [Quiz](projects/context-budget-guide.html#quiz-lab) | Answer four practice questions, review the explanations and retry. Only the first choice counts for each question. |
+| [Comparison preview](projects/context-budget-guide.html#compare-lab) | The hypothetical change from 2,400 tokens to 900 is a 62.5% reduction. This article previews a proposed feature of the standalone guide. No actual usage or costs are measured. |
+
+The [source section](projects/context-budget-guide.html#source) links to the [repository](https://github.com/baloog/Context_Calculator_Webapp), README and three implementation files. See [Editing Context Budget Guide](EDIT.md#editing-context-budget-guide) for maintenance notes.
+
 ## TimeLess article
 
-[I Built an AI App That Tells Me to Put My Phone Down](projects/unhack.html#article) is the tenth visible project. The homepage, chatbot and article identify the screen-time coach as TimeLess. The article retains the [original banner](assets/banner/unhack.png), the existing URL and the [hackathon repository](https://github.com/baloog/timeless_unhhackapp). See the [editing guide](EDIT.md#editing-the-timeless-article).
+[I Built an AI App That Tells Me to Put My Phone Down](projects/unhack.html#article) is the eleventh visible project. The homepage, chatbot and article identify the screen-time coach as TimeLess. The article retains the [original banner](assets/banner/unhack.png), the existing URL and the [hackathon repository](https://github.com/baloog/timeless_unhhackapp). See the [editing guide](EDIT.md#editing-the-timeless-article).
 
 ### What the examples show
 
@@ -510,7 +531,7 @@ The source check compares the manuscript’s prose, table cells and Dart excerpt
 
 ## NutriQuest
 
-[What If Eating Healthy Was a Video Game?](projects/nutriquest.html#article) is the eleventh project, between TimeLess and Talk Mail. The card and article share the [existing banner](assets/banner/nutriquest.png). The [README](https://github.com/baloog/npq#readme) appears below the title. The footer links to the standalone implementation, player progression code and mini-game. The chatbot entry `proj-nutriquest` links directly to the story and [player dashboard](projects/nutriquest.html#play).
+[What If Eating Healthy Was a Video Game?](projects/nutriquest.html#article) is the twelfth project, between TimeLess and Talk Mail. The card and article share the [existing banner](assets/banner/nutriquest.png). The [README](https://github.com/baloog/npq#readme) appears below the title. The footer links to the standalone implementation, player progression code and mini-game. The chatbot entry `proj-nutriquest` links directly to the story and [player dashboard](projects/nutriquest.html#play).
 
 The 26 chapters include 20 Python examples, 16 tables, 14 display equations in MathML and 12 workflow diagrams. The article uses the shared reading progress bar, chapter navigation, theme switch and code controls. With JavaScript disabled the manuscript remains readable and the interactive figures stay hidden.
 
@@ -529,7 +550,7 @@ Test the card and chatbot links, both themes and the compact chapter menu. Check
 
 ## Talk Mail article
 
-[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the twelfth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
+[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the thirteenth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
 
 The manuscript describes a hackathon prototype that combines browser speech features with an Express backend, an AI service and localStorage. The portfolio runs its examples entirely in the browser using prepared text and local audio. It never requests microphone access, calls the prototype’s endpoints, signs into an inbox, sends mail or creates calendar events. Refreshing the article clears the practice drafts and demo Sent folder. The portfolio still remembers the reader’s theme preference.
 
@@ -555,7 +576,7 @@ Check the card and chatbot links, the shared theme preference, narrow screens, c
 
 ## Project theme switch
 
-[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 18 detail pages, including the archived TB classifier and five other pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
+[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 19 detail pages, including the archived TB classifier and five other pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
 
 The homepage button and project switches use the same `applyTheme()` function. A checked project switch means dark mode is active. The homepage retains its previous icon and button behavior. The `theme` preference is shared by pages on the same origin. The script restores it on load and browser history restoration, listens for changes in other tabs and allows a local choice if browser storage is unavailable.
 

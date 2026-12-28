@@ -100,6 +100,7 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - `ucla-temporal.png`
    - `project4lonely-update.png`
    - `llm-time-series.png`
+   - `context-budget-guide.png`
    - `unhack.png`
    - `nutriquest.png`
    - `talk-mail.png`
@@ -113,6 +114,7 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - Temporal Prediction of UCLA Loneliness Scores Using Machine Learning and Behavioral Feature Engineering
    - Project4Lonely_Update
    - LLM Time Series Benchmark
+   - Context Budget Guide
    - TimeLess (Unhhackathon)
    - NutriQuest
    - Mail_Hack / Talk Mail
@@ -137,6 +139,7 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - `ucla-temporal.html`
    - `project4lonely-update.html`
    - `llm-time-series.html`
+   - `context-budget-guide.html`
    - `unhack.html`
    - `nutriquest.html`
    - `talk-mail.html`
@@ -240,9 +243,18 @@ The ninth project uses [llm-time-series.html](projects/llm-time-series.html), [l
 4. Use [project-article.css](projects/project-article.css) for the shared study controls, table layout and article themes. Keep time-series charts and prompt styling in the page stylesheet.
 5. Update the card in [index.html](index.html) and the `proj-llm-ts` answer in [chatbot.js](chatbot.js) when results change. Distinguish the offline strategies from future pretrained model experiments. Follow the [example checks](DOCUMENTATION.md#llm-time-series-benchmark-article) after editing.
 
+### Editing Context Budget Guide
+
+The [project page](projects/context-budget-guide.html) and tenth homepage card use the same [1920 × 1000 poster](assets/banner/context-budget-guide.png). The artwork includes the headline. Keep the calculator button in the strip below the poster so the image remains readable.
+
+1. If the deployment moves, update the [website](https://context-calculator-webapp.vercel.app/) and [calculator](https://context-calculator-webapp.vercel.app/#tools) links in `index.html`, `projects/context-budget-guide.html`, `chatbot.js` and the documentation. Check all nine section anchors in `#guide-data` against the new deployment. The launch buttons use `.btn--guide` in `style.css`.
+2. Edit the 27 chapters and matching contents links in the HTML. [Page styles](projects/context-budget-guide.css) extend the shared article layout. The optional `data-copy-label` on a code block changes the copy button text for the prompt, template and briefing.
+3. The [article script](projects/context-budget-guide.js) loads its English and JavaScript examples from `#sample-data` and turns `#checks-data` into a checklist. Keep these rows in sync with the estimator, the displayed formulas and the [live implementation](https://github.com/baloog/Context_Calculator_Webapp/blob/main/script.js). Label any proposed features clearly.
+4. Run the [article checks](DOCUMENTATION.md#checking-the-interactive-article) in both themes. Without scripting, all article text, tables, code, diagrams, playbook strategies and external links remain available.
+
 ### Editing the TimeLess article
 
-The tenth project uses [unhack.html](projects/unhack.html), [unhack.css](projects/unhack.css) and [unhack.js](projects/unhack.js). Keep the existing `assets/banner/unhack.png` image, shared article styles and scripts, and the repository URL. The [test notes](DOCUMENTATION.md#timeless-article) list expected values.
+The eleventh project uses [unhack.html](projects/unhack.html), [unhack.css](projects/unhack.css) and [unhack.js](projects/unhack.js). Keep the existing `assets/banner/unhack.png` image, shared article styles and scripts, and the repository URL. The [test notes](DOCUMENTATION.md#timeless-article) list expected values.
 
 1. Update each chapter heading and its link in the contents list together. Keep Dart indentation in the code blocks and escape angle brackets in generic types. The stylesheet sets `--code-language` to Dart.
 2. The session replay reads app names and durations from `.history`. The example starts at 9 AM and spans an hour. If you change it, update the clock labels, totals, start time and default slider position together.
@@ -252,17 +264,17 @@ The tenth project uses [unhack.html](projects/unhack.html), [unhack.css](project
 
 ### Editing NutriQuest
 
-The eleventh card and [project page](projects/nutriquest.html) share the [NutriQuest banner](assets/banner/nutriquest.png). Keep the same filename and 1920 × 1000 dimensions when updating the artwork.
+The twelfth card and [project page](projects/nutriquest.html) share the [NutriQuest banner](assets/banner/nutriquest.png). Keep the same filename and 1920 × 1000 dimensions when updating the artwork.
 
 1. Edit the manuscript in [nutriquest.html](projects/nutriquest.html). Keep chapter IDs in sync with `.story-nav ol`, preserve indentation in the Python blocks and update the MathML and diagrams alongside the prose. Keep the [README link](https://github.com/baloog/npq#readme) under the title. The footer and module table link to the Python files.
 2. Use [nutriquest.css](projects/nutriquest.css) for page-specific styles. The article inherits its palette, navigation, tables, code blocks and theme switch from the common project template. Keep the interactive figures hidden until [nutriquest.js](projects/nutriquest.js) initializes them.
 3. The meal tracker reads `#food-records tbody` in the order food name, calories, protein, carbohydrates, fat and vitamin score. Use plain numbers. Keep `#xp-records`, the sample trio, `foodScore()`, the food artwork and the worked examples consistent. The three additional challenge cards in `penalties` use values from [temp.py](https://github.com/baloog/npq/blob/main/temp.py).
 4. The character controls and SVG artwork share option names. Update both together. The `progress()` function carries excess XP across levels. The round timer uses milliseconds. Keep its duration, reward threshold, points and `roundXP()` consistent with the challenge instructions and the independent score comparison.
-5. Test the [interactive examples](DOCUMENTATION.md#playing-the-browser-examples) on a narrow screen and with the keyboard. The demo profile and snapshot reset on reload. If the project changes, update the tenth card in [index.html](index.html) and the `proj-nutriquest` answer in [chatbot.js](chatbot.js).
+5. Test the [interactive examples](DOCUMENTATION.md#playing-the-browser-examples) on a narrow screen and with the keyboard. The demo profile and snapshot reset on reload. If the project changes, update the NutriQuest card in [index.html](index.html) and the `proj-nutriquest` answer in [chatbot.js](chatbot.js).
 
 ### Editing the Talk Mail article
 
-The twelfth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
+The thirteenth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
 
 1. Keep the 25 chapter links in reading order and match each fragment to its section ID. Edit the text and workflow labels directly in the HTML. The shared diagram rules in `project-article.css` also apply to TimeLess.
 2. The practice inbox reads the paragraphs in `#sarah-body`, `#sarah-task`, `#sarah-reply` and the corresponding `#interview-*` blocks. Edit those original examples to update the inbox. The interactive drafts and demo Sent list last only until the page reloads.

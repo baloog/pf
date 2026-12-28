@@ -34,9 +34,10 @@ No external or fabricated resume data was added beyond the provided specificatio
 - The sixth project opens [Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article). Compare four models, explore validation folds and trace daily ratings. The [article notes](DOCUMENTATION.md#loneliness-prediction-article) distinguish the original classification study from its follow-up experiments.
 - The seventh project opens [Does the Way We Experience Loneliness Matter as Much as How Often We Feel It?](projects/ucla-temporal.html#article). Reorder fictional ratings, inspect all 17 predictors and compare three regression models. The [study notes](DOCUMENTATION.md#temporal-prediction-article) cover example data and interpretation.
 - The ninth project opens [LLM Time Series Benchmark](projects/llm-time-series.html#article). Change a waveform, move a training window, compare recorded experiments and inspect temporal explanations. The [article notes](DOCUMENTATION.md#llm-time-series-benchmark-article) cover the benchmark scope and scores.
-- The tenth project opens [TimeLess](projects/unhack.html#article). Try the 30-minute limit, replay an hour of app usage and explore a 26-hour week. [Editing and testing notes](DOCUMENTATION.md#timeless-article) cover the local voice preview and the prototype’s limits.
-- The eleventh project opens [NutriQuest](projects/nutriquest.html#article), a Python and Pygame article with a [playable example](projects/nutriquest.html#play). A single temporary player connects character customization, meal tracking, a timed challenge and a JSON snapshot. See the [feature notes](DOCUMENTATION.md#nutriquest) and [editing guide](EDIT.md#editing-nutriquest).
-- The twelfth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
+- The tenth project opens [Context Budget Guide](projects/context-budget-guide.html#article). Use **Launch Live Website** to [open the guide](https://context-calculator-webapp.vercel.app/) or jump to the [live calculator](https://context-calculator-webapp.vercel.app/#tools). The [article notes](DOCUMENTATION.md#context-budget-guide) cover the interactive examples.
+- The eleventh project opens [TimeLess](projects/unhack.html#article). Try the 30-minute limit, replay an hour of app usage and explore a 26-hour week. [Editing and testing notes](DOCUMENTATION.md#timeless-article) cover the local voice preview and the prototype’s limits.
+- The twelfth project opens [NutriQuest](projects/nutriquest.html#article), a Python and Pygame article with a [playable example](projects/nutriquest.html#play). A single temporary player connects character customization, meal tracking, a timed challenge and a JSON snapshot. See the [feature notes](DOCUMENTATION.md#nutriquest) and [editing guide](EDIT.md#editing-nutriquest).
+- The thirteenth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
 - Each project has a **Dark mode** switch below the banner on the right. It shares the homepage preference. See [theme behavior](DOCUMENTATION.md#project-theme-switch).
 - Skills: Categorized technical skill cards for languages, frameworks, web development, databases, tools, and concepts.
 - Certifications & Workshops: Included as part of achievement and community-related mentions.
@@ -73,6 +74,7 @@ assets/
     ucla-temporal.png
     project4lonely-update.png
     llm-time-series.png
+    context-budget-guide.png
     unhack.png
     nutriquest.png
     talk-mail.png
@@ -105,6 +107,9 @@ projects/
   llm-time-series.html
   llm-time-series.css
   llm-time-series.js
+  context-budget-guide.html
+  context-budget-guide.css
+  context-budget-guide.js
   unhack.html
   unhack.css
   unhack.js
