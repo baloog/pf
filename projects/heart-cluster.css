@@ -1,0 +1,15 @@
+.hero { padding-top: 14vw; }
+.hero h1 {
+  font-size: clamp(1.85rem, 4vw, 3.5rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.hero__headline span { display: inline-block; }
+.cluster-links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; }
+.cluster-links .research-link { margin: 0; }
+
+@media (max-width: 900px) {
+  /* Keep the title below the full 1920 × 1000 banner on small screens. */
+  .hero { padding-block: calc(100vw * 25 / 48 + 2rem) clamp(4rem, 15vh, 8rem); }
+  .hero-image-layer { background: #0b0010; }
+}

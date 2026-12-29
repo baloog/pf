@@ -95,7 +95,25 @@
       keywords: ['heart disease', 'cardiac', 'heart prediction', 'cleveland dataset', 'heart classifier'],
       answer:
         "I compared two binary classifiers on the Cleveland heart disease dataset and built a local Flask app. Random Forest reached <strong>88.52% accuracy</strong> and XGBoost reached <strong>86.89%</strong> on 61 test records. That’s one correct prediction apart. The tuned model’s 98.36% score included records used during fitting, so it can’t tell us how well the model generalizes. <a href=\"projects/heart-disease.html#article\">Explore the interactive case study &rarr;</a>",
-      related: ['proj-lonely', 'skills'],
+      related: ['proj-icu-survival', 'proj-lonely', 'skills'],
+      verified: true
+    },
+    {
+      id: 'proj-icu-survival',
+      label: 'How did you study survival in the first 24 hours of ICU admission?',
+      keywords: ['icu', 'icu project', 'icu survival', 'icu admission', 'first 24 hours', 'first 24h', '24-hour icu', 'patient survival', 'predicting patient survival', 'icu outcomes', 'icu trajectories', 'icu mortality', 'mimic-iii icu', 'heart vital signs', 'cardiac vital signs', 'cardiac deterioration', 'cardiac icu', 'patient phenotypes', 'mimic-iii', 'mimic iii', 'mimic_heart_disease_24hour_analysis', 'k-means', 'k means', 'kmeans', 'mortality'],
+      answer:
+        "I studied the first 24 hours of 61,532 MIMIC-III ICU stays. I used K-Means to group similar stays and a separate rule to label changes in four vital signs. Hospital mortality was 13.65% in the group labeled “improved” and 9.95% in the group labeled “deteriorated.” These labels describe early trends and cannot predict individual survival. <a href=\"projects/icu-survival.html#article\">Read the analysis &rarr;</a> or <a href=\"projects/icu-survival.html#score-lab\">try the scoring rule &rarr;</a>. See the <a href=\"https://github.com/baloog/Mimic_heart_disease_24hour_analysis#readme\">technical documentation</a>.",
+      related: ['proj-heart-cluster', 'proj-heart', 'proj-pneumonia'],
+      verified: true
+    },
+    {
+      id: 'proj-heart-cluster',
+      label: 'What did heart disease clustering reveal when you hid the diagnosis?',
+      keywords: ['heart_cluster', 'heart cluster', 'heart disease cluster', 'heart disease groups', 'patient clustering', 'patient groups', 'hidden patient groups', 'hidden patterns in heart disease', 'hide the diagnosis', 'hid the diagnosis', 'heart disease prevalence', '13 clustering experiments', '297 patient', '47.6 percentage points', 'gaussian mixture', 'hierarchical clustering', 'dbscan'],
+      answer:
+        "I ran 13 clustering experiments on 297 patient records without using the diagnoses to form the groups. When I compared the diagnoses afterward, heart disease prevalence differed by <strong>47.6 percentage points</strong> between clusters. I also tested whether cluster membership helped predict heart disease. <a href=\"projects/heart-cluster.html#article\">View the project &rarr;</a> or <a href=\"https://github.com/baloog/heart_cluster#readme\">read the technical documentation &rarr;</a>",
+      related: ['proj-heart', 'proj-icu-survival'],
       verified: true
     },
     {
@@ -104,7 +122,7 @@
       keywords: ['loneliness', 'loneliness project', 'loneliness prediction', 'loneliness_prediction', 'loneliness model', 'project4lonely', 'ucla loneliness', 'oura ring'],
       answer:
         "Vignesh combined AWARE smartphone events and Oura Ring measurements from 33 participants to classify self-reported UCLA loneliness scores below 54 or at least 54. That cutoff was specific to the experiment. XGBoost led four models with <strong>79.52% mean accuracy and 0.8556 ROC-AUC</strong> in stratified five-fold cross-validation. <a href=\"projects/project4lonely.html#article\">Read the article &rarr;</a> or <a href=\"projects/project4lonely.html#model-lab\">compare all four models &rarr;</a>",
-      related: ['proj-ucla-temporal', 'proj-lonely-mt', 'proj-heart'],
+      related: ['proj-ucla-temporal', 'proj-heart'],
       verified: true
     },
     {
@@ -113,17 +131,8 @@
       keywords: ['temporal loneliness project', 'temporal prediction of ucla', 'temporal ucla', 'daily experiences of loneliness', 'daily loneliness', 'daily loneliness prediction', 'long-term loneliness', 'loneliness_ucla_temporal', 'ucla temporal', 'temporal loneliness', 'temporal prediction', 'temporal regression', 'loneliness regression', 'ucla score', 'ucla loneliness score', 'ucla loneliness scores', 'daily ema', 'ema observations', 'ema ratings', 'behavioral feature engineering', 'missingness mask', '18.48%'],
       answer:
         "I compared three XGBoost models using 856 daily observations from 38 participants. With 17 behavioral features, mean absolute error fell from 5.06 to 4.12 UCLA points. Errors were smaller for 25 of 38 participants, though the model explained only 8.09% of the variation in scores. <a href=\"projects/ucla-temporal.html#article\">Read the study &rarr;</a> or <a href=\"projects/ucla-temporal.html#model-lab\">compare the models &rarr;</a>",
-      related: ['proj-lonely', 'proj-lonely-mt'],
+      related: ['proj-lonely'],
       verified: true
-    },
-    {
-      id: 'proj-lonely-mt',
-      label: 'Multi-task mental health model — how, and what accuracy?',
-      keywords: ['multi-task', 'multi task', 'multitask', 'multi-task learning', 'multi task learning', 'multitask learning', 'project4lonely-update', 'mental health model', 'shap'],
-      answer:
-        "Extends the loneliness model to a multi-task setup, predicting several related mental-health outcomes at once instead of one target in isolation, with SHAP for per-feature explainability. Sharing signal across related targets improved the weaker secondary outcomes by roughly 4–6 points over single-target baselines. <a href=\"projects/project4lonely-update.html\">Full project page &rarr;</a>",
-      related: ['proj-lonely', 'proj-heart'],
-      verified: false
     },
     {
       id: 'proj-llm-ts',
@@ -175,7 +184,7 @@
       label: 'What projects have you built?',
       keywords: ['project', 'projects', 'built', 'portfolio', 'work'],
       answer:
-        "I’ve built thirteen featured projects. Eight focus on healthcare ML, covering chest X-ray classification, thoracic disease progression, unified thoracic benchmarking, pneumonia progression, heart disease prediction, loneliness classification, UCLA score prediction from daily ratings, and multi-task mental health modeling. The others include an LLM time-series benchmark, Context Budget Guide for estimating tokens and optimizing prompts, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
+        "I’ve built fourteen featured projects. Nine focus on healthcare ML, covering chest X-ray classification, thoracic disease progression, unified thoracic benchmarking, pneumonia progression, heart disease prediction, ICU survival analysis, heart disease clustering, loneliness classification, and UCLA score prediction from daily ratings. The others include an LLM time-series benchmark, Context Budget Guide for estimating tokens and optimizing prompts, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
       related: ['proj-chestxray', 'proj-lonely', 'skills'],
       verified: true
     },

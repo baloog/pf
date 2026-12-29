@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What Can the First 24 Hours in the ICU Tell Us About Patient Outcomes? | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="How seven vital signs from 61,532 MIMIC-III ICU stays produced three clusters and a surprising result when I compared first-day trajectories with hospital mortality." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="icu-survival.css" />
+    <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="icu-survival.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#project-main">Skip to project content</a>
+    <main id="project-main">
+      <section class="hero icu-hero">
+        <div class="hero-image-layer" aria-hidden="true">
+          <img class="hero-image" src="../assets/banner/icu-survival.png" alt="ICU survival analysis banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <div class="image-placeholder" aria-hidden="true">Project banner unavailable</div>
+        </div>
+        <div class="hero__content">
+          <p class="eyebrow">Project Detail</p>
+          <h1 class="hero__title">Predicting Patient Survival Through Heart Vital Signs in the First 24 Hours of ICU Admission</h1>
+          <p class="hero__headline">MIMIC-III • 61,532 ICU stays • Retrospective exploratory analysis</p>
+        </div>
+      </section>
+      <article class="section section--soft study-article icu-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Healthcare ML / Unsupervised Learning</span>
+          <h2 id="article-title">What Can the First 24 Hours in the ICU Tell Us About Patient Outcomes?</h2>
+          <nav class="icu-links" aria-label="Project links">
+            <a class="research-link" href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis">GitHub Repository</a>
+            <a class="research-link" href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis#readme">Technical Documentation</a>
+            <a class="research-link" href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/tree/main/outputs/figures">Research Visualizations</a>
+          </nav>
+          <p class="story-deck">Analyzing 61,532 intensive care stays using machine learning, physiological time-series analysis, and unsupervised clustering to investigate patient deterioration, recovery patterns, and hospital mortality.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#overview">The question</a></li>
+                <li><a href="#problem">Research objectives</a></li>
+                <li><a href="#mimic">MIMIC-III</a></li>
+                <li><a href="#records">Linking records</a></li>
+                <li><a href="#pipeline">Research pipeline</a></li>
+                <li><a href="#cohort">ICU cohort</a></li>
+                <li><a href="#window">First 24 hours</a></li>
+                <li><a href="#chunks">One million rows at a time</a></li>
+                <li><a href="#vitals">Seven vital signs</a></li>
+                <li><a href="#features">Feature engineering</a></li>
+                <li><a href="#averages">Opposite trends</a></li>
+                <li><a href="#trends">Calculating slopes</a></li>
+                <li><a href="#missing">Missing observations</a></li>
+                <li><a href="#preparation">Preprocessing</a></li>
+                <li><a href="#kmeans">K-Means</a></li>
+                <li><a href="#selecting-k">Choosing K</a></li>
+                <li><a href="#groups">Three clusters</a></li>
+                <li><a href="#cluster-mortality">Mortality by cluster</a></li>
+                <li><a href="#directions">Trend directions</a></li>
+                <li><a href="#scoring">Scoring the trends</a></li>
+                <li><a href="#distribution">Trajectory counts</a></li>
+                <li><a href="#mortality">Mortality by trajectory</a></li>
+                <li><a href="#interpretation">Interpreting the result</a></li>
+                <li><a href="#drivers">Unfavorable trends</a></li>
+                <li><a href="#regression">Logistic regression</a></li>
+                <li><a href="#circularity">Circular labels</a></li>
+                <li><a href="#combined">Clusters and trajectories</a></li>
+                <li><a href="#individual">Four-hour intervals</a></li>
+                <li><a href="#reproduction">Python source files</a></li>
+                <li><a href="#future">Next experiments</a></li>
+                <li><a href="#lessons">Lessons learned</a></li>
+                <li><a href="#conclusion">Conclusion</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+                <li><a href="#resources">Research resources</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+          <div class="story-copy">
+            <div id="overview">
+              <h3>Why I Started Investigating the First 24 Hours</h3>
+              <p>Imagine two patients admitted to an intensive care unit with similar heart rates, blood pressure readings, respiratory rates, and oxygen saturation levels.</p>
+              <p>During the following 24 hours, one patient's physiological measurements gradually stabilize. The other experiences increasingly elevated heart and respiratory rates alongside declining blood pressure and oxygen saturation.</p>
+              <p>Although their initial measurements appeared similar, their physiological trajectories have developed differently.</p>
+              <p>This distinction is what interested me about working with longitudinal intensive care data.</p>
+              <p>A single measurement provides information about a patient's condition at a particular moment. A sequence of measurements provides an opportunity to investigate how that condition changes over time.</p>
+              <p>I wanted to understand whether machine learning could identify meaningful patterns within these changes and whether those patterns were associated with differences in hospital outcomes.</p>
+              <p>This led me to investigate several research questions.</p>
+              <ul>
+                <li>Can patients be grouped according to similarities in their physiological measurements?</li>
+                <li>Can the direction of change in vital signs help characterize patient trajectories?</li>
+                <li>Do different physiological groups experience different hospital mortality rates?</li>
+                <li>Which measurements contribute most strongly to the identification of deterioration?</li>
+                <li>How reliably can a computational definition of improvement describe broader patient outcomes?</li>
+              </ul>
+              <p>To investigate these questions, I developed an end-to-end clinical data analysis pipeline using the MIMIC-III critical care database.</p>
+              <p>The pipeline processed 61,532 ICU stays, extracted physiological measurements from the first 24 hours, engineered statistical and temporal features, performed unsupervised clustering, and examined the relationship between physiological trajectories and hospital mortality.</p>
+              <p>One of the most interesting findings emerged when I compared mortality rates across the trajectory categories.</p>
+              <p>The group classified as improved had a recorded hospital mortality rate of 13.65%, while the group classified as deteriorated had a mortality rate of 9.95%.</p>
+              <p>Understanding this unexpected result became one of the most important parts of evaluating the entire project.</p>
+              <figure class="study-demo icu-lab" id="outcomes-lab" hidden>
+                <figcaption>Which group had the highest hospital mortality?</figcaption>
+                <div class="study-options" id="compare-by" role="group" aria-label="Group stays by"><button type="button">Trajectory</button><button type="button">Cluster</button></div>
+                <div class="study-bars" id="outcome-bars"></div>
+                <p class="study-note">Bars start at zero and use the same 0–15% scale. Counts refer to ICU stays. A hospital admission can include several stays.</p>
+                <p class="study-result" role="status" id="outcome-result"></p>
+                <nav class="study-links" aria-label="Explore the findings"><a href="#score-lab">Try the scoring rule</a><a href="#interpretation">Why the result needs care</a></nav>
+              </figure>
+            </div>
+
+            <section id="problem">
+              <h3>Understanding the Research Problem</h3>
+              <p>My earlier healthcare machine learning projects primarily involved supervised learning, where a model learned to predict an existing target from a collection of input features.</p>
+              <p>For this project, I wanted to explore a different approach.</p>
+              <p>Before attempting to predict an outcome, I wanted to understand the structure of the underlying physiological data.</p>
+              <p>This involved investigating whether similar patterns emerged naturally among ICU stays and whether the relationships between those patterns and observed outcomes could provide useful research insights.</p>
+              <p>I divided the investigation into three principal components.</p>
+              <div class="story-table text-table study-terms" id="methods-data">
+                <table aria-label="Research objective and Computational method">
+                  <thead>
+                    <tr><th scope="col">Research objective</th><th scope="col">Computational method</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Discover groups with similar physiological characteristics</th><td>Unsupervised learning</td></tr>
+                    <tr><th scope="row">Identify the direction of physiological change</th><td>Temporal feature engineering and rule-based classification</td></tr>
+                    <tr><th scope="row">Examine relationships with hospital outcomes</th><td>Statistical analysis and mortality comparisons</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I also developed a separate diagnosis-labeling component to identify admissions associated with cardiovascular and circulatory disorders.</p>
+              <p class="study-aside">The primary clustering and trajectory analysis operated on the broader ICU cohort. Consequently, the results presented here describe the overall analyzed ICU population.</p>
+            </section>
+
+            <section id="mimic">
+              <h3>Working With the MIMIC-III Critical Care Database</h3>
+              <p>For this research, I used the Medical Information Mart for Intensive Care III, commonly known as MIMIC-III.</p>
+              <p>MIMIC-III contains de-identified clinical information collected from intensive care patients at Beth Israel Deaconess Medical Center. It includes physiological observations, hospital admissions, diagnostic information, laboratory measurements, and patient outcomes. <a class="story-ref" href="https://physionet.org/content/mimiciii/1.4/">physionet.org</a></p>
+              <p>The dataset provided an opportunity to investigate healthcare data at a considerably larger scale than conventional tabular machine learning datasets.</p>
+              <p>However, the clinical information was distributed across multiple relational tables.</p>
+              <p>Before conducting any machine learning experiments, I needed to establish how those tables related to one another.</p>
+            </section>
+
+            <section id="records">
+              <h3>Understanding the Dataset Structure</h3>
+              <div class="story-table text-table study-terms" id="tables-data">
+                <table aria-label="MIMIC-III table and Information used in the project">
+                  <thead>
+                    <tr><th scope="col">MIMIC-III table</th><th scope="col">Information used in the project</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>ICUSTAYS.csv</code></th><td>ICU admission and discharge information</td></tr>
+                    <tr><th scope="row"><code>CHARTEVENTS.csv</code></th><td>Timestamped physiological measurements</td></tr>
+                    <tr><th scope="row"><code>ADMISSIONS.csv</code></th><td>Hospital admission information and mortality outcomes</td></tr>
+                    <tr><th scope="row"><code>DIAGNOSES_ICD.csv</code></th><td>ICD-9 diagnostic codes</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Three identifiers played an important role throughout the pipeline.</p>
+              <div class="story-table text-table study-terms" id="identifiers-data">
+                <table aria-label="Identifier and Meaning">
+                  <thead>
+                    <tr><th scope="col">Identifier</th><th scope="col">Meaning</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>SUBJECT_ID</code></th><td>Unique individual</td></tr>
+                    <tr><th scope="row"><code>HADM_ID</code></th><td>Hospital admission</td></tr>
+                    <tr><th scope="row"><code>ICUSTAY_ID</code></th><td>Individual intensive care stay</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Understanding the distinction between these identifiers was essential.</p>
+              <p>A single individual could have multiple hospital admissions. A hospital admission could also contain multiple intensive care stays.</p>
+              <p>I selected the ICU stay as the primary analytical unit because each stay has its own admission time and physiological observation window.</p>
+              <figure class="story-flow">
+                <figcaption>Clinical data relationships</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Individual · SUBJECT_ID</div>
+                  <div class="path-node">Hospital admission · HADM_ID</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">ICD-9 diagnoses</div></div>
+                    <div><div class="path-node">ICU stay · ICUSTAY_ID</div><div class="path-node">Heart rate, blood pressure, respiratory observations and temperature</div><div class="path-node">First 24-hour feature matrix</div></div>
+                    <div><div class="path-node">Hospital mortality outcome</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This relational structure allowed me to associate physiological measurements with the appropriate ICU stay and subsequently connect the resulting features to hospital-level outcomes.</p>
+            </section>
+
+            <section id="pipeline">
+              <h3>Designing the End-to-End Research Pipeline</h3>
+              <p>I structured the implementation as a series of independently executable Python modules.</p>
+              <p>Each stage generated intermediate artifacts that could be reused by subsequent analyses.</p>
+              <p>This was particularly useful when experimenting with different clustering configurations because extracting physiological measurements from the raw clinical data was computationally expensive.</p>
+              <figure class="story-flow">
+                <figcaption>From chart events to hospital outcomes</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">MIMIC-III ICU cohort</div>
+                  <div class="path-node">First 24 hours · Extract vital signs in batches</div>
+                  <div class="path-node">Clean measurements and convert units</div>
+                  <div class="path-node">Statistical and temporal features</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Check missingness and standardize inputs</div><div class="path-node">K-Means clustering</div><div class="path-node">Compare cluster profiles</div></div>
+                    <div><div class="path-node">Score four trends</div><div class="path-node">Assign trajectory labels</div><div class="path-node">Analyze deterioration features</div></div>
+                  </div>
+                  <div class="path-node">Link stays to hospital outcomes</div>
+                  <div class="path-node">Compare mortality and visualize results</div>
+                </div>
+              </figure>
+              <p>The complete pipeline involved five major research stages.</p>
+              <div class="story-table text-table study-terms" id="stages-data">
+                <table aria-label="Stage and Primary objective">
+                  <thead>
+                    <tr><th scope="col">Stage</th><th scope="col">Primary objective</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Cohort construction</th><td>Establish the ICU observation population</td></tr>
+                    <tr><th scope="row">Feature engineering</th><td>Transform irregular clinical observations into numerical features</td></tr>
+                    <tr><th scope="row">Unsupervised learning</th><td>Discover physiological clusters</td></tr>
+                    <tr><th scope="row">Trajectory analysis</th><td>Characterize the direction of physiological change</td></tr>
+                    <tr><th scope="row">Outcome analysis</th><td>Examine mortality and feature associations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="cohort">
+              <h3>Constructing the ICU Cohort</h3>
+              <p>I began by extracting ICU admission records from <code>ICUSTAYS.csv</code>.</p>
+              <p>The initial cohort included the identifiers and timestamps necessary to define each observation window.</p>
+              <div class="story-code"><pre><code>icu = pd.read_csv(
+    RAW_DATA_DIR / "ICUSTAYS.csv",
+    usecols=[
+        "ICUSTAY_ID",
+        "SUBJECT_ID",
+        "HADM_ID",
+        "INTIME",
+        "OUTTIME"
+    ]
+)</code></pre></div>
+              <p>I converted admission and discharge timestamps into datetime objects and removed records without valid ICU admission times.</p>
+              <p>The resulting analysis contained 61,532 ICU stays.</p>
+            </section>
+
+            <section id="window">
+              <h3>Defining the Observation Window</h3>
+              <p>For every eligible ICU stay, I calculated an observation endpoint exactly 24 hours after admission.</p>
+              <div class="story-code"><pre><code>cohort["window_end"] = (
+    cohort["INTIME"]
+    + pd.Timedelta(hours=24)
+)</code></pre></div>
+              <p>Mathematically, the observation window for ICU stay <var>i</var> was defined as</p>
+              <div class="story-equation"><math display="block" aria-label="The observation window starts at admission and ends 24 hours later."><msub><mi>W</mi><mi>i</mi></msub><mo>=</mo><mo>[</mo><msub><mi>T</mi><mi>i</mi></msub><mo>,</mo><msub><mi>T</mi><mi>i</mi></msub><mo>+</mo><mn>24</mn><mi>h</mi><mo>]</mo></math></div>
+              <p>where <var>T<sub>i</sub></var> represents the ICU admission time.</p>
+              <p>Only measurements satisfying the following condition were considered during feature extraction.</p>
+              <div class="story-equation"><math display="block" aria-label="Include measurement times from admission to hour 24, including both endpoints."><msub><mi>T</mi><mi>i</mi></msub><mo>≤</mo><msub><mi>t</mi><mi>measurement</mi></msub><mo>≤</mo><msub><mi>T</mi><mi>i</mi></msub><mo>+</mo><mn>24</mn><mi>h</mi></math></div>
+              <p>This provided a consistent maximum observation horizon across the cohort.</p>
+              <p class="study-aside">An important characteristic of the implementation is that shorter ICU stays were retained. Consequently, some stays contributed fewer than 24 hours of available physiological observations.</p>
+              <p>I also developed a cohort analysis script to examine ICU duration distributions, cumulative distributions, and the effects of different minimum observation thresholds.</p>
+              <h4>Cohort analysis artifacts</h4>
+              <ul>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/icu_stay_duration_distribution_24h.png">ICU stay duration distribution</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/icu_stay_cdf_24h.png">ICU duration cumulative distribution</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/icu_stay_threshold_comparison_24h.png">Observation threshold comparison</a></li>
+              </ul>
+              <figure class="study-demo figure-set" id="cohort-figures">
+                <figcaption>How long did ICU stays last?</figcaption>
+                <div class="study-options" role="group" aria-label="How long did ICU stays last?" hidden>
+                  <button type="button" aria-controls="plot-35">24-hour threshold</button>
+                  <button type="button" aria-controls="plot-33">Duration</button>
+                  <button type="button" aria-controls="plot-32">Cumulative distribution</button>
+                </div>
+                <a id="plot-35" class="figure-link" href="../assets/images/icu/icu_stay_threshold_comparison_24h.png">
+                  <img src="../assets/images/icu/icu_stay_threshold_comparison_24h.png" alt="Number of stays shorter than 24 hours compared with those lasting 24 hours or more" width="600" height="400" loading="lazy" />
+                  <span>Open 24-hour threshold figure at full size ↗</span>
+                </a>
+                <a id="plot-33" class="figure-link" href="../assets/images/icu/icu_stay_duration_distribution_24h.png">
+                  <img src="../assets/images/icu/icu_stay_duration_distribution_24h.png" alt="Distribution of ICU stay durations in the cohort" width="800" height="500" loading="lazy" />
+                  <span>Open duration figure at full size ↗</span>
+                </a>
+                <a id="plot-32" class="figure-link" href="../assets/images/icu/icu_stay_cdf_24h.png">
+                  <img src="../assets/images/icu/icu_stay_cdf_24h.png" alt="Cumulative share of ICU stays by duration" width="800" height="500" loading="lazy" />
+                  <span>Open cumulative distribution figure at full size ↗</span>
+                </a>
+              </figure>
+              <p>These visualizations support investigation of how observation availability might influence subsequent modeling.</p>
+            </section>
+
+            <section id="chunks">
+              <h3>The Data Engineering Challenge</h3>
+              <p>One of the most technically demanding aspects of this project involved processing the <code>CHARTEVENTS</code> table.</p>
+              <p>Unlike a conventional machine learning dataset containing one row per observation subject, clinical chart events are recorded as individual measurements.</p>
+              <p>A single ICU stay can contain numerous heart rate, respiratory rate, oxygen saturation, blood pressure, and temperature observations.</p>
+              <p>These measurements may occur at irregular intervals and use different identifiers depending on how they were recorded.</p>
+              <p>Loading the complete chart events dataset into memory was an inefficient approach for the analysis I wanted to perform.</p>
+              <p>I implemented a chunk-based processing strategy using Pandas.</p>
+              <h4>Processing One Million Records at a Time</h4>
+              <p>The feature extraction script reads the chart events in batches of one million rows.</p>
+              <p>A simplified representation of the implementation is shown below.</p>
+              <div class="story-code"><pre><code>reader = pd.read_csv(
+    RAW_DATA_DIR / "CHARTEVENTS.csv",
+    usecols=[
+        "ICUSTAY_ID",
+        "ITEMID",
+        "CHARTTIME",
+        "VALUENUM"
+    ],
+    chunksize=1_000_000
+)
+
+for chunk in reader:
+    chunk = chunk[
+        chunk["ICUSTAY_ID"].isin(icu_set)
+    ]
+
+    chunk = chunk[
+        chunk["ITEMID"].isin(itemids)
+    ]
+
+    chunk = chunk.dropna(
+        subset=["VALUENUM"]
+    )</code></pre></div>
+              <p>For every chunk, I retained the required ICU stays and clinical measurement identifiers, removed unusable numerical observations, converted timestamps, and applied the observation-window filters.</p>
+              <p>I then computed intermediate statistical summaries.</p>
+              <figure class="story-flow">
+                <figcaption>Processing CHARTEVENTS.csv</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Read one million rows</div>
+                  <div class="path-node">Filter ICU stay IDs and vital sign ITEMIDs</div>
+                  <div class="path-node">Check times and values against the 24-hour window</div>
+                  <div class="path-node">Calculate and store partial statistics</div>
+                  <div class="path-node">Are there more rows?</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Yes · Read the next batch</div></div>
+                    <div><div class="path-node">No · Combine the partial statistics</div><div class="path-node">ICU feature matrix</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This approach reduced the need to retain the complete raw measurement table in memory.</p>
+              <p>The ability to calculate statistical features incrementally became particularly valuable when implementing temporal trends.</p>
+            </section>
+
+            <section id="vitals">
+              <h3>Selecting the Physiological Measurements</h3>
+              <p>I focused on seven physiological variables that could describe cardiovascular, respiratory, and temperature-related characteristics.</p>
+              <div class="story-table compact-table results-table words" id="signals-data">
+                <table aria-label="Physiological variable and Feature prefix and Measurement unit">
+                  <thead>
+                    <tr><th scope="col">Physiological variable</th><th scope="col">Feature prefix</th><th scope="col">Measurement unit</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Heart rate</th><td data-heading="Feature prefix"><code>heart_rate</code></td><td data-heading="Measurement unit">Beats per minute</td></tr>
+                    <tr><th scope="row">Respiratory rate</th><td data-heading="Feature prefix"><code>respiratory_rate</code></td><td data-heading="Measurement unit">Breaths per minute</td></tr>
+                    <tr><th scope="row">Oxygen saturation</th><td data-heading="Feature prefix"><code>spo2</code></td><td data-heading="Measurement unit">Percentage</td></tr>
+                    <tr><th scope="row">Systolic blood pressure</th><td data-heading="Feature prefix"><code>systolic_bp</code></td><td data-heading="Measurement unit">mmHg</td></tr>
+                    <tr><th scope="row">Diastolic blood pressure</th><td data-heading="Feature prefix"><code>diastolic_bp</code></td><td data-heading="Measurement unit">mmHg</td></tr>
+                    <tr><th scope="row">Mean blood pressure</th><td data-heading="Feature prefix"><code>mean_bp</code></td><td data-heading="Measurement unit">mmHg</td></tr>
+                    <tr><th scope="row">Body temperature</th><td data-heading="Feature prefix"><code>temperature_c</code></td><td data-heading="Measurement unit">Degrees Celsius</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The raw MIMIC-III chart events use numerical <code>ITEMID</code> values to distinguish clinical observations.</p>
+              <p>Several identifiers can correspond to the same physiological variable.</p>
+              <p>For example, the implementation associates the following identifiers with heart rate and respiratory rate.</p>
+              <div class="story-code"><pre><code>ITEMID_MAP = {
+    211: "heart_rate",
+    220045: "heart_rate",
+
+    618: "respiratory_rate",
+    615: "respiratory_rate",
+    220210: "respiratory_rate",
+    224690: "respiratory_rate",
+
+    646: "spo2",
+    220277: "spo2"
+}</code></pre></div>
+              <p>Mapping these identifiers into consistent variable names allowed measurements from different recording systems to contribute to a unified feature representation.</p>
+              <h4>Standardizing Temperature Measurements</h4>
+              <p>Temperature observations appeared in both Fahrenheit and Celsius.</p>
+              <p>I converted Fahrenheit measurements into Celsius before aggregation.</p>
+              <div class="story-equation"><math display="block" aria-label="Celsius equals Fahrenheit minus 32, multiplied by five ninths."><msub><mi>T</mi><mi>C</mi></msub><mo>=</mo><mo>(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>−</mo><mn>32</mn><mo>)</mo><mo>×</mo><mfrac><mrow><mn>5</mn></mrow><mrow><mn>9</mn></mrow></mfrac></math></div>
+              <div class="story-code"><pre><code>is_temp_f = chunk["var"].eq("temperature_f")
+
+chunk.loc[is_temp_f, "VALUENUM"] = (
+    chunk.loc[is_temp_f, "VALUENUM"] - 32
+) * (5.0 / 9.0)
+
+chunk.loc[is_temp_f, "var"] = "temperature_c"</code></pre></div>
+              <p>Without this conversion, numerical summaries could combine incompatible measurement units and introduce artificial differences between ICU stays.</p>
+            </section>
+
+            <section id="features">
+              <h3>Engineering Features From Irregular Time-Series Data</h3>
+              <p>Once the relevant observations had been extracted, I needed to transform irregular physiological measurements into a representation suitable for machine learning.</p>
+              <p>For every physiological variable, I calculated six characteristics.</p>
+              <div class="story-table text-table study-terms" id="features-data">
+                <table aria-label="Feature and Information captured">
+                  <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Information captured</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Mean</th><td>Average recorded measurement</td></tr>
+                    <tr><th scope="row">Minimum</th><td>Lowest recorded measurement</td></tr>
+                    <tr><th scope="row">Maximum</th><td>Highest recorded measurement</td></tr>
+                    <tr><th scope="row">Trend</th><td>Direction and magnitude of change over time</td></tr>
+                    <tr><th scope="row">Count</th><td>Number of available measurements</td></tr>
+                    <tr><th scope="row">Missing indicator</th><td>Whether the variable had no available observations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>With seven physiological variables and six characteristics for each variable, the feature engineering process produced up to 42 derived feature columns.</p>
+              <div class="story-equation"><math display="block" aria-label="Seven variables times six features gives 42 columns."><mn>7</mn><mo>×</mo><mn>6</mn><mo>=</mo><mn>42</mn></math></div>
+              <p>The seven missingness indicators were excluded from the clustering input, leaving 35 potential numerical clustering features.</p>
+              <figure class="story-flow">
+                <figcaption>Feature engineering architecture</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Group observations by ICU stay and vital sign</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">Summary statistics</div><div class="path-node">Mean, minimum and maximum</div></div>
+                    <div><div class="path-node">Change over time</div><div class="path-node">Linear trend</div></div>
+                    <div><div class="path-node">Availability</div><div class="path-node">Count and missing indicator</div></div>
+                  </div>
+                  <div class="path-node">42 derived columns</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">Missingness analysis</div></div>
+                    <div><div class="path-node">Clustering inputs</div></div>
+                    <div><div class="path-node">Trajectory scoring</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The temporal feature was particularly important because it allowed me to preserve information about the direction of physiological change.</p>
+            </section>
+
+            <section id="averages">
+              <h3>Why the Average Alone Was Insufficient</h3>
+              <p>Consider the following hypothetical heart rate measurements.</p>
+              <div class="story-table compact-table results-table" id="trend-data">
+                <table aria-label="Observation time and ICU stay A and ICU stay B">
+                  <thead>
+                    <tr><th scope="col">Observation time</th><th scope="col">ICU stay A</th><th scope="col">ICU stay B</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Hour 0</th><td data-heading="ICU stay A">120</td><td data-heading="ICU stay B">80</td></tr>
+                    <tr><th scope="row">Hour 6</th><td data-heading="ICU stay A">110</td><td data-heading="ICU stay B">90</td></tr>
+                    <tr><th scope="row">Hour 12</th><td data-heading="ICU stay A">100</td><td data-heading="ICU stay B">100</td></tr>
+                    <tr><th scope="row">Hour 18</th><td data-heading="ICU stay A">90</td><td data-heading="ICU stay B">110</td></tr>
+                    <tr><th scope="row">Hour 24</th><td data-heading="ICU stay A">80</td><td data-heading="ICU stay B">120</td></tr>
+                    <tr><th scope="row">Average</th><td data-heading="ICU stay A">100</td><td data-heading="ICU stay B">100</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo icu-lab" id="trend-lab" hidden>
+                <figcaption>Two stays with the same average heart rate</figcaption>
+                <p class="study-note">Move through the five hypothetical readings in the table. The means and slopes use only the observations up to the selected hour.</p>
+                <div class="study-key"><span>Stay A · falling</span><span>Stay B · rising</span></div>
+                <svg id="trend-lines" viewBox="0 0 400 200" role="img" aria-label="Hypothetical heart rates in beats per minute over 24 hours"></svg>
+                <label class="range-label" for="trend-hour">Hours since admission <output id="time-readout" for="trend-hour"></output></label>
+                <input type="range" id="trend-hour" min="0" max="24" step="6" value="24" />
+                <div class="study-stats" id="trend-stats"></div>
+                <p class="study-result" role="status" id="trend-result"></p>
+              </figure>
+              <p>Both sequences have an identical mean heart rate.</p>
+              <p>They also share the same minimum and maximum values.</p>
+              <p>However, their directions of change are completely different.</p>
+              <p>The first sequence decreases across time, while the second increases.</p>
+              <p>I incorporated a linear regression slope into the feature engineering pipeline to distinguish between these patterns.</p>
+            </section>
+
+            <section id="trends">
+              <h3>Calculating Temporal Trends Efficiently</h3>
+              <p>For every vital sign, I calculated the measurement time relative to ICU admission in hours.</p>
+              <div class="story-code"><pre><code>chunk["t_hours"] = (
+    chunk["CHARTTIME"] - chunk["INTIME"]
+).dt.total_seconds() / 3600.0</code></pre></div>
+              <p>I then calculated the linear relationship between measurement time and physiological value.</p>
+              <div class="story-equation"><math display="block" aria-label="The observation equals the intercept plus the hourly slope times time, plus the residual."><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mi>t</mi><mo>+</mo><msub><mi>ϵ</mi><mi>t</mi></msub></math></div>
+              <p>The slope coefficient <var>β<sub>1</sub></var> represents the estimated change in the measurement per hour.</p>
+              <p>A particularly useful mathematical property is that the ordinary least-squares slope can be calculated using aggregated sums.</p>
+              <div class="story-equation"><math display="block" aria-label="The slope equals n times the sum of time times value minus the product of their sums, divided by n times the sum of squared times minus the square of the sum of times."><msub><mi>β</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mo>∑</mo><mi>t</mi><mi>y</mi><mo>−</mo><mo>∑</mo><mi>t</mi><mo>∑</mo><mi>y</mi></mrow><mrow><mi>n</mi><mo>∑</mo><msup><mrow><mi>t</mi></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo>(</mo><mo>∑</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></math></div>
+              <p>This meant that I only needed to retain five quantities for each ICU stay and physiological variable.</p>
+              <ul>
+                <li>Number of observations, <var>n</var>.</li>
+                <li>Sum of timestamps, <var>∑ t</var>.</li>
+                <li>Sum of physiological measurements, <var>∑ y</var>.</li>
+                <li>Sum of squared timestamps, <var>∑ t<sup>2</sup></var>.</li>
+                <li>Sum of timestamp-measurement products, <var>∑ ty</var>.</li>
+              </ul>
+              <p>Each quantity could be accumulated across independently processed chunks.</p>
+              <p>The final slope calculation followed this structure.</p>
+              <div class="story-code"><pre><code>numerator = n * sum_ty - sum_t * sum_y
+
+denominator = n * sum_tt - sum_t**2
+
+slope = np.where(
+    (n &gt;= 2) &amp; (denominator != 0),
+    numerator / denominator,
+    np.nan
+)</code></pre></div>
+              <p>This allowed me to calculate an ordinary least-squares trend across irregularly spaced observations without fitting a separate regression object for every patient-variable combination.</p>
+              <p>From a data engineering perspective, this was one of the most valuable parts of the project.</p>
+              <p>It demonstrated how understanding the underlying mathematics of an algorithm can help reduce computational and memory requirements.</p>
+            </section>
+
+            <section id="missing">
+              <h3>Understanding Missing Clinical Information</h3>
+              <p>Missingness was another important characteristic of the dataset.</p>
+              <p>Different ICU stays contained different combinations of available measurements.</p>
+              <p>Some variables were recorded frequently, while others appeared less consistently.</p>
+              <p>I implemented a missingness analysis pipeline to calculate the number and percentage of missing values across the engineered features.</p>
+              <p>For a feature <var>j</var>, the missing percentage was calculated as</p>
+              <div class="story-equation"><math display="block" aria-label="Divide the number of stays missing feature j by total stays and multiply by 100."><msub><mi>M</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><mtext>Missing values for </mtext><mi>j</mi></mrow><mrow><mtext>Total ICU stays</mtext></mrow></mfrac><mo>×</mo><mn>100</mn></math></div>
+              <p>I also created visualizations to examine whether missing measurements occurred independently or appeared together across particular groups of variables.</p>
+              <h4>Missingness analysis</h4>
+              <ul>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/missing_percentage_by_feature.png">Missing percentage by feature</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/missing_values_by_feature.png">Missing values by feature</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/missingness_heatmap.png">Missingness heatmap</a></li>
+              </ul>
+              <figure class="study-demo figure-set" id="missing-figures">
+                <figcaption>Which observations are missing?</figcaption>
+                <div class="study-options" role="group" aria-label="Which observations are missing?" hidden>
+                  <button type="button" aria-controls="plot-37">Percentage</button>
+                  <button type="button" aria-controls="plot-38">Count</button>
+                  <button type="button" aria-controls="plot-39">Heatmap</button>
+                </div>
+                <a id="plot-37" class="figure-link" href="../assets/images/icu/missing_percentage_by_feature.png">
+                  <img src="../assets/images/icu/missing_percentage_by_feature.png" alt="Percentage of missing values across the engineered ICU features" width="1000" height="700" loading="lazy" />
+                  <span>Open percentage figure at full size ↗</span>
+                </a>
+                <a id="plot-38" class="figure-link" href="../assets/images/icu/missing_values_by_feature.png">
+                  <img src="../assets/images/icu/missing_values_by_feature.png" alt="Number of missing values by engineered feature" width="1000" height="700" loading="lazy" />
+                  <span>Open count figure at full size ↗</span>
+                </a>
+                <a id="plot-39" class="figure-link" href="../assets/images/icu/missingness_heatmap.png">
+                  <img src="../assets/images/icu/missingness_heatmap.png" alt="Heatmap showing how missing values occur together across the feature matrix" width="1200" height="600" loading="lazy" />
+                  <span>Open heatmap figure at full size ↗</span>
+                </a>
+              </figure>
+              <p>One of the challenges of clinical data analysis is determining what a missing observation represents.</p>
+              <p>An unrecorded measurement could reflect differences in monitoring practices, availability of equipment, duration of admission, or the clinical circumstances surrounding the observation.</p>
+              <p>The available data alone cannot establish why a particular measurement is absent.</p>
+              <p>For this reason, I preserved missingness indicators within the processed feature dataset, even though I excluded those explicit indicators from the primary clustering experiment.</p>
+            </section>
+
+            <section id="preparation">
+              <h3>Preparing the Data for Unsupervised Learning</h3>
+              <p>Before applying K-Means clustering, I implemented several preprocessing steps to address differences in measurement scales, missing values, and observations outside the configured physiological ranges.</p>
+              <h4>Physiological Range Filtering</h4>
+              <p>The clustering script defines acceptable numerical ranges for individual physiological variables.</p>
+              <p>Measurements outside those ranges are replaced with missing values before imputation.</p>
+              <p>This filtering applies to the statistical measurement features, while count and trend columns receive separate treatment through the existing preprocessing logic.</p>
+              <p>This approach helps reduce the influence of extreme aggregated measurements on the clustering algorithm.</p>
+              <p class="study-aside">However, it also introduces an important limitation. Since filtering occurs after feature aggregation, extreme raw observations may already have influenced calculated averages or slopes.</p>
+              <p>In a future implementation, I would investigate applying the range validation directly to the original measurements.</p>
+              <h4>Median Imputation</h4>
+              <p>I replaced missing feature values with their corresponding column medians.</p>
+              <div class="story-code"><pre><code>X = X.fillna(
+    X.median(numeric_only=True)
+).fillna(0)</code></pre></div>
+              <p>Median imputation provided a consistent numerical representation for the clustering algorithm.</p>
+              <p>The additional zero fallback handled columns for which a usable median was unavailable.</p>
+              <h4>Feature Standardization</h4>
+              <p>The physiological measurements operated on different numerical scales.</p>
+              <p>For example, heart rate, blood pressure, temperature, and observation counts can have substantially different distributions.</p>
+              <p>Because K-Means uses distance calculations, features with larger numerical scales could dominate the clustering process.</p>
+              <p>I standardized the feature matrix using <code>StandardScaler</code>.</p>
+              <div class="story-equation"><math display="block" aria-label="Subtract the mean and divide by the standard deviation."><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi></mrow></mfrac></math></div>
+              <div class="story-code"><pre><code>scaler = StandardScaler()
+
+X_scaled = scaler.fit_transform(X)</code></pre></div>
+              <p>This transformed each feature according to its corresponding mean and standard deviation, making their numerical scales more comparable.</p>
+            </section>
+
+            <section id="kmeans">
+              <h3>Discovering Physiological Patterns With K-Means</h3>
+              <p>I used K-Means clustering to investigate whether ICU stays could be grouped according to similarities in their physiological features.</p>
+              <p>This is commonly associated with computational phenotyping, where researchers investigate groups of observations that share measurable characteristics.</p>
+              <p>I did not supply hospital mortality outcomes to the clustering algorithm.</p>
+              <p>Instead, I allowed the algorithm to organize the feature space and subsequently investigated how mortality differed across the resulting groups.</p>
+              <h4>Understanding the Clustering Objective</h4>
+              <p>K-Means attempts to minimize the squared distance between observations and their assigned cluster centers.</p>
+              <div class="story-equation"><math display="block" aria-label="Sum the squared distances between each observation and its assigned centroid across all clusters."><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow></munder><msup><mrow><mo>‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>k</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></math></div>
+              <p>Here, <var>C<sub>k</sub></var> represents the observations assigned to cluster <var>k</var>, and <var>μ<sub>k</sub></var> represents its centroid.</p>
+              <figure class="story-flow">
+                <figcaption>Fitting K-Means to the ICU features</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Standardized feature matrix</div>
+                  <div class="path-node">Initialize cluster centers</div>
+                  <div class="path-node">Calculate distances and assign each stay to its nearest center</div>
+                  <div class="path-node">Update the centers</div>
+                  <div class="path-node">Have assignments converged?</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">No · Recalculate distances</div></div>
+                    <div><div class="path-node">Yes · Save final groups</div><div class="path-node">Examine profiles, mortality and trajectory distributions</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>I implemented K-Means with a fixed random state and multiple initialization attempts to support reproducibility.</p>
+              <div class="story-code"><pre><code>kmeans = KMeans(
+    n_clusters=best_k,
+    random_state=42,
+    n_init=10
+)</code></pre></div>
+            </section>
+
+            <section id="selecting-k">
+              <h3>How Many Clusters Should I Use?</h3>
+              <p>Selecting the number of clusters was one of the most interesting decisions in this project.</p>
+              <p>I evaluated candidate cluster counts ranging from two through eight.</p>
+              <p>I examined two complementary measurements.</p>
+              <h4>Inertia</h4>
+              <p>Inertia describes the total squared distance between observations and their assigned centroids.</p>
+              <p>It provides information about how compact the resulting clusters are.</p>
+              <h4>Silhouette Score</h4>
+              <p>The silhouette score evaluates how closely an observation resembles its assigned cluster relative to neighboring clusters.</p>
+              <div class="story-equation"><math display="block" aria-label="The silhouette score is b minus a divided by the larger of a and b."><mi>s</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>b</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>−</mo><mi>a</mi><mo>(</mo><mi>i</mi><mo>)</mo></mrow><mrow><mi>max</mi><mo>(</mo><mi>a</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>,</mo><mi>b</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>)</mo></mrow></mfrac></math></div>
+              <p>Where <var>a(i)</var> represents the average distance to other members of the same cluster and <var>b(i)</var> represents the smallest average distance to an alternative cluster.</p>
+              <p>Scores closer to one indicate stronger geometric separation.</p>
+              <h4>Recorded clustering comparison</h4>
+              <div class="story-table compact-table results-table words" id="k-data">
+                <table aria-label="Number of clusters and Silhouette score and Interpretation">
+                  <thead>
+                    <tr><th scope="col">Number of clusters</th><th scope="col">Silhouette score</th><th scope="col">Interpretation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">K = 2</th><td data-heading="Silhouette score">0.891810</td><td data-heading="Interpretation">Strongest recorded geometric separation</td></tr>
+                    <tr><th scope="row">K = 3</th><td data-heading="Silhouette score">0.176852</td><td data-heading="Interpretation">Considerable overlap between groups</td></tr>
+                    <tr><th scope="row">K = 4–8</th><td data-heading="Silhouette score">Evaluated</td><td data-heading="Interpretation">Additional candidate configurations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The two-cluster solution achieved the highest recorded silhouette score.</p>
+              <p>I also explored a manually selected three-cluster configuration to investigate whether a more granular representation would reveal additional physiological patterns. <a class="story-ref" href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/03_clustering_24h.py">GitHub</a></p>
+              <h4>Experimental visualizations</h4>
+              <ul>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/silhouette_multiK_24h.png">Silhouette score comparison</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/elbow_curve_multiK_24h.png">Elbow curve comparison</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/cluster_visuals/pca_clusters_k3_clipped.png">PCA cluster visualization</a></li>
+              </ul>
+              <figure class="study-demo figure-set" id="selection-figures">
+                <figcaption>Comparing seven candidate cluster counts</figcaption>
+                <div class="study-options" role="group" aria-label="Comparing seven candidate cluster counts" hidden>
+                  <button type="button" aria-controls="plot-51">Silhouette</button>
+                  <button type="button" aria-controls="plot-28">Elbow curve</button>
+                </div>
+                <a id="plot-51" class="figure-link" href="../assets/images/icu/silhouette_multiK_24h.png">
+                  <img src="../assets/images/icu/silhouette_multiK_24h.png" alt="Silhouette scores peak at two clusters and fall sharply at three" width="700" height="400" loading="lazy" />
+                  <span>Open silhouette figure at full size ↗</span>
+                </a>
+                <a id="plot-28" class="figure-link" href="../assets/images/icu/elbow_curve_multiK_24h.png">
+                  <img src="../assets/images/icu/elbow_curve_multiK_24h.png" alt="Inertia plotted against the number of clusters from two to eight" width="700" height="400" loading="lazy" />
+                  <span>Open elbow curve figure at full size ↗</span>
+                </a>
+              </figure>
+              <figure class="study-demo figure-set" id="pca-figures">
+                <figcaption>How the PCA projection changes with K</figcaption>
+                <p class="study-note">Each plot shows the first two principal components. Colors mark assignments within that run. The same color can represent different groups as K changes.</p>
+                <div class="study-options" role="group" aria-label="How the PCA projection changes with K" hidden>
+                  <button type="button" aria-controls="plot-16">K = 2</button>
+                  <button type="button" aria-controls="plot-18">K = 3</button>
+                  <button type="button" aria-controls="plot-19">K = 4</button>
+                  <button type="button" aria-controls="plot-20">K = 5</button>
+                  <button type="button" aria-controls="plot-21">K = 6</button>
+                  <button type="button" aria-controls="plot-22">K = 7</button>
+                  <button type="button" aria-controls="plot-23">K = 8</button>
+                </div>
+                <a id="plot-16" class="figure-link" href="../assets/images/icu/pca_clusters_k2_best_clipped.png">
+                  <img src="../assets/images/icu/pca_clusters_k2_best_clipped.png" alt="First two principal components of the clipped features, colored by assignment to 2 clusters" width="700" height="600" loading="lazy" />
+                  <span>Open K = 2 figure at full size ↗</span>
+                </a>
+                <a id="plot-18" class="figure-link" href="../assets/images/icu/pca_clusters_k3_clipped.png">
+                  <img src="../assets/images/icu/pca_clusters_k3_clipped.png" alt="First two principal components of the clipped features, colored by assignment to 3 clusters" width="700" height="600" loading="lazy" />
+                  <span>Open K = 3 figure at full size ↗</span>
+                </a>
+                <a id="plot-19" class="figure-link" href="../assets/images/icu/pca_clusters_k4_clipped.png">
+                  <img src="../assets/images/icu/pca_clusters_k4_clipped.png" alt="First two principal components of the clipped features, colored by assignment to 4 clusters" width="700" height="600" loading="lazy" />
+                  <span>Open K = 4 figure at full size ↗</span>
+                </a>
+                <a id="plot-20" class="figure-link" href="../assets/images/icu/pca_clusters_k5_clipped.png">
+                  <img src="../assets/images/icu/pca_clusters_k5_clipped.png" alt="First two principal components of the clipped features, colored by assignment to 5 clusters" width="700" height="600" loading="lazy" />
+                  <span>Open K = 5 figure at full size ↗</span>
+                </a>
+                <a id="plot-21" class="figure-link" href="../assets/images/icu/pca_clusters_k6_clipped.png">
+                  <img src="../assets/images/icu/pca_clusters_k6_clipped.png" alt="First two principal components of the clipped features, colored by assignment to 6 clusters" width="700" height="600" loading="lazy" />
+                  <span>Open K = 6 figure at full size ↗</span>
+                </a>
+                <a id="plot-22" class="figure-link" href="../assets/images/icu/pca_clusters_k7_clipped.png">
+                  <img src="../assets/images/icu/pca_clusters_k7_clipped.png" alt="First two principal components of the clipped features, colored by assignment to 7 clusters" width="700" height="600" loading="lazy" />
+                  <span>Open K = 7 figure at full size ↗</span>
+                </a>
+                <a id="plot-23" class="figure-link" href="../assets/images/icu/pca_clusters_k8_clipped.png">
+                  <img src="../assets/images/icu/pca_clusters_k8_clipped.png" alt="First two principal components of the clipped features, colored by assignment to 8 clusters" width="700" height="600" loading="lazy" />
+                  <span>Open K = 8 figure at full size ↗</span>
+                </a>
+              </figure>
+              <p>The considerable difference between the two silhouette scores raised an important question about the structure of the feature matrix.</p>
+              <p>A highly separated cluster could represent a genuinely distinct physiological population. It could also reflect extreme measurements, observation counts, data quality differences, or unusual recording patterns.</p>
+              <p>I therefore interpret the three-cluster configuration as an exploratory analysis requiring further validation.</p>
+            </section>
+
+            <section id="groups">
+              <h3>What the Three-Cluster Model Discovered</h3>
+              <p>The manually selected K=3 configuration divided the 61,532 ICU stays into three substantially different groups.</p>
+              <div class="story-table compact-table results-table" id="size-data">
+                <table aria-label="Cluster and ICU stays and Cohort percentage">
+                  <thead>
+                    <tr><th scope="col">Cluster</th><th scope="col">ICU stays</th><th scope="col">Cohort percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Cluster 0</th><td data-heading="ICU stays">92</td><td data-heading="Cohort percentage">0.15%</td></tr>
+                    <tr><th scope="row">Cluster 1</th><td data-heading="ICU stays">17,415</td><td data-heading="Cohort percentage">28.30%</td></tr>
+                    <tr><th scope="row">Cluster 2</th><td data-heading="ICU stays">44,025</td><td data-heading="Cohort percentage">71.55%</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="ICU stays">61,532</td><td data-heading="Cohort percentage">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The most noticeable characteristic was the extreme imbalance in cluster sizes.</p>
+              <p>Cluster 2 represented more than 70% of the cohort, while Cluster 0 contained only 92 ICU stays.</p>
+              <p>Cluster 2 contained about 479 times as many stays as Cluster 0.</p>
+              <p>This immediately made the smallest cluster an important subject for further investigation.</p>
+              <p>I would want to understand whether its observations shared unusual physiological measurements, unusually high measurement frequencies, or extreme temporal slopes.</p>
+              <p class="study-aside">The current clustering results alone cannot establish that these groups correspond to clinically recognized patient subtypes.</p>
+              <h4>Investigating Cluster Characteristics</h4>
+              <p>I generated several visualizations to examine how individual variables were distributed across the groups.</p>
+              <div class="story-table text-table study-terms" id="profile-data">
+                <table aria-label="Visualization and Research purpose">
+                  <thead>
+                    <tr><th scope="col">Visualization</th><th scope="col">Research purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/boxplot_heart_rate_mean_by_cluster_24h.png">Heart rate comparison</a></th><td>Compare cardiovascular measurements</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/boxplot_mean_bp_mean_by_cluster_24h.png">Mean blood pressure comparison</a></th><td>Investigate blood pressure distributions</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/boxplot_respiratory_rate_mean_by_cluster_24h.png">Respiratory rate comparison</a></th><td>Examine respiratory differences</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/boxplot_spo2_mean_by_cluster_24h.png">Oxygen saturation comparison</a></th><td>Compare oxygenation measurements</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/cluster_signature_heatmap_24h.png">Cluster signature heatmap</a></th><td>Examine multidimensional cluster profiles</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These artifacts provide a foundation for investigating which features distinguish the resulting clusters.</p>
+            </section>
+
+            <section id="cluster-mortality">
+              <h3>Do Different Physiological Clusters Have Different Mortality Rates?</h3>
+              <p>Once I had generated the cluster assignments, I connected them to the hospital admissions table.</p>
+              <p>The <code>HOSPITAL_EXPIRE_FLAG</code> field provided the recorded hospital mortality outcome.</p>
+              <p>I performed the relationship in two stages.</p>
+              <p>First, I linked the cluster assignments to the corresponding ICU stays using <code>ICUSTAY_ID</code>.</p>
+              <p>I then connected those records to hospital admissions using <code>HADM_ID</code>.</p>
+              <div class="story-code"><pre><code>df = (
+    cohort
+    .merge(
+        clusters,
+        on="ICUSTAY_ID",
+        how="inner"
+    )
+    .merge(
+        admissions,
+        on="HADM_ID",
+        how="left"
+    )
+)</code></pre></div>
+              <p>The mortality rate for each group was calculated as</p>
+              <div class="story-equation"><math display="block" aria-label="Sum the hospital mortality flags linked to the cluster and divide by the number of ICU stays, then multiply by 100."><msub><mi>M</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow></munder><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><mo>|</mo><msub><mi>C</mi><mi>k</mi></msub><mo>|</mo></mrow></mfrac><mo>×</mo><mn>100</mn></math></div>
+              <p>where <var>y<sub>i</sub></var> represents the associated hospital mortality indicator.</p>
+              <h4>Hospital mortality by physiological cluster</h4>
+              <div class="story-table compact-table results-table" id="cluster-data">
+                <table aria-label="Cluster and ICU stays and Hospital mortality">
+                  <thead>
+                    <tr><th scope="col">Cluster</th><th scope="col">ICU stays</th><th scope="col">Hospital mortality</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Cluster 0</th><td data-heading="ICU stays">92</td><td data-heading="Hospital mortality">9.78%</td></tr>
+                    <tr><th scope="row">Cluster 1</th><td data-heading="ICU stays">17,415</td><td data-heading="Hospital mortality">8.83%</td></tr>
+                    <tr><th scope="row">Cluster 2</th><td data-heading="ICU stays">44,025</td><td data-heading="Hospital mortality">11.50%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo icu-lab" id="cluster-lab" hidden>
+                <figcaption>Compare two clusters</figcaption>
+                <div class="study-options" id="cluster-pair" role="group" aria-label="Choose clusters to compare"><button type="button">2 vs 1</button><button type="button">2 vs 0</button><button type="button">0 vs 1</button></div>
+                <div class="study-bars" id="cluster-bars"></div>
+                <div class="study-stats" id="cluster-stats"></div>
+                <p class="study-result" role="status" id="cluster-result"></p>
+              </figure>
+              <p>Cluster 2 demonstrated the highest recorded hospital mortality rate.</p>
+              <p>The absolute difference between Clusters 2 and 1 was</p>
+              <div class="story-equation"><math display="block" aria-label="11.50% minus 8.83% equals 2.67 percentage points."><mn>11.50</mn><mo>%</mo><mo>−</mo><mn>8.83</mn><mo>%</mo><mo>=</mo><mn>2.67</mn><mtext> points</mtext></math></div>
+              <p>This represented a difference of 2.67 percentage points.</p>
+              <p>Relative to Cluster 1, the observed mortality rate in Cluster 2 was approximately 30.24% higher.</p>
+              <div class="story-equation"><math display="block" aria-label="Relative to Cluster 1, the difference is approximately 30.24%."><mfrac><mrow><mn>11.50</mn><mo>−</mo><mn>8.83</mn></mrow><mrow><mn>8.83</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>≈</mo><mn>30.24</mn><mo>%</mo></math></div>
+              <p>These results established a descriptive association between cluster membership and hospital outcomes.</p>
+              <p>They do not establish that cluster membership independently predicts mortality.</p>
+              <p>Factors such as age, pre-existing conditions, admission severity, treatment, and repeated ICU admissions could contribute to the observed differences.</p>
+              <p>The smallest cluster also contained relatively few observations, making its mortality estimate particularly sensitive to individual outcomes.</p>
+              <p class="study-links"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/cluster_mortality_bar_24h.png">View the cluster mortality visualization</a></p>
+            </section>
+
+            <section id="directions">
+              <h3>Moving Beyond Clusters to Understand Patient Trajectories</h3>
+              <p>Clustering provided a way to investigate physiological similarity across ICU stays.</p>
+              <p>I also wanted to examine whether measurements were generally moving in different directions throughout the observation period.</p>
+              <p>For this component, I selected four trend features.</p>
+              <div class="story-table text-table study-terms" id="directions-data">
+                <table aria-label="Physiological measurement and Direction treated as favorable by the rule">
+                  <thead>
+                    <tr><th scope="col">Physiological measurement</th><th scope="col">Direction treated as favorable by the rule</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Heart rate</th><td>Decreasing</td></tr>
+                    <tr><th scope="row">Respiratory rate</th><td>Decreasing</td></tr>
+                    <tr><th scope="row">Mean blood pressure</th><td>Increasing</td></tr>
+                    <tr><th scope="row">Oxygen saturation</th><td>Increasing</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These directions formed an experimental scoring heuristic.</p>
+              <p class="study-aside">The interpretation of a physiological change depends on the starting measurement, clinical circumstances, and treatment context. For example, an increasing blood pressure measurement does not universally indicate improvement.</p>
+              <p>The purpose of the scoring system was to investigate how a transparent computational definition of trajectory behaved across a large dataset.</p>
+            </section>
+
+            <section id="scoring">
+              <h3>Developing the Trajectory Scoring Algorithm</h3>
+              <p>I assigned each selected physiological trend a directional weight.</p>
+              <div class="story-code"><pre><code>TREND_DIRECTION = {
+    "heart_rate_trend": -1,
+    "mean_bp_trend": 1,
+    "spo2_trend": 1,
+    "respiratory_rate_trend": -1
+}</code></pre></div>
+              <p>The scoring function evaluated whether the observed trend moved in the configured favorable or unfavorable direction.</p>
+              <div class="story-code"><pre><code>def trend_score(val, direction, eps=1e-3):
+
+    if pd.isna(val):
+        return 0
+
+    if val &gt; eps:
+        return direction
+
+    if val &lt; -eps:
+        return -direction
+
+    return 0</code></pre></div>
+              <p>Each measurement contributed one of three numerical values.</p>
+              <div class="story-table text-table study-terms" id="points-data">
+                <table aria-label="Contribution and Interpretation">
+                  <thead>
+                    <tr><th scope="col">Contribution</th><th scope="col">Interpretation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">+1</th><td>Change in the configured favorable direction</td></tr>
+                    <tr><th scope="row">0</th><td>Missing or sufficiently small change</td></tr>
+                    <tr><th scope="row">−1</th><td>Change in the configured unfavorable direction</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I combined the individual contributions into a single trajectory score.</p>
+              <div class="story-equation"><math display="block" aria-label="Add the contributions of heart rate, respiratory rate, mean blood pressure and oxygen saturation."><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mi>s</mi><mi>HR</mi></msub><mo>+</mo><msub><mi>s</mi><mi>RR</mi></msub><mo>+</mo><msub><mi>s</mi><mi>BP</mi></msub><mo>+</mo><msub><mi>s</mi><mrow><msub><mi>SpO</mi><mn>2</mn></msub></mrow></msub></math></div>
+              <p>Since there were four measurements, the theoretical score ranged from −4 to +4.</p>
+              <figure class="story-flow">
+                <figcaption>From four trend directions to one label</figcaption>
+                <div class="path-chart">
+                  <div class="path-branches">
+                    <div><div class="path-node">Heart rate and respiratory rate</div></div>
+                    <div><div class="path-node">Mean blood pressure and oxygen saturation</div></div>
+                  </div>
+                  <div class="path-node">Assign −1, 0 or +1 to each trend</div>
+                  <div class="path-node">Add the four contributions</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">Deteriorated<br>−4 to −2</div></div>
+                    <div><div class="path-node">Stable<br>−1 to +2</div></div>
+                    <div><div class="path-node">Improved<br>+3 to +4</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The implementation used Pandas to categorize the resulting score.</p>
+              <div class="story-code"><pre><code>df["trajectory_label"] = pd.cut(
+    df["trajectory_score"],
+    bins=[-10, -2, 2, 10],
+    labels=[
+        "deteriorated",
+        "stable",
+        "improved"
+    ]
+)</code></pre></div>
+              <p>One important implementation detail is that pd.cut() includes the right-hand boundary by default. <a class="story-ref" href="https://pandas.pydata.org/docs/reference/api/pandas.cut.html">pandas 3.1.2 documentation</a></p>
+              <p>Consequently, the implemented scoring system produces the following classification boundaries.</p>
+              <div class="story-table results-table" id="labels-data">
+                <table aria-label="Trajectory score and Assigned category">
+                  <thead>
+                    <tr><th scope="col">Trajectory score</th><th scope="col">Assigned category</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">−4</th><td>Deteriorated</td></tr>
+                    <tr><th scope="row">−3</th><td>Deteriorated</td></tr>
+                    <tr><th scope="row">−2</th><td>Deteriorated</td></tr>
+                    <tr><th scope="row">−1</th><td>Stable</td></tr>
+                    <tr><th scope="row">0</th><td>Stable</td></tr>
+                    <tr><th scope="row">+1</th><td>Stable</td></tr>
+                    <tr><th scope="row">+2</th><td>Stable</td></tr>
+                    <tr><th scope="row">+3</th><td>Improved</td></tr>
+                    <tr><th scope="row">+4</th><td>Improved</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The classification boundaries are asymmetric.</p>
+              <p class="study-aside">A score of −2 qualifies as deterioration, while a score of +2 remains stable.</p>
+              <p>This means the improved category requires stronger directional agreement than the deteriorated category.</p>
+              <p>That distinction is particularly important when interpreting the resulting distribution.</p>
+              <figure class="study-demo icu-lab" id="score-lab" hidden>
+                <figcaption>Why does +2 still count as stable?</figcaption>
+                <p class="study-note">Choose a hypothetical direction for each trend. A missing trend and a change within ±0.001 per hour both contribute zero.</p>
+                <div class="study-options" id="score-presets" role="group" aria-label="Example trend combinations"><button type="button">Two favorable</button><button type="button">Two unfavorable</button><button type="button">Three favorable</button><button type="button">All missing</button></div>
+                <div class="score-fields">
+                  <div><label for="vital-0">Heart rate</label><select id="vital-0"><option value="-1">Falling</option><option value="1">Rising</option><option value="0">Flat</option><option value="">Missing</option></select><output for="vital-0"></output></div>
+                  <div><label for="vital-1">Respiratory rate</label><select id="vital-1"><option value="-1">Falling</option><option value="1">Rising</option><option value="0">Flat</option><option value="">Missing</option></select><output for="vital-1"></output></div>
+                  <div><label for="vital-2">Mean blood pressure</label><select id="vital-2"><option value="-1">Falling</option><option value="1">Rising</option><option value="0">Flat</option><option value="">Missing</option></select><output for="vital-2"></output></div>
+                  <div><label for="vital-3">Oxygen saturation</label><select id="vital-3"><option value="-1">Falling</option><option value="1">Rising</option><option value="0">Flat</option><option value="">Missing</option></select><output for="vital-3"></output></div>
+                </div>
+                <div class="score-axis" aria-hidden="true"><span>−4</span><span>−3</span><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span><span>+4</span></div>
+                <div class="study-stats" id="score-stats"></div>
+                <p class="study-result" role="status" id="score-result"></p>
+                <p class="study-note">The symmetric rule is a proposed experiment. Both labels describe this scoring exercise. Neither estimates survival or provides clinical guidance.</p>
+              </figure>
+            </section>
+
+            <section id="distribution">
+              <h3>What Did the Trajectory Analysis Reveal?</h3>
+              <p>Applying the trajectory scoring algorithm across the complete cohort produced three groups.</p>
+              <div class="story-table compact-table results-table" id="distribution-data">
+                <table aria-label="Trajectory and ICU stays and Percentage">
+                  <thead>
+                    <tr><th scope="col">Trajectory</th><th scope="col">ICU stays</th><th scope="col">Percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Stable</th><td data-heading="ICU stays">37,263</td><td data-heading="Percentage">60.56%</td></tr>
+                    <tr><th scope="row">Deteriorated</th><td data-heading="ICU stays">20,885</td><td data-heading="Percentage">33.94%</td></tr>
+                    <tr><th scope="row">Improved</th><td data-heading="ICU stays">3,384</td><td data-heading="Percentage">5.50%</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="ICU stays">61,532</td><td data-heading="Percentage">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Approximately one-third of the analyzed ICU stays received the deteriorated label under the implemented scoring system.</p>
+              <p>The improved group represented a substantially smaller proportion.</p>
+              <p>The deteriorated group contained approximately 6.17 times as many observations as the improved group.</p>
+              <p>Several characteristics of the implementation could contribute to this distribution.</p>
+              <ul>
+                <li>The asymmetric scoring boundaries.</li>
+                <li>Missing physiological measurements receiving neutral scores.</li>
+                <li>Differences in observation duration.</li>
+                <li>Variations in the frequency of recorded measurements.</li>
+                <li>The directional assumptions applied to individual vital signs.</li>
+              </ul>
+              <p>For example, an ICU stay with only two available trend measurements cannot achieve a score above +2.</p>
+              <p>Even if both measurements move in the favorable direction, that stay cannot receive the improved classification.</p>
+              <p>However, if both move in the unfavorable direction, the same stay can receive the deteriorated classification.</p>
+              <p>This demonstrates how missingness and classification boundaries can interact to influence the final outcome distribution.</p>
+            </section>
+
+            <section id="mortality">
+              <h3>The Most Unexpected Finding in the Research</h3>
+              <p>After calculating the physiological trajectories, I connected the results to hospital mortality outcomes.</p>
+              <p>I wanted to investigate whether the three trajectory categories demonstrated corresponding differences in mortality.</p>
+              <p>The recorded results were particularly interesting.</p>
+              <h4>Hospital Mortality by Trajectory</h4>
+              <div class="story-table compact-table results-table" id="trajectory-data">
+                <table aria-label="Trajectory and ICU stays and Hospital mortality">
+                  <thead>
+                    <tr><th scope="col">Trajectory</th><th scope="col">ICU stays</th><th scope="col">Hospital mortality</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Improved</th><td data-heading="ICU stays">3,384</td><td data-heading="Hospital mortality">13.65%</td></tr>
+                    <tr><th scope="row">Stable</th><td data-heading="ICU stays">37,263</td><td data-heading="Hospital mortality">10.92%</td></tr>
+                    <tr><th scope="row">Deteriorated</th><td data-heading="ICU stays">20,885</td><td data-heading="Hospital mortality">9.95%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The group classified as improved had the highest observed hospital mortality rate.</p>
+              <p>The difference between the improved and deteriorated groups was 3.70 percentage points.</p>
+              <div class="story-equation"><math display="block" aria-label="13.65% minus 9.95% equals 3.70 percentage points."><mn>13.65</mn><mo>%</mo><mo>−</mo><mn>9.95</mn><mo>%</mo><mo>=</mo><mn>3.70</mn><mtext> points</mtext></math></div>
+              <p>The relative difference was approximately 37.19%.</p>
+              <div class="story-equation"><math display="block" aria-label="The relative difference is approximately 37.19%."><mfrac><mrow><mn>13.65</mn><mo>−</mo><mn>9.95</mn></mrow><mrow><mn>9.95</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>≈</mo><mn>37.19</mn><mo>%</mo></math></div>
+              <p>This result challenged the intuitive interpretation of the trajectory labels. <a class="story-ref" href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04d_mortality_vs_trajectory.py">GitHub</a></p>
+              <p class="study-links"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/mortality_by_trajectory_overall.png">View the mortality-by-trajectory visualization</a></p>
+            </section>
+
+            <section id="interpretation">
+              <h3>Why Might an Improved Group Have Higher Mortality?</h3>
+              <p>There are several possible explanations worth investigating.</p>
+              <h4>1. The Starting Condition Matters</h4>
+              <p>A direction of change describes movement relative to an earlier measurement.</p>
+              <p>It does not describe the absolute physiological condition of the individual.</p>
+              <p>Consider two hypothetical heart rate sequences.</p>
+              <div class="story-table compact-table results-table" id="starts-data">
+                <table aria-label="Observation and Example A and Example B">
+                  <thead>
+                    <tr><th scope="col">Observation</th><th scope="col">Example A</th><th scope="col">Example B</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Initial heart rate</th><td data-heading="Example A">150</td><td data-heading="Example B">75</td></tr>
+                    <tr><th scope="row">Final heart rate</th><td data-heading="Example A">120</td><td data-heading="Example B">85</td></tr>
+                    <tr><th scope="row">Direction</th><td data-heading="Example A">Decreasing</td><td data-heading="Example B">Increasing</td></tr>
+                    <tr><th scope="row">Rule contribution</th><td data-heading="Example A">+1</td><td data-heading="Example B">−1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The scoring algorithm assigns a favorable contribution to Example A and an unfavorable contribution to Example B.</p>
+              <p>However, their starting and ending measurements are substantially different.</p>
+              <p>A directional scoring system loses some of that information.</p>
+              <p>This is one reason I would investigate models that combine baseline physiological measurements, absolute values, and changes over time.</p>
+              <h4>2. Early Improvement May Be Temporary</h4>
+              <p>The trajectory algorithm considers measurements from the first 24 hours.</p>
+              <p>Hospital mortality can occur beyond that observation period.</p>
+              <p>An individual may demonstrate favorable early physiological changes and subsequently experience complications during the remainder of the hospital admission.</p>
+              <p>The current analysis does not establish the complete sequence of events following the initial observation window.</p>
+              <h4>3. Treatment Can Influence Physiological Measurements</h4>
+              <p>Patients receiving intensive support may demonstrate changes in physiological measurements during treatment.</p>
+              <p>Without incorporating information about interventions, medications, fluid administration, ventilation, and other treatments, it is difficult to separate the observed physiological response from the underlying clinical circumstances.</p>
+              <p>Treatment-related explanations remain hypotheses requiring additional analysis.</p>
+              <h4>4. The Scoring Rules Introduce Selection Effects</h4>
+              <p>The improved category requires a combined score of at least +3.</p>
+              <p>This creates a different eligibility requirement from the deteriorated category.</p>
+              <p>The amount of available physiological data can therefore influence whether a stay is eligible for a particular classification.</p>
+              <p>Additionally, missing measurements contribute zero, which can move observations toward the stable category.</p>
+              <h4>5. Hospital Mortality Is Measured at a Different Level</h4>
+              <p>The physiological trajectory is calculated for an ICU stay.</p>
+              <p>The associated mortality indicator belongs to the hospital admission.</p>
+              <p>A hospital admission containing multiple ICU stays can contribute the same mortality outcome to multiple observations.</p>
+              <p>This creates statistical dependence that should be accounted for when estimating uncertainty or developing subsequent predictive models.</p>
+              <h4>What I Concluded From This Result</h4>
+              <p class="study-aside">The higher mortality observed in the improved group does not establish that physiological improvement increases mortality.</p>
+              <p>It raises questions about the validity of the current trajectory definition and the population characteristics associated with each category.</p>
+              <p>I consider this one of the most valuable findings of the project because it demonstrates why seemingly intuitive clinical rules require systematic evaluation.</p>
+              <p>A model can produce computationally consistent classifications while the interpretation of those classifications remains incomplete.</p>
+            </section>
+
+            <section id="drivers">
+              <h3>Investigating Which Features Drive Deterioration</h3>
+              <p>I implemented two complementary approaches to examine the relationship between physiological trends and the deterioration label.</p>
+              <p>The first approach compared the frequency of unfavorable trend directions.</p>
+              <p>The second used logistic regression to investigate the combined relationship between the selected features and the rule-generated classification.</p>
+              <h4>Approach 1 — Comparing Unfavorable Trend Frequencies</h4>
+              <p>For each physiological measurement, I calculated the proportion of observations moving in the unfavorable direction within the deteriorated group.</p>
+              <p>I then compared that proportion against the remaining observations.</p>
+              <div class="story-equation"><math display="block" aria-label="Subtract the frequency of unfavorable changes in the remaining stays from the frequency in stays labeled deteriorated."><msub><mi>Gap</mi><mi>j</mi></msub><mo>=</mo><mi>P</mi><mo>(</mo><msub><mi>U</mi><mi>j</mi></msub><mo>|</mo><mi>D</mi><mo>=</mo><mn>1</mn><mo>)</mo><mo>−</mo><mi>P</mi><mo>(</mo><msub><mi>U</mi><mi>j</mi></msub><mo>|</mo><mi>D</mi><mo>=</mo><mn>0</mn><mo>)</mo></math></div>
+              <p>I used two indicators in this comparison.</p>
+              <ul>
+                <li><var>U<sub>j</sub></var> represents an unfavorable change in feature <var>j</var>.</li>
+                <li><var>D</var> represents the deterioration classification.</li>
+              </ul>
+              <p>The resulting differences were recorded as follows.</p>
+              <div class="story-table compact-table results-table words" id="gaps-data">
+                <table aria-label="Rank and Physiological trend and Frequency gap">
+                  <thead>
+                    <tr><th scope="col">Rank</th><th scope="col">Physiological trend</th><th scope="col">Frequency gap</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">1</th><td data-heading="Physiological trend">Respiratory rate</td><td data-heading="Frequency gap">55.56 percentage points</td></tr>
+                    <tr><th scope="row">2</th><td data-heading="Physiological trend">Heart rate</td><td data-heading="Frequency gap">51.99 percentage points</td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Physiological trend">Oxygen saturation</td><td data-heading="Frequency gap">47.31 percentage points</td></tr>
+                    <tr><th scope="row">4</th><td data-heading="Physiological trend">Mean blood pressure</td><td data-heading="Frequency gap">31.20 percentage points</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Respiratory rate demonstrated the largest recorded difference between the two groups.</p>
+              <p>Heart rate and oxygen saturation also demonstrated considerable differences.</p>
+              <p>However, these same variables were used to construct the deterioration label.</p>
+              <p>The results therefore describe how the implemented scoring system separates observations across the cohort.</p>
+              <p>They cannot independently establish which variables predict clinically confirmed deterioration.</p>
+              <p class="study-links"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/deterioration_rule_gap_bar.png">View the deterioration feature comparison</a></p>
+            </section>
+
+            <section id="regression">
+              <h3>Approach 2 — Logistic Regression</h3>
+              <p>I also investigated the relationships between the four physiological trend features and the deterioration category using logistic regression.</p>
+              <p>The binary target was defined as</p>
+              <div class="story-equation"><math display="block" aria-label="The target is one for deteriorated stays and zero otherwise."><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mn>1</mn></mtd><mtd><mtext>Deteriorated</mtext></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mtext>Stable or improved</mtext></mtd></mtr></mtable></math></div>
+              <p>The model estimated the probability of belonging to the deterioration category using the logistic function.</p>
+              <div class="story-equation"><math display="block" aria-label="One divided by one plus the exponential of the negative linear predictor."><mi>P</mi><mo>(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>|</mo><mi>X</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mo>(</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msup><mi>β</mi><mi>T</mi></msup><mi>X</mi><mo>)</mo></mrow></msup></mrow></mfrac></math></div>
+              <p>I standardized the input features and used balanced class weights.</p>
+              <div class="story-code"><pre><code>scaler = StandardScaler()
+
+Xs = scaler.fit_transform(X)
+
+model = LogisticRegression(
+    max_iter=2000,
+    class_weight="balanced",
+    random_state=42
+)
+
+model.fit(Xs, y)</code></pre></div>
+              <h4>Recorded logistic regression coefficients</h4>
+              <div class="story-table compact-table results-table words" id="weights-data">
+                <table aria-label="Feature and Coefficient and Direction within fitted model">
+                  <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Coefficient</th><th scope="col">Direction within fitted model</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Mean blood pressure trend</th><td data-heading="Coefficient">−4.875796</td><td data-heading="Direction within fitted model">Negative</td></tr>
+                    <tr><th scope="row">Heart rate trend</th><td data-heading="Coefficient">+3.583483</td><td data-heading="Direction within fitted model">Positive</td></tr>
+                    <tr><th scope="row">Oxygen saturation trend</th><td data-heading="Coefficient">−3.086163</td><td data-heading="Direction within fitted model">Negative</td></tr>
+                    <tr><th scope="row">Respiratory rate trend</th><td data-heading="Coefficient">−0.004780</td><td data-heading="Direction within fitted model">Approximately neutral</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The mean blood pressure trend had the largest absolute coefficient.</p>
+              <p>Heart rate had a positive coefficient, while oxygen saturation had a negative coefficient.</p>
+              <p>An interesting difference appeared in the respiratory rate results.</p>
+              <p>Respiratory rate had the largest unfavorable-direction frequency gap, yet its fitted logistic regression coefficient was close to zero.</p>
+              <p>The two approaches measure different properties of the data.</p>
+              <p>The frequency comparison examines whether a measurement moves in a particular direction. Logistic regression evaluates the conditional relationship between standardized numerical trend magnitudes and the target while considering the other features.</p>
+              <p>Potential explanations include extreme slope values, feature correlation, differences in measurement distributions, and the nonlinear structure of the scoring rule.</p>
+              <p>Additional analysis would be required to identify the underlying cause.</p>
+              <p class="study-links"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/deterioration_logreg_importance.png">View logistic regression feature importance</a></p>
+              <figure class="study-demo icu-lab" id="driver-lab" hidden>
+                <figcaption>Why do the rankings change?</figcaption>
+                <div class="study-options" id="driver-mode" role="group" aria-label="Choose the feature comparison"><button type="button">Frequency gaps</button><button type="button">Regression coefficients</button></div>
+                <div class="study-bars" id="driver-bars"></div>
+                <p class="study-result" role="status" id="driver-result"></p>
+                <p class="study-note">The same four trends define the label and enter the regression. These comparisons describe the rule.</p>
+              </figure>
+            </section>
+
+            <section id="circularity">
+              <h3>An Important Machine Learning Limitation</h3>
+              <p>The logistic regression analysis introduced a methodological consideration.</p>
+              <p>The deterioration target was constructed directly from the same four trends supplied to the regression model.</p>
+              <figure class="story-flow">
+                <figcaption>Where the target comes from</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Four physiological trends</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Apply the scoring rule</div><div class="path-node">Deterioration label</div></div>
+                    <div><div class="path-node">Standardize the four trends</div><div class="path-node">Regression features</div></div>
+                  </div>
+                  <div class="path-node">Fit logistic regression</div>
+                  <div class="path-node">Inspect coefficients for the same rule</div>
+                </div>
+              </figure>
+              <p>This creates a circular relationship between the input features and the target variable.</p>
+              <p>The regression model is effectively investigating the behavior of a predefined scoring system.</p>
+              <p>I therefore interpret its coefficients as a descriptive analysis of the scoring mechanism.</p>
+              <p class="study-aside">A genuinely predictive deterioration model would require an independently defined future outcome and an evaluation population separated from the training data.</p>
+            </section>
+
+            <section id="combined">
+              <h3>Connecting Physiological Clusters With Patient Trajectories</h3>
+              <p>I also investigated the relationship between the unsupervised clusters and the rule-based trajectory categories.</p>
+              <p>These two approaches examine different dimensions of the observations.</p>
+              <div class="story-table text-table study-terms" id="approaches-data">
+                <table aria-label="Clustering and Trajectory analysis">
+                  <thead>
+                    <tr><th scope="col">Clustering</th><th scope="col">Trajectory analysis</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Uses multiple numerical physiological features</th><td>Uses four directional trend features</td></tr>
+                    <tr><th scope="row">Groups similar observations</th><td>Assigns predefined categories</td></tr>
+                    <tr><th scope="row">Discovers patterns through distance calculations</th><td>Applies a deterministic scoring function</td></tr>
+                    <tr><th scope="row">Includes absolute measurements and observation counts</th><td>Focuses on the direction of change</td></tr>
+                    <tr><th scope="row">Produces cluster identifiers</th><td>Produces trajectory labels</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Combining the results allowed me to examine whether particular physiological clusters contained different proportions of improved, stable, and deteriorated observations.</p>
+              <figure class="story-flow">
+                <figcaption>Combining the two analyses</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">First 24-hour ICU features</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">K-Means</div><div class="path-node">Cluster assignments</div></div>
+                    <div><div class="path-node">Directional scoring</div><div class="path-node">Trajectory labels</div></div>
+                  </div>
+                  <div class="path-node">Join by ICU stay</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Cross-tabulate clusters and trajectory labels</div></div>
+                    <div><div class="path-node">Link each stay to its hospital outcome</div></div>
+                  </div>
+                  <div class="path-node">Compare mortality within cluster and trajectory groups</div>
+                </div>
+              </figure>
+              <p>The repository contains several visualizations supporting this investigation.</p>
+              <ul>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/cluster_trajectory_heatmap_24h.png">Cluster and trajectory heatmap</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/cluster_trajectory_stacked_bar_24h.png">Trajectory distribution by cluster</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/outputs/figures/mortality_heatmap_cluster_x_trajectory.png">Mortality by cluster and trajectory</a></li>
+              </ul>
+              <figure class="study-demo figure-set" id="combined-figures">
+                <figcaption>How do trajectories vary across clusters?</figcaption>
+                <p class="study-note">Read the column labels in each heatmap. The first shows the share of each trajectory within a cluster. The last shows hospital mortality and uses a different column order.</p>
+                <div class="study-options" role="group" aria-label="How do trajectories vary across clusters?" hidden>
+                  <button type="button" aria-controls="plot-10">Trajectory heatmap</button>
+                  <button type="button" aria-controls="plot-11">Stacked bars</button>
+                  <button type="button" aria-controls="plot-41">Mortality heatmap</button>
+                </div>
+                <a id="plot-10" class="figure-link" href="../assets/images/icu/cluster_trajectory_heatmap_24h.png">
+                  <img src="../assets/images/icu/cluster_trajectory_heatmap_24h.png" alt="Stable stays have the largest share in every cluster and improved stays the smallest" width="600" height="400" loading="lazy" />
+                  <span>Open trajectory heatmap figure at full size ↗</span>
+                </a>
+                <a id="plot-11" class="figure-link" href="../assets/images/icu/cluster_trajectory_stacked_bar_24h.png">
+                  <img src="../assets/images/icu/cluster_trajectory_stacked_bar_24h.png" alt="Shares of improved, stable and deteriorated stays within each of the three clusters" width="800" height="500" loading="lazy" />
+                  <span>Open stacked bars figure at full size ↗</span>
+                </a>
+                <a id="plot-41" class="figure-link" href="../assets/images/icu/mortality_heatmap_cluster_x_trajectory.png">
+                  <img src="../assets/images/icu/mortality_heatmap_cluster_x_trajectory.png" alt="Hospital mortality by cluster and trajectory, highest in the improved group within Cluster 2" width="700" height="400" loading="lazy" />
+                  <span>Open mortality heatmap figure at full size ↗</span>
+                </a>
+              </figure>
+              <p>This combined analysis provides an opportunity to investigate whether the relationship between physiological change and hospital outcomes differs depending on the underlying physiological profile.</p>
+            </section>
+
+            <section id="individual">
+              <h3>Visualizing Individual ICU Stays</h3>
+              <p>While population-level statistics are useful, they can obscure considerable variation between individual observations.</p>
+              <p>I included an additional workflow for examining selected ICU stays through time-series visualization.</p>
+              <p>The implementation organizes measurements into four-hour intervals across the first 24 hours.</p>
+              <div class="story-table text-table study-terms" id="windows-data">
+                <table aria-label="Time interval and Observation period">
+                  <thead>
+                    <tr><th scope="col">Time interval</th><th scope="col">Observation period</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Window 1</th><td>0–4 hours</td></tr>
+                    <tr><th scope="row">Window 2</th><td>4–8 hours</td></tr>
+                    <tr><th scope="row">Window 3</th><td>8–12 hours</td></tr>
+                    <tr><th scope="row">Window 4</th><td>12–16 hours</td></tr>
+                    <tr><th scope="row">Window 5</th><td>16–20 hours</td></tr>
+                    <tr><th scope="row">Window 6</th><td>20–24 hours</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This provides a simplified representation of how measurements develop throughout the observation period.</p>
+              <figure class="story-flow">
+                <figcaption>Six windows within a single ICU stay</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Select an ICU stay and its timestamped observations</div>
+                  <div class="path-node">Calculate hours since admission</div>
+                  <div class="path-node">Group values into four-hour intervals</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Heart rate and respiratory rate</div></div>
+                    <div><div class="path-node">Blood pressure and oxygen saturation</div></div>
+                  </div>
+                  <div class="path-node">Plot each vital sign over time</div>
+                </div>
+              </figure>
+              <p>The individual visualization workflow is particularly useful for examining cases where a single linear trend may provide an incomplete representation.</p>
+              <p>A measurement could increase during the first several hours, decrease following an intervention, and subsequently stabilize.</p>
+              <p>A regression slope across the entire period may conceal these intermediate patterns.</p>
+              <p>This is one reason I would like to extend the current feature engineering approach with more detailed temporal representations.</p>
+            </section>
+
+            <section id="reproduction">
+              <h3>Engineering the Research for Reproducibility</h3>
+              <p>I organized the implementation into 18 Python files covering configuration, data preparation, feature engineering, clustering, mortality analysis, and visualization.</p>
+              <div class="story-table text-table study-terms" id="files-data">
+                <table aria-label="Source file and Responsibility">
+                  <thead>
+                    <tr><th scope="col">Source file</th><th scope="col">Responsibility</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/config.py"><code>config.py</code></a></th><td>Dataset paths and configuration</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/01_cohort.py"><code>01_cohort.py</code></a></th><td>ICU cohort construction</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/01a_cohort_sanity.py"><code>01a_cohort_sanity.py</code></a></th><td>ICU duration investigation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/02_features_24h.py"><code>02_features_24h.py</code></a></th><td>Chunk-based physiological feature extraction</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/02_labels_heart_disease.py"><code>02_labels_heart_disease.py</code></a></th><td>ICD-9 cardiovascular label generation</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/02a_visualize_features.py"><code>02a_visualize_features.py</code></a></th><td>Feature distribution visualization</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/02b_feature_missingness_report.py"><code>02b_feature_missingness_report.py</code></a></th><td>Missing-data analysis</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/03_clustering_24h.py"><code>03_clustering_24h.py</code></a></th><td>Three-cluster physiological analysis</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/03_clustering_24h_multiK.py"><code>03_clustering_24h_multiK.py</code></a></th><td>Candidate cluster comparison</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04_visualize_clusters_24h.py"><code>04_visualize_clusters_24h.py</code></a></th><td>Cluster visualization</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04a_mortality_by_cluster.py"><code>04a_mortality_by_cluster.py</code></a></th><td>Cluster mortality analysis</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04b_patient_trajectory_24h.py"><code>04b_patient_trajectory_24h.py</code></a></th><td>Trajectory scoring</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04c_cluster_trajectory_analysis.py"><code>04c_cluster_trajectory_analysis.py</code></a></th><td>Cluster and trajectory relationships</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04d_mortality_vs_trajectory.py"><code>04d_mortality_vs_trajectory.py</code></a></th><td>Mortality comparison</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04e_feature_drivers_of_deterioration.py"><code>04e_feature_drivers_of_deterioration.py</code></a></th><td>Feature association analysis</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04f1_build_vitals_timeseries_24h.py"><code>04f1_build_vitals_timeseries_24h.py</code></a></th><td>Four-hour time-series construction</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04f2_pick_example_patients.py"><code>04f2_pick_example_patients.py</code></a></th><td>Individual example selection</td></tr>
+                    <tr><th scope="row"><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04f3_plot_example_patient_vitals.py"><code>04f3_plot_example_patient_vitals.py</code></a></th><td>Individual vital-sign visualization</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The modular structure allowed me to investigate different stages of the analysis while retaining a consistent set of intermediate features and identifiers.</p>
+              <p>It also made the project easier to extend with alternative clustering algorithms, predictive targets, and temporal modeling approaches.</p>
+            </section>
+
+            <section id="future">
+              <h3>What I Would Investigate Next</h3>
+              <h4>1. Developing an Independently Validated Deterioration Target</h4>
+              <p>My highest priority would be separating the observation period from the outcome period.</p>
+              <p>For example, I could use the first 24 hours of physiological measurements to investigate independently recorded events occurring during a subsequent time window.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed evaluation with a separate outcome window</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">ICU admission</div>
+                  <div class="path-node">Extract physiological features during the first 24 hours</div>
+                  <div class="path-node">Prediction cutoff</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Generate a prediction from earlier measurements</div></div>
+                    <div><div class="path-node">Observe independently recorded outcomes after the cutoff</div></div>
+                  </div>
+                  <div class="path-node">Evaluate predictions against later outcomes</div>
+                </div>
+              </figure>
+              <p>Potential future outcomes could include independently defined clinical deterioration events, escalation of support, or subsequent mortality.</p>
+              <p>The cohort would need to be constructed around the relevant prediction cutoff, with careful consideration of patients discharged or experiencing outcomes before that time.</p>
+              <p>This would establish a stronger foundation for predictive modeling.</p>
+              <h4>2. Investigating the Asymmetric Trajectory Thresholds</h4>
+              <p>I would compare the existing trajectory rules against a symmetric scoring configuration.</p>
+              <div class="story-table compact-table results-table" id="symmetric-data">
+                <table aria-label="Score and Existing rule and Proposed symmetric experiment">
+                  <thead>
+                    <tr><th scope="col">Score</th><th scope="col">Existing rule</th><th scope="col">Proposed symmetric experiment</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">−4</th><td data-heading="Existing rule">Deteriorated</td><td data-heading="Proposed symmetric experiment">Deteriorated</td></tr>
+                    <tr><th scope="row">−3</th><td data-heading="Existing rule">Deteriorated</td><td data-heading="Proposed symmetric experiment">Deteriorated</td></tr>
+                    <tr><th scope="row">−2</th><td data-heading="Existing rule">Deteriorated</td><td data-heading="Proposed symmetric experiment">Deteriorated</td></tr>
+                    <tr><th scope="row">−1</th><td data-heading="Existing rule">Stable</td><td data-heading="Proposed symmetric experiment">Stable</td></tr>
+                    <tr><th scope="row">0</th><td data-heading="Existing rule">Stable</td><td data-heading="Proposed symmetric experiment">Stable</td></tr>
+                    <tr><th scope="row">+1</th><td data-heading="Existing rule">Stable</td><td data-heading="Proposed symmetric experiment">Stable</td></tr>
+                    <tr><th scope="row">+2</th><td data-heading="Existing rule">Stable</td><td data-heading="Proposed symmetric experiment">Improved</td></tr>
+                    <tr><th scope="row">+3</th><td data-heading="Existing rule">Improved</td><td data-heading="Proposed symmetric experiment">Improved</td></tr>
+                    <tr><th scope="row">+4</th><td data-heading="Existing rule">Improved</td><td data-heading="Proposed symmetric experiment">Improved</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I would also investigate normalizing the score by the number of available measurements and establishing minimum data availability requirements.</p>
+              <p>These experiments could help determine how much of the observed mortality relationship depends on the existing classification boundaries.</p>
+              <h4>3. Testing the Stability of the Physiological Clusters</h4>
+              <p>The difference between the K=2 and K=3 silhouette scores deserves additional investigation.</p>
+              <p>I would conduct controlled experiments comparing several preprocessing and clustering configurations.</p>
+              <div class="story-table text-table study-terms" id="experiments-data">
+                <table aria-label="Proposed experiment and Research objective">
+                  <thead>
+                    <tr><th scope="col">Proposed experiment</th><th scope="col">Research objective</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Remove measurement counts</th><td>Investigate the influence of monitoring frequency</td></tr>
+                    <tr><th scope="row">Remove extreme trend values</th><td>Evaluate sensitivity to unusual slopes</td></tr>
+                    <tr><th scope="row">Robust scaling</th><td>Reduce sensitivity to extreme observations</td></tr>
+                    <tr><th scope="row">Gaussian mixture models</th><td>Investigate probabilistic cluster membership</td></tr>
+                    <tr><th scope="row">Hierarchical clustering</th><td>Examine alternative population structures</td></tr>
+                    <tr><th scope="row">Bootstrap clustering</th><td>Evaluate cluster stability</td></tr>
+                    <tr><th scope="row">Repeated K-Means initialization</th><td>Measure assignment consistency</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I would also investigate whether the 92-stay cluster remains reproducible after these preprocessing changes.</p>
+              <h4>4. Comparing Predictive Machine Learning Models</h4>
+              <p>Once an independent prediction target is established, I would evaluate a range of supervised learning models.</p>
+              <div class="story-table text-table study-terms" id="models-data">
+                <table aria-label="Model and Research purpose">
+                  <thead>
+                    <tr><th scope="col">Model</th><th scope="col">Research purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Logistic Regression</th><td>Interpretable statistical baseline</td></tr>
+                    <tr><th scope="row">Random Forest</th><td>Nonlinear feature interactions</td></tr>
+                    <tr><th scope="row">XGBoost</th><td>Gradient-boosted tabular prediction</td></tr>
+                    <tr><th scope="row">LSTM</th><td>Sequential physiological modeling</td></tr>
+                    <tr><th scope="row">Temporal Convolutional Network</th><td>Time-dependent feature extraction</td></tr>
+                    <tr><th scope="row">Transformer</th><td>Long-range temporal relationships</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The evaluation would include AUROC, precision-recall AUC, sensitivity, specificity, calibration, and uncertainty intervals.</p>
+              <p>I would also ensure that the same patient could not contribute observations to both training and evaluation partitions.</p>
+              <h4>5. Introducing Explainable AI</h4>
+              <p>I would extend the feature analysis using SHAP values to investigate individual model predictions.</p>
+              <p>This could help examine several questions.</p>
+              <ul>
+                <li>Which physiological measurements contribute most to an elevated predicted risk?</li>
+                <li>Does the importance of heart rate depend on blood pressure?</li>
+                <li>How do observation frequency and missingness influence predictions?</li>
+                <li>Do temporal features provide additional information beyond baseline measurements?</li>
+                <li>Which features explain differences between physiological clusters?</li>
+              </ul>
+              <p>These explanations would require validation against independent outcomes before being interpreted as clinically meaningful risk factors.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I Learned From This Research</h3>
+              <p>This project helped me understand how much clinical machine learning depends on the decisions made before model training.</p>
+              <p>Selecting the observation window, defining the analytical unit, handling missing data, standardizing measurements, and constructing target labels all influence the resulting conclusions.</p>
+              <p>The difference between the K=2 and K=3 clustering results demonstrated how a conventional optimization metric can reveal unexpected structure in the underlying dataset.</p>
+              <p>The mortality comparison demonstrated how a seemingly reasonable definition of improvement can produce counterintuitive associations.</p>
+              <p>The deterioration feature analysis demonstrated how easily a model can learn relationships already embedded within its target construction.</p>
+              <p>From an engineering perspective, I also developed a greater appreciation for memory-efficient data processing.</p>
+              <p>Calculating temporal regression slopes through aggregated statistics allowed me to work with large collections of irregular clinical measurements while retaining a manageable feature representation.</p>
+              <p>The combination of these challenges made this project a valuable exercise in data engineering, machine learning, statistical reasoning, and research methodology.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Conclusion</h3>
+              <p class="story-question">What can the first 24 hours in the ICU tell us about patient outcomes?</p>
+              <p>My investigation demonstrated that early physiological measurements can be organized into distinct computational groups and summarized through interpretable temporal features.</p>
+              <p>Across 61,532 ICU stays, I engineered statistical and temporal characteristics from seven physiological measurements, evaluated seven candidate clustering configurations, and investigated the relationship between cluster membership, trajectory categories, and hospital mortality.</p>
+              <p>The resulting three-cluster analysis demonstrated recorded mortality rates ranging from 8.83% to 11.50%.</p>
+              <p>The trajectory analysis identified 37,263 stable stays, 20,885 deteriorated stays, and 3,384 improved stays under the implemented scoring system.</p>
+              <p>The most interesting observation was that the improved group demonstrated the highest recorded hospital mortality.</p>
+              <p>Investigating that result highlighted the importance of baseline physiological conditions, measurement availability, classification boundaries, and independently defined clinical outcomes.</p>
+              <p>My next research objective would be to develop temporally validated predictive models that incorporate both physiological state and physiological change while preserving a transparent connection between the input measurements and the resulting predictions.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a Glance</h3>
+              <div class="story-table text-table study-terms" id="summary-data">
+                <table aria-label="Category and Details">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project name</th><td>First 24 Hours in the ICU — Patient Health and Recovery Analysis</td></tr>
+                    <tr><th scope="row">Domain</th><td>Healthcare AI, Clinical Data Science, Predictive Analytics</td></tr>
+                    <tr><th scope="row">Research area</th><td>Computational phenotyping and physiological trajectory analysis</td></tr>
+                    <tr><th scope="row">Programming language</th><td>Python</td></tr>
+                    <tr><th scope="row">Dataset</th><td>MIMIC-III Critical Care Database</td></tr>
+                    <tr><th scope="row">Data processing</th><td>Pandas, NumPy</td></tr>
+                    <tr><th scope="row">Machine learning</th><td>Scikit-learn</td></tr>
+                    <tr><th scope="row">Visualization</th><td>Matplotlib, Seaborn</td></tr>
+                    <tr><th scope="row">Algorithms</th><td>K-Means, PCA, Linear Trend Estimation, Logistic Regression</td></tr>
+                    <tr><th scope="row">ICU stays analyzed</th><td>61,532</td></tr>
+                    <tr><th scope="row">Observation horizon</th><td>First 24 hours</td></tr>
+                    <tr><th scope="row">Physiological variables</th><td>7</td></tr>
+                    <tr><th scope="row">Engineered physiological features</th><td>42, including missingness indicators</td></tr>
+                    <tr><th scope="row">Clustering input features</th><td>35</td></tr>
+                    <tr><th scope="row">Chunk processing size</th><td>1 million records</td></tr>
+                    <tr><th scope="row">Candidate cluster configurations</th><td>7</td></tr>
+                    <tr><th scope="row">Best recorded silhouette score</th><td>0.891810 at K=2</td></tr>
+                    <tr><th scope="row">Exploratory phenotype groups</th><td>3</td></tr>
+                    <tr><th scope="row">Stable trajectories</th><td>37,263</td></tr>
+                    <tr><th scope="row">Deteriorated trajectories</th><td>20,885</td></tr>
+                    <tr><th scope="row">Improved trajectories</th><td>3,384</td></tr>
+                    <tr><th scope="row">Individual visualization interval</th><td>4 hours</td></tr>
+                    <tr><th scope="row">Research status</th><td>Retrospective exploratory analysis with further validation required</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="resources">
+              <h3>Source Code and Research Resources</h3>
+              <ul>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis">Complete GitHub Repository</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis#readme">Technical Documentation</a></li>
+                <li><a href="https://physionet.org/content/mimiciii/1.4/">MIMIC-III Dataset — PhysioNet</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/01_cohort.py">ICU Cohort Construction</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/02_features_24h.py">24-Hour Feature Engineering</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/03_clustering_24h.py">K-Means Clustering</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/03_clustering_24h_multiK.py">Multi-K Optimization</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04b_patient_trajectory_24h.py">Trajectory Classification</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04d_mortality_vs_trajectory.py">Mortality Analysis</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/blob/main/src/04e_feature_drivers_of_deterioration.py">Deterioration Feature Analysis</a></li>
+                <li><a href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis/tree/main/outputs/figures">Research Figures</a></li>
+              </ul>
+            </section>
+            <footer class="story-footer">
+              <p class="story-disclaimer">This retrospective study describes associations in MIMIC-III. The trajectory labels have not been clinically validated, and the examples cannot estimate an individual patient’s chance of survival.</p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/Mimic_heart_disease_24hour_analysis">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

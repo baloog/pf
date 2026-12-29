@@ -96,9 +96,10 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - `thoracic-unified.png`
    - `pneumonia-longitudinal.png`
    - `heart-disease.png`
+   - `icu-survival.png`
+   - `heart-cluster.png`
    - `project4lonely.png`
    - `ucla-temporal.png`
-   - `project4lonely-update.png`
    - `llm-time-series.png`
    - `context-budget-guide.png`
    - `unhack.png`
@@ -110,9 +111,10 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - Unified Thoracic Disease Classification and Longitudinal Progression Benchmarking
    - Longitudinal Pneumonia Progression Analysis Using Deep Learning and Explainable AI
    - Heart Disease Prediction System
+   - Predicting Patient Survival Through Heart Vital Signs in the First 24 Hours of ICU Admission
+   - Discovering Hidden Patient Groups in Heart Disease Using Machine Learning
    - Project4Lonely
    - Temporal Prediction of UCLA Loneliness Scores Using Machine Learning and Behavioral Feature Engineering
-   - Project4Lonely_Update
    - LLM Time Series Benchmark
    - Context Budget Guide
    - TimeLess (Unhhackathon)
@@ -135,9 +137,10 @@ Open the [local preview](#14-how-to-test-locally) and select **About**.
    - `thoracic-unified.html`
    - `pneumonia-longitudinal.html`
    - `heart-disease.html`
+   - `icu-survival.html`
+   - `heart-cluster.html`
    - `project4lonely.html`
    - `ucla-temporal.html`
-   - `project4lonely-update.html`
    - `llm-time-series.html`
    - `context-budget-guide.html`
    - `unhack.html`
@@ -214,9 +217,23 @@ The fifth visible project opens [Can Machine Learning Predict Heart Disease?](pr
 5. The threshold example uses the fixed `examples` array in the script. Each pair contains a score in hundredths and an observed binary label. If you change the number of examples, update the caption and cell count. The calibration example uses a separate hypothetical group of 100.
 6. After editing, run the [article checks](DOCUMENTATION.md#heart-disease-article). Keep the GitHub and UCI references and the clinical disclaimer intact. No build command or Flask server is required for the portfolio.
 
+### Editing the ICU survival project
+
+The sixth card and [ICU project page](projects/icu-survival.html) share the [1920 × 1000 poster](assets/banner/icu-survival.png). It contains a headline and a chart. The [page stylesheet](projects/icu-survival.css) keeps the formal project name below the artwork.
+
+1. Edit the 34 chapters and their matching contents links in the HTML. Keep source links in the header, module table and resource list synchronized with the [repository](https://github.com/baloog/Mimic_heart_disease_24hour_analysis).
+2. The [article script](projects/icu-survival.js) reads the tables for trends, clusters, trajectories, directions, symmetric thresholds, gaps and coefficients. Keep their IDs, row order and units aligned with the controls. Update the card and chatbot if results change.
+3. In the scoring example, missing and flat trends both contribute zero. Preserve the difference between an unavailable reading and an observed flat trend. Keep the proposed thresholds separate from the labels used in the published counts.
+4. Each gallery button corresponds to the figure link in the same position. Match its `aria-controls` attribute to the link ID. Preserve the PNG dimensions, alt text and link to the original file when replacing figures in [assets/images/icu](assets/images/icu).
+5. Run the [ICU article checks](DOCUMENTATION.md#checking-the-icu-article) in both themes. Confirm the static article and all figures are still readable without scripting.
+
+### Editing the heart clustering project
+
+Replace [heart-cluster.png](assets/banner/heart-cluster.png) with a 1920 × 1000 image to update the seventh card and detail page together. In [heart-cluster.html](projects/heart-cluster.html), replace the paragraph inside `#overview` with the article body. Add any further sections before the footer and link their IDs in `.story-nav ol`.
+
 ### Editing the loneliness prediction article
 
-The sixth project opens [project4lonely.html](projects/project4lonely.html). The related multi-task project has a separate file named `project4lonely-update.html`. Keep the banner at `assets/banner/project4lonely.png` and the [repository link](https://github.com/baloog/Loneliness_Prediction).
+The eighth project opens [project4lonely.html](projects/project4lonely.html). Keep the banner at `assets/banner/project4lonely.png` and the [repository link](https://github.com/baloog/Loneliness_Prediction).
 
 1. Edit the prose, native HTML tables, MathML, Python excerpts and seven workflow diagrams directly in the article. Keep the 25 chapter links in reading order with matching section IDs. Update each compact table’s `data-heading` labels when its column headings change.
 2. Use [project4lonely.css](projects/project4lonely.css) for the charts and paired opening example. The shared article files provide the palette, mobile tables, study controls, navigation, reading progress, code controls and diagram layout.
@@ -225,7 +242,7 @@ The sixth project opens [project4lonely.html](projects/project4lonely.html). The
 
 ### Editing the temporal prediction article
 
-The seventh visible project uses [ucla-temporal.html](projects/ucla-temporal.html), [ucla-temporal.css](projects/ucla-temporal.css) and [ucla-temporal.js](projects/ucla-temporal.js). The homepage card and article use [the same banner](assets/banner/ucla-temporal.png). Keep its filename when replacing the artwork.
+The ninth visible project uses [ucla-temporal.html](projects/ucla-temporal.html), [ucla-temporal.css](projects/ucla-temporal.css) and [ucla-temporal.js](projects/ucla-temporal.js). The homepage card and article use [the same banner](assets/banner/ucla-temporal.png). Keep its filename when replacing the artwork.
 
 1. Keep chapter headings and IDs aligned with `.story-nav ol`. The GitHub link belongs below the title. Keep the six Python source links and the results link in `#source` current. Preserve the shared article stylesheet and script.
 2. Keep the five example counts in `#recorded-days`. The coverage grid reads them directly. The fold sizes are 8, 8, 8, 7 and 7. The mask example uses eight invented values to show the distinction between a recorded value and an imputed one.
@@ -235,7 +252,7 @@ The seventh visible project uses [ucla-temporal.html](projects/ucla-temporal.htm
 
 ### Editing the LLM time series benchmark article
 
-The ninth project uses [llm-time-series.html](projects/llm-time-series.html), [llm-time-series.css](projects/llm-time-series.css) and [llm-time-series.js](projects/llm-time-series.js). Keep the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark) as the GitHub destination and the [technical report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md) below the title.
+The tenth project uses [llm-time-series.html](projects/llm-time-series.html), [llm-time-series.css](projects/llm-time-series.css) and [llm-time-series.js](projects/llm-time-series.js). Keep the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark) as the GitHub destination and the [technical report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md) below the title.
 
 1. Edit the headings, article text, tables, MathML, code examples and workflow diagrams in the HTML. Keep chapter links aligned with section IDs. Each narrow table uses the corresponding `data-heading` labels for individual values.
 2. The next-value, window and token examples read the numeric MathML entries near them. Keep the window size, token intervals, slider limits and chart scales aligned with the article examples. The waveform demo uses illustrative signals and repeatable noise.
@@ -245,7 +262,7 @@ The ninth project uses [llm-time-series.html](projects/llm-time-series.html), [l
 
 ### Editing Context Budget Guide
 
-The [project page](projects/context-budget-guide.html) and tenth homepage card use the same [1920 × 1000 poster](assets/banner/context-budget-guide.png). The artwork includes the headline. Keep the calculator button in the strip below the poster so the image remains readable.
+The [project page](projects/context-budget-guide.html) and eleventh homepage card use the same [1920 × 1000 poster](assets/banner/context-budget-guide.png). The artwork includes the headline. Keep the calculator button in the strip below the poster so the image remains readable.
 
 1. If the deployment moves, update the [website](https://context-calculator-webapp.vercel.app/) and [calculator](https://context-calculator-webapp.vercel.app/#tools) links in `index.html`, `projects/context-budget-guide.html`, `chatbot.js` and the documentation. Check all nine section anchors in `#guide-data` against the new deployment. The launch buttons use `.btn--guide` in `style.css`.
 2. Edit the 27 chapters and matching contents links in the HTML. [Page styles](projects/context-budget-guide.css) extend the shared article layout. The optional `data-copy-label` on a code block changes the copy button text for the prompt, template and briefing.
@@ -254,7 +271,7 @@ The [project page](projects/context-budget-guide.html) and tenth homepage card u
 
 ### Editing the TimeLess article
 
-The eleventh project uses [unhack.html](projects/unhack.html), [unhack.css](projects/unhack.css) and [unhack.js](projects/unhack.js). Keep the existing `assets/banner/unhack.png` image, shared article styles and scripts, and the repository URL. The [test notes](DOCUMENTATION.md#timeless-article) list expected values.
+The twelfth project uses [unhack.html](projects/unhack.html), [unhack.css](projects/unhack.css) and [unhack.js](projects/unhack.js). Keep the existing `assets/banner/unhack.png` image, shared article styles and scripts, and the repository URL. The [test notes](DOCUMENTATION.md#timeless-article) list expected values.
 
 1. Update each chapter heading and its link in the contents list together. Keep Dart indentation in the code blocks and escape angle brackets in generic types. The stylesheet sets `--code-language` to Dart.
 2. The session replay reads app names and durations from `.history`. The example starts at 9 AM and spans an hour. If you change it, update the clock labels, totals, start time and default slider position together.
@@ -264,7 +281,7 @@ The eleventh project uses [unhack.html](projects/unhack.html), [unhack.css](proj
 
 ### Editing NutriQuest
 
-The twelfth card and [project page](projects/nutriquest.html) share the [NutriQuest banner](assets/banner/nutriquest.png). Keep the same filename and 1920 × 1000 dimensions when updating the artwork.
+The thirteenth card and [project page](projects/nutriquest.html) share the [NutriQuest banner](assets/banner/nutriquest.png). Keep the same filename and 1920 × 1000 dimensions when updating the artwork.
 
 1. Edit the manuscript in [nutriquest.html](projects/nutriquest.html). Keep chapter IDs in sync with `.story-nav ol`, preserve indentation in the Python blocks and update the MathML and diagrams alongside the prose. Keep the [README link](https://github.com/baloog/npq#readme) under the title. The footer and module table link to the Python files.
 2. Use [nutriquest.css](projects/nutriquest.css) for page-specific styles. The article inherits its palette, navigation, tables, code blocks and theme switch from the common project template. Keep the interactive figures hidden until [nutriquest.js](projects/nutriquest.js) initializes them.
@@ -274,7 +291,7 @@ The twelfth card and [project page](projects/nutriquest.html) share the [NutriQu
 
 ### Editing the Talk Mail article
 
-The thirteenth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
+The fourteenth project uses [talk-mail.html](projects/talk-mail.html), [talk-mail.css](projects/talk-mail.css) and [talk-mail.js](projects/talk-mail.js). Keep the shared article files, original banner and [repository URL](https://github.com/baloog/mail_hack). See [example checks](DOCUMENTATION.md#talk-mail-article) for a walkthrough.
 
 1. Keep the 25 chapter links in reading order and match each fragment to its section ID. Edit the text and workflow labels directly in the HTML. The shared diagram rules in `project-article.css` also apply to TimeLess.
 2. The practice inbox reads the paragraphs in `#sarah-body`, `#sarah-task`, `#sarah-reply` and the corresponding `#interview-*` blocks. Edit those original examples to update the inbox. The interactive drafts and demo Sent list last only until the page reloads.
