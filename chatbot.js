@@ -11,6 +11,8 @@
 */
 
 (function () {
+  // Shared terms score equally so the time window or study details decide the match.
+  var icuKeywords = ['icu', 'icu project', 'icu survival', 'icu admission', 'patient survival', 'icu outcomes', 'icu mortality', 'mimic-iii icu', 'mimic-iii', 'mimic iii', 'k-means', 'k means', 'kmeans', 'mortality'];
   var FAQ = [
     {
       id: 'about',
@@ -101,18 +103,27 @@
     {
       id: 'proj-icu-survival',
       label: 'How did you study survival in the first 24 hours of ICU admission?',
-      keywords: ['icu', 'icu project', 'icu survival', 'icu admission', 'first 24 hours', 'first 24h', '24-hour icu', 'patient survival', 'predicting patient survival', 'icu outcomes', 'icu trajectories', 'icu mortality', 'mimic-iii icu', 'heart vital signs', 'cardiac vital signs', 'cardiac deterioration', 'cardiac icu', 'patient phenotypes', 'mimic-iii', 'mimic iii', 'mimic_heart_disease_24hour_analysis', 'k-means', 'k means', 'kmeans', 'mortality'],
+      keywords: icuKeywords.concat(['24 hour', '24-hour', '24h', 'first 24 hours', 'first 24h', '24-hour icu', '61,532', '61532', 'seven vital signs', 'predicting patient survival', 'icu trajectories', 'heart vital signs', 'cardiac vital signs', 'cardiac deterioration', 'cardiac icu', 'patient phenotypes', 'mimic_heart_disease_24hour_analysis']),
       answer:
         "I studied the first 24 hours of 61,532 MIMIC-III ICU stays. I used K-Means to group similar stays and a separate rule to label changes in four vital signs. Hospital mortality was 13.65% in the group labeled “improved” and 9.95% in the group labeled “deteriorated.” These labels describe early trends and cannot predict individual survival. <a href=\"projects/icu-survival.html#article\">Read the analysis &rarr;</a> or <a href=\"projects/icu-survival.html#score-lab\">try the scoring rule &rarr;</a>. See the <a href=\"https://github.com/baloog/Mimic_heart_disease_24hour_analysis#readme\">technical documentation</a>.",
-      related: ['proj-heart-cluster', 'proj-heart', 'proj-pneumonia'],
+      related: ['proj-icu-survival-12h', 'proj-heart-cluster', 'proj-heart', 'proj-pneumonia'],
+      verified: true
+    },
+    {
+      id: 'proj-icu-survival-12h',
+      label: 'What did three vital signs reveal in the first 12 hours in the ICU?',
+      keywords: icuKeywords.concat(['12 hour', '12-hour', '12h', 'first 12 hours', 'first 12h', '12-hour icu', 'clustering icu patients', 'icu patient clustering', 'early vital signs', 'survival patterns', 'three vital signs', '3 vital signs', 'two different survival stories', 'beyond heart disease clustering', '12-hour clustering', 'icu validation audit', 'patient overlap', '52,088', '52088', 'mean blood pressure', '19.2%', '8.6%', 'hear_cluster_mimic']),
+      answer:
+        "I tracked heart rate, respiratory rate and mean blood pressure over the first 12 hours of 52,088 ICU stays. K-Means found three clusters. One contained just two stays. In the two large clusters, observed hospital mortality was <strong>19.2% and 8.6%</strong>. Patients appeared in both training and test sets, so I couldn’t establish whether cluster membership improved prediction. <a href=\"projects/icu-survival-12h.html#article\">Read the study &rarr;</a> or <a href=\"projects/icu-survival-12h.html#validation\">explore the validation audit &rarr;</a>.",
+      related: ['proj-icu-survival', 'proj-heart-cluster'],
       verified: true
     },
     {
       id: 'proj-heart-cluster',
       label: 'What did heart disease clustering reveal when you hid the diagnosis?',
-      keywords: ['heart_cluster', 'heart cluster', 'heart disease cluster', 'heart disease groups', 'patient clustering', 'patient groups', 'hidden patient groups', 'hidden patterns in heart disease', 'hide the diagnosis', 'hid the diagnosis', 'heart disease prevalence', '13 clustering experiments', '297 patient', '47.6 percentage points', 'gaussian mixture', 'hierarchical clustering', 'dbscan'],
+      keywords: ['heart_cluster', 'discovering hidden', 'heart clustering', 'clustering plots', 'heart disease patterns', 'pca', 't-sne', 'tsne', 'ward clustering', 'heart cluster', 'heart disease cluster', 'heart disease groups', 'patient clustering', 'patient groups', 'hidden patient groups', 'hidden patterns in heart disease', 'hide the diagnosis', 'hid the diagnosis', 'heart disease prevalence', '13 clustering experiments', '297 patient', '47.6 percentage points', 'gaussian mixture', 'hierarchical clustering', 'dbscan'],
       answer:
-        "I ran 13 clustering experiments on 297 patient records without using the diagnoses to form the groups. When I compared the diagnoses afterward, heart disease prevalence differed by <strong>47.6 percentage points</strong> between clusters. I also tested whether cluster membership helped predict heart disease. <a href=\"projects/heart-cluster.html#article\">View the project &rarr;</a> or <a href=\"https://github.com/baloog/heart_cluster#readme\">read the technical documentation &rarr;</a>",
+        "I grouped 297 Cleveland records without using their diagnoses. When I revealed the labels, the three K-Means groups had positive rates of 72.4%, 53.2% and 24.8%. Fitting clusters on training data alone gave each classifier one more correct prediction out of 60, while ROC-AUC fell slightly. <a href=\"projects/heart-cluster.html#article\">Read the study &rarr;</a> or <a href=\"projects/heart-cluster.html#projection-viewer\">compare the original PCA and t-SNE plots &rarr;</a>. See the <a href=\"https://github.com/baloog/heart_cluster#readme\">technical documentation</a>.",
       related: ['proj-heart', 'proj-icu-survival'],
       verified: true
     },
@@ -184,7 +195,7 @@
       label: 'What projects have you built?',
       keywords: ['project', 'projects', 'built', 'portfolio', 'work'],
       answer:
-        "I’ve built fourteen featured projects. Nine focus on healthcare ML, covering chest X-ray classification, thoracic disease progression, unified thoracic benchmarking, pneumonia progression, heart disease prediction, ICU survival analysis, heart disease clustering, loneliness classification, and UCLA score prediction from daily ratings. The others include an LLM time-series benchmark, Context Budget Guide for estimating tokens and optimizing prompts, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
+        "I’ve built fifteen featured projects. Ten focus on healthcare ML, covering chest X-ray classification, thoracic disease progression, unified thoracic benchmarking, pneumonia progression, heart disease prediction, separate 24-hour and 12-hour ICU survival studies, heart disease clustering, loneliness classification, and UCLA score prediction from daily ratings. The others include an LLM time-series benchmark, Context Budget Guide for estimating tokens and optimizing prompts, a screen-time coaching app, NutriQuest for nutrition education and meal tracking, and a voice-driven email tool. Ask me about any one by name or <a href=\"#projects\">browse them all &rarr;</a>",
       related: ['proj-chestxray', 'proj-lonely', 'skills'],
       verified: true
     },

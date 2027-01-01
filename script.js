@@ -142,7 +142,8 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     {
       rootMargin: '0px 0px -40% 0px',
-      threshold: 0.2,
+      // Long sections such as Projects never fit 20% of their height onscreen.
+      threshold: 0,
     }
   );
 

@@ -1,0 +1,22 @@
+Projects section atom concepts generated with the built-in image generation tool
+
+Dark theme
+Source image — projects-section-infinity-dark.png
+Output — projects-section-atom-dark.png
+
+Precise local edit of the attached dark-mode web mockup. Change ONLY the infinity-shaped particle sculpture at the top right. Replace it with ONE unmistakable atom made entirely out of the same luminous lavender and violet particles. Keep the whole screenshot frame at 1536 × 1024 landscape.
+
+The new decorative motif is a classic scientific atomic model, with a small spherical nucleus of densely clustered bright dots at the common center, and three slender, distinct, intersecting elliptical electron orbits surrounding the nucleus. One horizontal ellipse, two equal oblique ellipses tilted in opposite directions, crossing in perspective. Each path goes around the nucleus, with a clear gap around the nucleus, forming a graceful six-lobed atom silhouette. Each orbit is a delicate flowing mesh, several strands of tiny individually visible lilac dots, slightly luminous in front and softer behind, like the original point-cloud wave. Place one small, slightly brighter concentrated particle bead on each orbit. A balanced, airy purple particle atom in a subtle three-dimensional perspective. No solid lines, infinity shapes, text labels, extra symbols, or big neon glare. Center it in the header's right half at x=1125 y=134. Make it about 350 pixels wide and 200 pixels tall, wholly inside the header above the first panel with clear margins on all sides. Keep the same unbroken dark backdrop. Do not change the header size.
+
+Preserve the original image outside the top-right decoration. Exactly the same dark plum theme, typography, spacing, positions, and all text including "AI, ML, DL and Software Engineering", "Research Domains & Specializations", "Project Explorer", both full subtitles, both existing project titles and their categories. Keep the accordion rows without icons on the left and with their small downward chevrons on the right. Preserve the two chest X-ray banner images as supplied. No cropping, no new controls, no additional graphics.
+
+Light theme
+Image 1 — projects-section-infinity-light.png
+Image 2 — projects-section-atom-dark.png
+Output — projects-section-atom-light.png
+
+Edit Image 1, the LIGHT THEME portfolio screenshot. Reproduce it exactly except for the small illustration in the upper right corner. Replace the entire dotted infinity shape with a single scientific atomic model exactly matching the particle atom in Image 2. Image 2 is a geometry reference ONLY for its atom. Preserve the warm LIGHT theme and layout of Image 1. Render one clean 1536 × 1024 landscape web mockup in light mode.
+
+Place the atom centered at x=1105, y=132, about 290 pixels wide and 200 pixels high, with breathing room above and below, matching the size, dot textures, orientation and shape of Image 2. Use a slightly deeper violet and purple for the dot particles so they have good contrast on the pale background. Show a small spherical nucleus made of tiny densely clustered purple dots and three distinct, closed, intersecting elliptical orbits around the nucleus, one horizontal and two oblique. Each orbit is an airy ribbon of individual pinpoint-size lavender and violet particles, delicate but clearly visible, with one concentrated slightly larger electron on each ring. Keep the center clear, the six-lobed atom silhouette unmistakable, and the light background continuous. No solid lines or background patches. No infinity loop.
+
+Preserve the rest of Image 1 precisely. The same warm ivory background with mint and lavender tints. Exact text, typesetting, margins, dark navy headings and both cards and their banner images unchanged. Preserve "AI, ML, DL and Software Engineering", "Research Domains & Specializations", "Project Explorer", the full subtitles, all project titles and categories exactly. No icons to the left of the two accordion headings. Keep the small purple chevrons at the far right. No cropping or new controls.

@@ -1,0 +1,46 @@
+Projects section concepts generated with the built-in image generation tool
+
+Light theme
+Source image — projects-section-concept.png
+Output — projects-section-infinity-light.png
+
+Edit the supplied design of the Projects section of a portfolio into a polished LIGHT THEME version. Render a single flat 1536 by 1024 landscape website screenshot, same 3:2 aspect ratio and composition as the reference. Keep the exact project banner images, card order, wording, and layout. Make the following deliberate changes.
+
+1. Render the site's warm, luminous light theme. Main background warm ivory #FBF7F0 with a subtle soft pale mint wash fading to ivory in the upper left and a haze of light lavender in the upper right. Headings deep dark navy slate #2D3748. Secondary text #4A5568. Lavender-plum accent #693496. Both full-width accordion rows on soft near-white warm surfaces with fine pale lavender borders, very subtle soft shadows and rounded corners. Both project cards are warm white with a quiet pale outline and soft shadow. Leave the colorful medical banner images as they are in the reference. Maintain excellent contrast, exact typography and spacing, no dark background anywhere except within the two existing project banners.
+
+2. Completely replace the top-right decorative wave with a clearly recognizable HORIZONTAL INFINITY symbol ∞ formed by a graceful flowing mesh of many small, individually visible violet and lavender particles. A single continuous ribbon of tiny dots with TWO FULLY CLOSED, OPEN-CENTERED LOOPS that cross in the middle, twisting in depth at the crossover, an elegant horizontal figure eight. Wide, symmetrical, airy point-cloud ribbon, darker purple dots at the near edges, fading lavender dots behind. Entire infinity symbol visible, centered in the empty space to the right of the large two-line title, with generous space from the heading. It must be unmistakably the shape of ∞, not a wavy line, not a text glyph, not a solid band, no trailing lines. No framing box.
+
+3. Remove BOTH square icons on the left of the accordion headings entirely, including the hierarchy diagram and the sliders. No icons or badges before either heading. Move both accordion titles and their subtitles left so they start approximately 28px inside the left edges of their rows, aligned with the left banner inset. Remove all empty icon gutters. KEEP the small purple downward chevron at the far right of EACH row. Both rows are closed.
+
+Preserve all visible large and small text in this order and spelled exactly as given:
+"PROJECTS"
+"AI, ML, DL and Software"
+"Engineering"
+"Research Domains & Specializations"
+"Explore 15 projects across 4 research domains and 10 academic specializations."
+"Project Explorer"
+"Discover projects by research domain, technical method, and project type using interactive filters."
+Left card "Chest X-ray Disease Identification and Classification" and "MEDICAL AI / COMPUTER VISION"
+Right card "Longitudinal Thoracic Disease Progression Analysis" and "MEDICAL AI / LONGITUDINAL ANALYSIS"
+
+Full view through the bottom of both cards. No other text, no navigation bar, no annotations, no additional controls, no mockup framing. Crisp high-fidelity desktop web design, readable text.
+
+Dark theme
+Image 1 — projects-section-infinity-light.png
+Image 2 — projects-section-concept.png
+Output — projects-section-infinity-dark.png
+
+Create a matching DARK THEME variant of image 1. Use image 1 as the exact geometry and content reference to edit, including the elegant horizontal infinity loop made of dots and the two icon-free, text-only accordion rows with a chevron at the right end of each. Use image 2 ONLY as a color palette reference for the dark background, white type, pale lavender accent text, and restrained plum panels. Ignore its decorations and icons. This is a precise theme change. Preserve all of the layout, composition, spacing, existing heatmap banner and chest X-ray banner imagery, hierarchy and text exactly as they appear in image 1. Render one clean dark website section screenshot, same 1536 by 1024 landscape composition as image 1, filling the frame.
+
+Background near-black with a subtle, deep purple wash. Headings clean white, subtitles light muted lavender. The same full horizontal infinity figure ∞ on the right side of the title, in luminous lavender-violet pinpoint particles with restrained glow, airy and distinct, the same two connected and completely closed loops, open centers with a twist at the center. Under the header, two full-width, rounded near-black plum accordion rows with fine violet borders. No icon boxes, no icons to the left of the headings, keep the titles aligned to the left as in image 1. Each row has only a small lavender down chevron on the far right. Below the rows, the same two cards, captions and colorful original banner images on dark, subtly purple card surfaces with fine violet edges. No extra UI or chrome. Keep every word sharp and legible.
+
+Exact text from image 1:
+"PROJECTS"
+"AI, ML, DL and Software"
+"Engineering"
+"Research Domains & Specializations"
+"Explore 15 projects across 4 research domains and 10 academic specializations."
+"Project Explorer"
+"Discover projects by research domain, technical method, and project type using interactive filters."
+Left card "Chest X-ray Disease Identification and Classification" and "MEDICAL AI / COMPUTER VISION"
+Right card "Longitudinal Thoracic Disease Progression Analysis" and "MEDICAL AI / LONGITUDINAL ANALYSIS"

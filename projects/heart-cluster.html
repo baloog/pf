@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>What Happens When We Hide the Diagnosis? Discovering Hidden Patterns in Heart Disease Through Unsupervised Learning | Vignesh Balaji Ravichandran</title>
+    <title>Can Machine Learning Discover Heart Disease Patterns Without Knowing Who Has Heart Disease? | Vignesh Balaji Ravichandran</title>
     <meta name="description" content="I compared 13 clustering experiments on 297 patient records to see whether groups formed without diagnoses differed in heart disease prevalence." />
     <meta name="author" content="Vignesh Balaji Ravichandran" />
     <link rel="stylesheet" href="../style.css" />
@@ -11,31 +11,33 @@
     <link rel="stylesheet" href="heart-cluster.css" />
     <script src="../script.js" defer></script>
     <script src="project-article.js" defer></script>
+    <script src="heart-cluster.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#project-main">Skip to project content</a>
     <main id="project-main">
-      <section class="hero reveal-on-scroll">
+      <section class="hero cluster-hero">
         <div class="hero-image-layer" aria-hidden="true">
-          <img class="hero-image" src="../assets/banner/heart-cluster.png" alt="Heart disease clustering banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <img class="hero-image" src="../assets/images/heart-cluster/kmeans-overlap.png" alt="How 297 records move between the two-cluster and three-cluster K-Means results" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
           <div class="image-placeholder" aria-hidden="true">Project banner unavailable</div>
         </div>
-        <div class="hero__overlay"></div>
         <div class="hero__content">
           <p class="eyebrow">Project Detail</p>
           <h1 class="hero__title">Discovering Hidden Patient Groups in Heart Disease Using Machine Learning</h1>
           <p class="hero__headline">297 patient records • <span>13 clustering experiments</span></p>
         </div>
       </section>
-      <article class="section section--soft study-article" id="article" aria-labelledby="article-title">
+      <article class="section section--soft study-article cluster-story" id="article" aria-labelledby="article-title">
         <div class="reading-track" aria-hidden="true"><div></div></div>
         <header class="section__header story-header">
           <span class="section__eyebrow">Healthcare ML / Unsupervised Learning</span>
-          <h2 id="article-title">What Happens When We Hide the Diagnosis? <span>Discovering Hidden Patterns in Heart Disease Through Unsupervised Learning</span></h2>
+          <h2 id="article-title">Can Machine Learning Discover Heart Disease Patterns Without Knowing Who Has Heart Disease?</h2>
           <nav class="cluster-links" aria-label="Project links">
             <a class="research-link" href="https://github.com/baloog/heart_cluster">GitHub Repository</a>
             <a class="research-link" href="https://github.com/baloog/heart_cluster#readme">Technical Documentation</a>
+            <a class="research-link" href="https://github.com/baloog/heart_cluster/tree/main/outputs">Experimental Outputs</a>
           </nav>
+          <p class="story-deck">Exploring four unsupervised learning algorithms, thirteen clustering experiments, and the relationship between patient similarity and predictive performance using the UCI Cleveland Heart Disease dataset.</p>
           <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
         </header>
         <div class="project-card story-layout">
@@ -43,17 +45,1498 @@
             <details open>
               <summary>In this article<span class="chapter-label"></span></summary>
               <ol>
-                <li><a href="#overview">Overview</a></li>
+                <li><a href="#overview">Hiding the diagnosis</a></li>
+                <li><a href="#tasks">Two learning tasks</a></li>
+                <li><a href="#dataset">Cleveland dataset</a></li>
+                <li><a href="#predictors">Seven variables</a></li>
+                <li><a href="#preparation">Scaling and encoding</a></li>
+                <li><a href="#experiments">Experiment design</a></li>
+                <li><a href="#kmeans">K-Means</a></li>
+                <li><a href="#profiles">Three patient groups</a></li>
+                <li><a href="#gap">The 47.6-point gap</a></li>
+                <li><a href="#mixtures">Gaussian mixtures</a></li>
+                <li><a href="#ward">Ward clustering</a></li>
+                <li><a href="#dbscan">DBSCAN</a></li>
+                <li><a href="#radius">Neighborhood distance</a></li>
+                <li><a href="#metrics">Evaluation metrics</a></li>
+                <li><a href="#comparison">All 13 experiments</a></li>
+                <li><a href="#choice">Choosing a model</a></li>
+                <li><a href="#visualizations">PCA and t-SNE plots</a></li>
+                <li><a href="#phenotype">Adding a cluster ID</a></li>
+                <li><a href="#leakage">Data leakage</a></li>
+                <li><a href="#prediction">Prediction results</a></li>
+                <li><a href="#errors">Classification errors</a></li>
+                <li><a href="#lessons">Ten lessons</a></li>
+                <li><a href="#takeaways">What worked</a></li>
+                <li><a href="#future">Next experiments</a></li>
+                <li><a href="#healthcare">Lessons for ICU research</a></li>
+                <li><a href="#conclusion">Conclusion</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+                <li><a href="#resources">Source code and data</a></li>
               </ol>
               <a class="story-back" href="#article">↑ Back to title</a>
             </details>
           </nav>
           <div class="story-copy">
             <div id="overview">
-              <!-- Replace this paragraph with the article body. -->
-              <p>Article coming soon.</p>
+              <h3>What Happens When I Remove the Answer From a Machine Learning Problem?</h3>
+              <p>Most of my earlier machine learning experiments involving heart disease followed a supervised learning approach.</p>
+              <p>I provided a model with patient characteristics such as age, cholesterol, blood pressure, and other clinical measurements, along with information indicating whether the patient had heart disease.</p>
+              <p>The model learned relationships between those measurements and the diagnosis. I then evaluated how accurately it could classify previously unseen observations.</p>
+              <p>For this project, I wanted to approach the problem differently.</p>
+              <p class="story-question">What would happen if I completely removed the diagnosis from the learning process?</p>
+              <p>Could a machine learning algorithm organize patients into meaningful groups using only their physiological and clinical characteristics?</p>
+              <p>Would those groups demonstrate different distributions of heart disease when I eventually examined their diagnosis labels?</p>
+              <p>And if the algorithm discovered useful patterns, could I introduce those patterns into a supervised machine learning model to improve its predictions?</p>
+              <p>These questions led me to develop a project centered around unsupervised learning, patient clustering, computational phenotyping, and hybrid machine learning.</p>
+              <p>I experimented with four clustering algorithms across thirteen configurations, evaluated their statistical characteristics, visualized their behavior using dimensionality reduction, and investigated whether cluster membership could improve heart disease classification.</p>
+              <p>Some approaches worked reasonably well. Others produced overlapping groups, extremely small clusters, or no clusters at all.</p>
+              <p>The most valuable part of this project was understanding why different clustering algorithms behaved differently when they were given exactly the same dataset.</p>
+              <nav class="study-links" aria-label="Explore the results"><a href="#overlap">See how the groups changed</a><a href="#projection-viewer">Compare all 13 experiments</a><a href="#classifier-lab">See what changed in prediction</a></nav>
             </div>
+
+            <section id="tasks">
+              <h3>Understanding the Difference Between Classification and Clustering</h3>
+              <p>Before implementing the algorithms, I wanted to clearly distinguish the two machine learning problems I was investigating.</p>
+              <p>In supervised classification, the model receives both input measurements and known outcomes.</p>
+              <p>Given a collection of patient characteristics <var>X</var>, the objective is to learn a function that predicts the associated disease label <var>y</var>.</p>
+              <div class="story-equation"><math display="block" aria-label="The predicted diagnosis is a function of the input measurements."><mover><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>f</mi><mo>(</mo><mi>X</mi><mo>)</mo></math></div>
+              <p>In clustering, the algorithm receives only the input measurements.</p>
+              <p>Its objective is to discover groups of observations that share similarities within the selected feature representation.</p>
+              <div class="story-equation"><math display="block" aria-label="Cluster assignment C is a function of the inputs."><mi>C</mi><mo>=</mo><mi>f</mi><mo>(</mo><mi>X</mi><mo>)</mo></math></div>
+              <p>The resulting cluster assignment <var>C</var> represents membership in a mathematically discovered group.</p>
+              <div class="story-table compact-table results-table words" id="tasks-data">
+                <table aria-label="Characteristic and Supervised classification and Unsupervised clustering">
+                  <thead>
+                    <tr><th scope="col">Characteristic</th><th scope="col">Supervised classification</th><th scope="col">Unsupervised clustering</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Known diagnosis during training</th><td data-heading="Supervised classification">Available</td><td data-heading="Unsupervised clustering">Excluded</td></tr>
+                    <tr><th scope="row">Primary objective</th><td data-heading="Supervised classification">Predict an outcome</td><td data-heading="Unsupervised clustering">Discover underlying structure</td></tr>
+                    <tr><th scope="row">Output</th><td data-heading="Supervised classification">Disease prediction</td><td data-heading="Unsupervised clustering">Cluster membership</td></tr>
+                    <tr><th scope="row">Evaluation</th><td data-heading="Supervised classification">Accuracy, F1-score, ROC-AUC</td><td data-heading="Unsupervised clustering">Silhouette, Davies–Bouldin, Calinski–Harabasz</td></tr>
+                    <tr><th scope="row">Main research question</th><td data-heading="Supervised classification">Can I predict heart disease?</td><td data-heading="Unsupervised clustering">Can I discover distinct patient profiles?</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I wanted to investigate both approaches within the same project and understand whether combining them offered additional value.</p>
+              <figure class="story-flow">
+                <figcaption>When does the diagnosis enter the experiment?</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Cleveland heart disease records</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Clinical measurements only</div><div class="path-node">Cluster similar records</div><div class="path-node">Reveal diagnoses and compare their prevalence</div></div>
+                    <div><div class="path-node">Clinical measurements and diagnoses</div><div class="path-node">Train baseline and cluster-enhanced classifiers</div><div class="path-node">Compare predictions on held-out records</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This experimental structure allowed me to investigate two separate forms of usefulness.</p>
+              <p>The first was whether clustering could help explain the population.</p>
+              <p>The second was whether clustering could help predict individual outcomes.</p>
+            </section>
+
+            <section id="dataset">
+              <h3>Exploring the Heart Disease Dataset</h3>
+              <p>I used the Cleveland Heart Disease dataset from the UCI Machine Learning Repository.</p>
+              <p>The original dataset contained 303 observations and a combination of demographic, physiological, exercise-related, and diagnostic measurements.</p>
+              <p>The original diagnosis values were converted into a binary classification target.</p>
+              <div class="story-equation"><math display="block" aria-label="Zero indicates absence of heart disease and one indicates presence."><mi>y</mi><mo>=</mo><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mn>0</mn></mtd><mtd><mtext>Absence of heart disease</mtext></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mtext>Presence of heart disease</mtext></mtd></mtr></mtable></math></div>
+              <p>I performed data cleaning and removed records containing missing values before conducting the main experiments.</p>
+              <h4>Dataset preparation</h4>
+              <div class="story-table text-table study-terms" id="dataset-data">
+                <table aria-label="Dataset characteristic and Count">
+                  <thead>
+                    <tr><th scope="col">Dataset characteristic</th><th scope="col">Count</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Original patient records</th><td>303</td></tr>
+                    <tr><th scope="row">Records removed during cleaning</th><td>6</td></tr>
+                    <tr><th scope="row">Complete patient records</th><td>297</td></tr>
+                    <tr><th scope="row">Positive heart disease labels</th><td>137</td></tr>
+                    <tr><th scope="row">Negative heart disease labels</th><td>160</td></tr>
+                    <tr><th scope="row">Positive label percentage</th><td>46.13%</td></tr>
+                    <tr><th scope="row">Negative label percentage</th><td>53.87%</td></tr>
+                    <tr><th scope="row">Original predictor variables</th><td>13</td></tr>
+                    <tr><th scope="row">Variables selected for clustering</th><td>7</td></tr>
+                    <tr><th scope="row">Numerical columns after transformation</th><td>13</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The relatively balanced classification labels made the dataset useful for investigating how disease prevalence differed across the discovered groups.</p>
+              <p class="study-aside">An important detail was that I excluded the diagnosis target from every clustering algorithm.</p>
+              <p>The outcome remained available separately for evaluating the resulting groups after clustering.</p>
+            </section>
+
+            <section id="predictors">
+              <h3>Selecting the Features for Clustering</h3>
+              <p>Although the dataset contained thirteen predictor variables, I selected seven measurements for the unsupervised analysis.</p>
+              <p>My reasoning was to start with a representation that could be interpreted using familiar clinical measurements.</p>
+              <div class="story-table compact-table results-table words" id="columns-data">
+                <table aria-label="Feature and Variable and Data type">
+                  <thead>
+                    <tr><th scope="col">Feature</th><th scope="col">Variable</th><th scope="col">Data type</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Age</th><td data-heading="Variable"><code>age</code></td><td data-heading="Data type">Numerical</td></tr>
+                    <tr><th scope="row">Resting blood pressure</th><td data-heading="Variable"><code>trestbps</code></td><td data-heading="Data type">Numerical</td></tr>
+                    <tr><th scope="row">Serum cholesterol</th><td data-heading="Variable"><code>chol</code></td><td data-heading="Data type">Numerical</td></tr>
+                    <tr><th scope="row">Maximum heart rate achieved</th><td data-heading="Variable"><code>thalach</code></td><td data-heading="Data type">Numerical</td></tr>
+                    <tr><th scope="row">Chest pain category</th><td data-heading="Variable"><code>cp</code></td><td data-heading="Data type">Categorical</td></tr>
+                    <tr><th scope="row">Fasting blood sugar indicator</th><td data-heading="Variable"><code>fbs</code></td><td data-heading="Data type">Categorical</td></tr>
+                    <tr><th scope="row">Resting electrocardiographic category</th><td data-heading="Variable"><code>restecg</code></td><td data-heading="Data type">Categorical</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These features provided a combination of physiological measurements and categorical clinical observations.</p>
+              <p>I wanted to investigate whether this smaller collection of measurements contained enough structure to distinguish different patient profiles.</p>
+              <p>The remaining variables were available later during the supervised classification experiments.</p>
+            </section>
+
+            <section id="preparation">
+              <h3>Why Preprocessing Matters So Much in Clustering</h3>
+              <p>One of the earliest lessons I learned from this project was how strongly clustering depends on the numerical representation of the data.</p>
+              <p>Consider three hypothetical observations.</p>
+              <div class="story-table compact-table results-table" id="records-data">
+                <table aria-label="Record and Age and Cholesterol and Maximum heart rate">
+                  <thead>
+                    <tr><th scope="col">Record</th><th scope="col">Age</th><th scope="col">Cholesterol</th><th scope="col">Maximum heart rate</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">A</th><td data-heading="Age">45</td><td data-heading="Cholesterol">180</td><td data-heading="Maximum heart rate">160</td></tr>
+                    <tr><th scope="row">B</th><td data-heading="Age">50</td><td data-heading="Cholesterol">280</td><td data-heading="Maximum heart rate">155</td></tr>
+                    <tr><th scope="row">C</th><td data-heading="Age">65</td><td data-heading="Cholesterol">200</td><td data-heading="Maximum heart rate">130</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>If I calculate the Euclidean distance between records A and B using the raw values, I obtain</p>
+              <div class="story-equation">
+                <math class="long-distance" display="block" aria-label="The raw distance is the square root of the sum of squared differences in age, cholesterol and maximum heart rate."><mi>d</mi><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><msqrt><msup><mrow><mo>(</mo><mn>45</mn><mo>−</mo><mn>50</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>180</mn><mo>−</mo><mn>280</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>160</mn><mo>−</mo><mn>155</mn><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math>
+                <math class="short-distance" display="block" aria-label="The square root of 25 plus 10,000 plus 25."><mi>d</mi><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><msqrt><mn>25</mn><mo>+</mo><mn>10,000</mn><mo>+</mo><mn>25</mn></msqrt></math>
+              </div>
+              <div class="story-equation"><math display="block" aria-label="The distance from A to B is approximately 100.25."><mi>d</mi><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>≈</mo><mn>100.25</mn></math></div>
+              <p>The cholesterol difference dominates this calculation because its numerical variation is substantially larger.</p>
+              <p>A clustering algorithm operating directly on these measurements could assign disproportionate importance to cholesterol simply because of its measurement scale.</p>
+              <figure class="study-demo cluster-lab" id="distance-lab" hidden>
+                <figcaption>Which measurements drive the distance?</figcaption>
+                <p class="study-note">Compare the three hypothetical records above. The standardized example calculates the mean and population standard deviation from these three rows alone.</p>
+                <div class="study-options" id="record-pair" role="group" aria-label="Select records"><button type="button">A and B</button><button type="button">A and C</button><button type="button">B and C</button></div>
+                <div class="study-options" id="scale-mode" role="group" aria-label="Choose a scale"><button type="button">Raw values</button><button type="button">Standardized</button></div>
+                <div class="study-bars" id="distance-bars"></div>
+                <p class="study-result" role="status" id="distance-result"></p>
+              </figure>
+              <h4>Standardizing Numerical Features</h4>
+              <p>I used <code>StandardScaler</code> to transform numerical features according to their means and standard deviations.</p>
+              <div class="story-equation"><math display="block" aria-label="Subtract the mean from x and divide by the standard deviation."><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi></mrow></mfrac></math></div>
+              <p>This made the numerical scales more comparable before calculating distances.</p>
+              <h4>Encoding Categorical Features</h4>
+              <p>The categorical variables introduced another challenge.</p>
+              <p>Suppose chest pain categories are represented by numerical codes.</p>
+              <p>A distance-based algorithm may interpret the difference between categories one and four as three times the difference between categories one and two.</p>
+              <p>That mathematical relationship may have no meaningful interpretation for the original categories.</p>
+              <p>I used one-hot encoding to represent the categories independently.</p>
+              <h4>Preprocessing implementation</h4>
+              <p>The preprocessing architecture follows this structure.</p>
+              <div class="story-code"><pre><code>from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import (
+    StandardScaler,
+    OneHotEncoder
+)
+
+numeric_features = [
+    "age",
+    "trestbps",
+    "chol",
+    "thalach"
+]
+
+categorical_features = [
+    "cp",
+    "fbs",
+    "restecg"
+]
+
+preprocessor = ColumnTransformer([
+    (
+        "num",
+        StandardScaler(),
+        numeric_features
+    ),
+    (
+        "cat",
+        OneHotEncoder(handle_unknown="ignore"),
+        categorical_features
+    )
+])</code></pre></div>
+              <p>The seven selected variables produced thirteen numerical columns after transformation.</p>
+              <figure class="story-flow">
+                <figcaption>From seven selected variables to thirteen columns</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">297 complete records</div>
+                  <div class="path-node">Select seven clinical variables</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Four numerical variables</div><div class="path-node">StandardScaler</div><div class="path-node">Four standardized columns</div></div>
+                    <div><div class="path-node">Three categorical variables</div><div class="path-node">One-hot encoding</div><div class="path-node">Nine indicator columns</div></div>
+                  </div>
+                  <div class="path-node">13-dimensional feature matrix</div>
+                  <div class="path-node">Clustering experiments</div>
+                </div>
+              </figure>
+              <p>The resulting feature space defined what the algorithms would consider similar or different.</p>
+              <p>I later realized that preprocessing is itself an important modeling decision in unsupervised learning. Changing the scaling method, selected variables, or categorical representation changes the geometry of the data and potentially changes the groups that emerge.</p>
+            </section>
+
+            <section id="experiments">
+              <h3>Designing the Clustering Experiments</h3>
+              <p>I selected four algorithms representing different approaches to unsupervised learning.</p>
+              <div class="story-table compact-table results-table words" id="configs-data">
+                <table aria-label="Algorithm and Clustering approach and Configurations">
+                  <thead>
+                    <tr><th scope="col">Algorithm</th><th scope="col">Clustering approach</th><th scope="col">Configurations</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">K-Means</th><td data-heading="Clustering approach">Centroid-based</td><td data-heading="Configurations">4</td></tr>
+                    <tr><th scope="row">Gaussian Mixture Model</th><td data-heading="Clustering approach">Probability-based</td><td data-heading="Configurations">4</td></tr>
+                    <tr><th scope="row">Agglomerative Clustering</th><td data-heading="Clustering approach">Hierarchical</td><td data-heading="Configurations">4</td></tr>
+                    <tr><th scope="row">DBSCAN</th><td data-heading="Clustering approach">Density-based</td><td data-heading="Configurations">1</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Clustering approach"></td><td data-heading="Configurations">13</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>For K-Means, Gaussian Mixture Models, and Agglomerative Clustering, I evaluated cluster counts from two through five.</p>
+              <p>For DBSCAN, I evaluated a fixed neighborhood configuration.</p>
+              <figure class="story-flow">
+                <figcaption>Experimental architecture</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">One preprocessed feature matrix</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">K-Means and Gaussian mixtures</div><div class="path-node">K = 2, 3, 4, 5 for each method</div></div>
+                    <div><div class="path-node">Ward clustering</div><div class="path-node">K = 2, 3, 4, 5</div></div>
+                    <div><div class="path-node">DBSCAN</div><div class="path-node">One density configuration</div></div>
+                  </div>
+                  <div class="path-node">13 experiments</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">Compare internal metrics</div></div>
+                    <div><div class="path-node">Plot PCA and t-SNE projections</div></div>
+                    <div><div class="path-node">Examine diagnosis distributions</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>Using a shared preprocessing pipeline allowed me to investigate how the assumptions of each algorithm affected the resulting group assignments.</p>
+            </section>
+
+            <section id="kmeans">
+              <h3>Experiment 1 — K-Means Clustering</h3>
+              <p>K-Means was the first algorithm I investigated because its optimization objective is relatively straightforward to understand and interpret.</p>
+              <p>The algorithm assigns observations to their nearest cluster center and repeatedly updates those centers until the assignments converge.</p>
+              <p>Its objective is to minimize the within-cluster sum of squared distances.</p>
+              <div class="story-equation"><math display="block" aria-label="Sum the squared distances from observations to their assigned cluster centers."><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow></munder><msup><mrow><mo>‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>k</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></math></div>
+              <p>Here, <var>C<sub>k</sub></var> represents the observations assigned to cluster <var>k</var>, and <var>μ<sub>k</sub></var> represents its centroid.</p>
+              <p>I implemented the algorithm using Scikit-learn.</p>
+              <div class="story-code"><pre><code>from sklearn.cluster import KMeans
+
+model = KMeans(
+    n_clusters=k,
+    random_state=42,
+    n_init=10
+)
+
+labels = model.fit_predict(X)</code></pre></div>
+              <p>The multiple initialization attempts helped reduce dependence on a single initial arrangement of cluster centers.</p>
+              <h4>K-Means experimental results</h4>
+              <div class="story-table compact-table results-table" id="kmeans-data">
+                <table aria-label="Clusters and Silhouette ↑ and Davies–Bouldin ↓ and Calinski–Harabasz ↑ and Disease-label gap">
+                  <thead>
+                    <tr><th scope="col">Clusters</th><th scope="col">Silhouette ↑</th><th scope="col">Davies–Bouldin ↓</th><th scope="col">Calinski–Harabasz ↑</th><th scope="col">Disease-label gap</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">2</th><td data-heading="Silhouette ↑">0.1834</td><td data-heading="Davies–Bouldin ↓">1.877</td><td data-heading="Calinski–Harabasz ↑">76.97</td><td data-heading="Disease-label gap">41.76 pp</td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Silhouette ↑">0.1791</td><td data-heading="Davies–Bouldin ↓">1.785</td><td data-heading="Calinski–Harabasz ↑">64.80</td><td data-heading="Disease-label gap">47.60 pp</td></tr>
+                    <tr><th scope="row">4</th><td data-heading="Silhouette ↑">0.1723</td><td data-heading="Davies–Bouldin ↓">1.680</td><td data-heading="Calinski–Harabasz ↑">56.87</td><td data-heading="Disease-label gap">47.56 pp</td></tr>
+                    <tr><th scope="row">5</th><td data-heading="Silhouette ↑">0.1466</td><td data-heading="Davies–Bouldin ↓">1.787</td><td data-heading="Calinski–Harabasz ↑">50.48</td><td data-heading="Disease-label gap">54.55 pp</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The two-cluster configuration achieved the highest silhouette and Calinski–Harabasz scores.</p>
+              <p>The four-cluster configuration achieved the lowest Davies–Bouldin score.</p>
+              <p>The five-cluster configuration produced the largest difference in positive disease-label percentages among the K-Means experiments.</p>
+              <p>This was my first indication that selecting the most appropriate number of clusters would require more than identifying the maximum value in a results table.</p>
+              <p>Different metrics were rewarding different characteristics of the resulting groups.</p>
+              <p class="study-links"><a href="#plots-kmeans_k2">Compare the K-Means plots for K = 2 →</a></p>
+            </section>
+
+            <section id="profiles">
+              <h3>Why I Investigated Three Clusters More Closely</h3>
+              <p>Although the two-cluster configuration achieved the highest silhouette score, I was interested in whether introducing a third cluster could reveal additional relationships between the clinical measurements.</p>
+              <p>The difference between the silhouette scores for two and three clusters was relatively small.</p>
+              <div class="story-equation"><math display="block" aria-label="The silhouette scores differ by 0.0043."><mn>0.1834</mn><mo>−</mo><mn>0.1791</mn><mo>=</mo><mn>0.0043</mn></math></div>
+              <p>The three-cluster configuration also produced a larger difference in observed heart disease prevalence.</p>
+              <p>I examined the original clinical measurements associated with each group.</p>
+              <figure class="study-demo" id="overlap">
+                <figcaption>Where did the same 297 records go when K changed?</figcaption>
+                <a class="plot-image" href="../assets/images/heart-cluster/kmeans-overlap.png" data-source="https://github.com/baloog/heart_cluster/blob/main/docs/kmeans-overlap.png" aria-label="Enlarge K-Means overlap between two and three clusters. Of 143 records in the first group, 130 appear in Cluster 2 in the three-cluster run.">
+                  <img src="../assets/images/heart-cluster/kmeans-overlap.png" alt="K-Means overlap between two and three clusters. Of 143 records in the first group, 130 appear in Cluster 2 in the three-cluster run." width="2112" height="1056" loading="lazy" />
+                  <span>Enlarge the overlap diagram <span aria-hidden="true">⤢</span></span>
+                </a>
+                <p class="study-note">Follow each band from left to right. Its width shows how many records the two groups share. Each percentage comes from diagnoses revealed after clustering.</p>
+              </figure>
+              <h4>K-Means patient profiles with three clusters</h4>
+              <div class="story-table compact-table results-table" id="profiles-data">
+                <table aria-label="Characteristic and Cluster 0 and Cluster 1 and Cluster 2">
+                  <thead>
+                    <tr><th scope="col">Characteristic</th><th scope="col">Cluster 0</th><th scope="col">Cluster 1</th><th scope="col">Cluster 2</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Patient records</th><td data-heading="Cluster 0">87</td><td data-heading="Cluster 1">77</td><td data-heading="Cluster 2">133</td></tr>
+                    <tr><th scope="row">Mean age</th><td data-heading="Cluster 0">59.1</td><td data-heading="Cluster 1">60.6</td><td data-heading="Cluster 2">48.0</td></tr>
+                    <tr><th scope="row">Resting blood pressure</th><td data-heading="Cluster 0">127.6</td><td data-heading="Cluster 1">148.8</td><td data-heading="Cluster 2">124.5</td></tr>
+                    <tr><th scope="row">Cholesterol</th><td data-heading="Cluster 0">235.6</td><td data-heading="Cluster 1">289.3</td><td data-heading="Cluster 2">230.7</td></tr>
+                    <tr><th scope="row">Maximum heart rate</th><td data-heading="Cluster 0">124.1</td><td data-heading="Cluster 1">152.6</td><td data-heading="Cluster 2">164.5</td></tr>
+                    <tr><th scope="row">Positive labels</th><td data-heading="Cluster 0">63</td><td data-heading="Cluster 1">41</td><td data-heading="Cluster 2">33</td></tr>
+                    <tr><th scope="row">Negative labels</th><td data-heading="Cluster 0">24</td><td data-heading="Cluster 1">36</td><td data-heading="Cluster 2">100</td></tr>
+                    <tr><th scope="row">Heart disease percentage</th><td data-heading="Cluster 0">72.4%</td><td data-heading="Cluster 1">53.2%</td><td data-heading="Cluster 2">24.8%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo cluster-lab" id="profile-lab" hidden>
+                <figcaption>Explore the three K-Means profiles</figcaption>
+                <p class="study-note">Choose a measurement to compare group averages. Select positive labels to reveal the diagnoses held back during fitting.</p>
+                <label for="profile-measure">Compare groups by</label>
+                <select id="profile-measure">
+                  <option value="4">Peak heart rate (bpm)</option>
+                  <option value="1">Age (years)</option>
+                  <option value="2">Resting BP (mmHg)</option>
+                  <option value="3">Cholesterol (mg/dL)</option>
+                  <option value="7">Positive labels (%)</option>
+                </select>
+                <div class="study-bars" id="profile-bars"></div>
+                <p class="study-result" role="status" id="profile-result"></p>
+                <a href="#plots-kmeans_k3">Compare both projections for K = 3 →</a>
+              </figure>
+              <p>The three groups demonstrated noticeably different characteristics. <a class="story-ref" href="https://github.com/baloog/heart_cluster/tree/main/outputs/cluster_summaries">GitHub</a></p>
+              <h4>Cluster 0 — Lower Maximum Heart Rate</h4>
+              <p>The first cluster contained 87 observations.</p>
+              <p>Its members had an average age of 59.1 years and an average maximum achieved heart rate of 124.1 beats per minute.</p>
+              <p>Of the 87 records, 63 contained positive heart disease labels.</p>
+              <p>This represented the highest observed disease-label percentage among the three groups.</p>
+              <h4>Cluster 1 — Higher Blood Pressure and Cholesterol</h4>
+              <p>The second cluster contained 77 observations.</p>
+              <p>It demonstrated the highest average resting blood pressure and cholesterol measurements.</p>
+              <p>Its average age was relatively close to Cluster 0, but its average maximum achieved heart rate was 28.5 beats per minute higher.</p>
+              <p>Approximately 53.2% of the records contained positive disease labels.</p>
+              <h4>Cluster 2 — Younger With Higher Maximum Heart Rate</h4>
+              <p>The third cluster contained 133 observations.</p>
+              <p>Its members had the lowest average age, the lowest average resting blood pressure, and the highest average maximum achieved heart rate.</p>
+              <p>Approximately 24.8% of its observations contained positive heart disease labels.</p>
+            </section>
+
+            <section id="gap">
+              <h3>The Most Interesting Finding From K-Means</h3>
+              <p>The difference between the highest and lowest observed disease percentages was approximately 47.60 percentage points.</p>
+              <div class="story-equation"><math display="block" aria-label="72.4 percent minus 24.8 percent is 47.6 percentage points."><mn>72.4</mn><mo>%</mo><mo>−</mo><mn>24.8</mn><mo>%</mo><mo>=</mo><mn>47.6</mn><mtext> percentage points</mtext></math></div>
+              <p>The proportion of positive heart disease labels in Cluster 0 was approximately 2.92 times the proportion observed in Cluster 2.</p>
+              <div class="story-equation"><math display="block" aria-label="The ratio of 63 out of 87 to 33 out of 133 is approximately 2.92."><mfrac><mrow><mn>63</mn><mo>/</mo><mn>87</mn></mrow><mrow><mn>33</mn><mo>/</mo><mn>133</mn></mrow></mfrac><mo>≈</mo><mn>2.92</mn></math></div>
+              <p>This was particularly interesting because the algorithm had never received the diagnosis labels when forming these groups.</p>
+              <p>It had organized the records according to similarities in the seven selected clinical variables.</p>
+              <figure class="story-flow">
+                <figcaption>Revealing the diagnoses after clustering</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">K-Means · 297 records divided into three groups</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">Cluster 0<br>87 records</div><div class="path-node">63 positive<br>72.4%</div></div>
+                    <div><div class="path-node">Cluster 1<br>77 records</div><div class="path-node">41 positive<br>53.2%</div></div>
+                    <div><div class="path-node">Cluster 2<br>133 records</div><div class="path-node">33 positive<br>24.8%</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The result suggested that the selected measurements contained information associated with the recorded disease labels.</p>
+              <p class="study-aside">However, these groups remained statistical descriptions of this dataset. Establishing reproducible clinical phenotypes would require further evaluation across independent populations.</p>
+            </section>
+
+            <section id="mixtures">
+              <h3>Experiment 2 — Gaussian Mixture Models</h3>
+              <p>After investigating K-Means, I wanted to explore whether a probabilistic clustering algorithm would provide a more flexible representation.</p>
+              <p>Human physiological characteristics frequently overlap.</p>
+              <p>Two individuals can share some measurements while differing considerably in others.</p>
+              <p>A Gaussian Mixture Model represents the distribution of observations using a combination of Gaussian components.</p>
+              <div class="story-equation"><math display="block" aria-label="The mixture density is the sum of Gaussian component densities multiplied by their mixing probabilities."><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>k</mi></msub><mi mathvariant="script">N</mi><mo>(</mo><mi>x</mi><mo>|</mo><msub><mi>μ</mi><mi>k</mi></msub><mo>,</mo><msub><mi>Σ</mi><mi>k</mi></msub><mo>)</mo></math></div>
+              <p>Each component contains a mean, covariance structure, and mixing probability.</p>
+              <p>The model can estimate the probability of an observation belonging to each component.</p>
+              <p>I implemented the approach using Scikit-learn's <code>GaussianMixture</code>.</p>
+              <div class="story-code"><pre><code>from sklearn.mixture import GaussianMixture
+
+model = GaussianMixture(
+    n_components=k,
+    random_state=42
+)
+
+labels = model.fit_predict(X)</code></pre></div>
+              <p>For the experimental comparison, I used the component with the highest assigned probability as the observation's cluster label.</p>
+              <h4>Gaussian Mixture Model results</h4>
+              <div class="story-table compact-table results-table" id="gmm-data">
+                <table aria-label="Components and Silhouette ↑ and Davies–Bouldin ↓ and Calinski–Harabasz ↑ and Disease-label gap">
+                  <thead>
+                    <tr><th scope="col">Components</th><th scope="col">Silhouette ↑</th><th scope="col">Davies–Bouldin ↓</th><th scope="col">Calinski–Harabasz ↑</th><th scope="col">Disease-label gap</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">2</th><td data-heading="Silhouette ↑">0.0950</td><td data-heading="Davies–Bouldin ↓">3.897</td><td data-heading="Calinski–Harabasz ↑">6.48</td><td data-heading="Disease-label gap">11.50 pp</td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Silhouette ↑">0.0841</td><td data-heading="Davies–Bouldin ↓">3.080</td><td data-heading="Calinski–Harabasz ↑">20.82</td><td data-heading="Disease-label gap">48.68 pp</td></tr>
+                    <tr><th scope="row">4</th><td data-heading="Silhouette ↑">0.0386</td><td data-heading="Davies–Bouldin ↓">3.292</td><td data-heading="Calinski–Harabasz ↑">12.68</td><td data-heading="Disease-label gap">62.23 pp</td></tr>
+                    <tr><th scope="row">5</th><td data-heading="Silhouette ↑">0.0140</td><td data-heading="Davies–Bouldin ↓">2.430</td><td data-heading="Calinski–Harabasz ↑">12.05</td><td data-heading="Disease-label gap">51.53 pp</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The four-component Gaussian Mixture Model produced the largest disease-label gap across all thirteen experiments.</p>
+              <p>At first glance, a difference of 62.23 percentage points appeared particularly promising.</p>
+              <p>However, examining the underlying cluster sizes revealed an important limitation.</p>
+              <p>One component contained only six observations.</p>
+              <p>Five of those observations had positive heart disease labels.</p>
+              <div class="story-equation"><math display="block" aria-label="Five out of six is approximately 83.33 percent."><mfrac><mrow><mn>5</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mo>×</mo><mn>100</mn><mo>≈</mo><mn>83.33</mn><mo>%</mo></math></div>
+              <p>That percentage was based on a very small denominator.</p>
+              <p>Changing the outcome of just one observation would alter the group's positive percentage by approximately 16.67 percentage points.</p>
+              <div class="story-table compact-table results-table" id="small-data">
+                <table aria-label="Positive observations and Group size and Positive percentage">
+                  <thead>
+                    <tr><th scope="col">Positive observations</th><th scope="col">Group size</th><th scope="col">Positive percentage</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">4</th><td data-heading="Group size">6</td><td data-heading="Positive percentage">66.67%</td></tr>
+                    <tr><th scope="row">5</th><td data-heading="Group size">6</td><td data-heading="Positive percentage">83.33%</td></tr>
+                    <tr><th scope="row">6</th><td data-heading="Group size">6</td><td data-heading="Positive percentage">100.00%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure class="study-demo cluster-lab" id="small-group-lab" hidden>
+                <figcaption>How much does one record change the percentage?</figcaption>
+                <p class="study-note">The saved four-component run had five positive labels in a group of six. Change the count to try a hypothetical result.</p>
+                <div id="small-grid" aria-hidden="true"></div>
+                <label class="range-label" for="positives">Positive labels <output for="positives" id="positive-count"></output></label>
+                <input type="range" id="positives" min="0" max="6" value="5" step="1" />
+                <p class="study-result" role="status" id="small-result"></p>
+                <div class="study-options"><button type="button" id="restore-small">Restore 5 of 6</button></div>
+              </figure>
+              <p>This made the apparent separation highly sensitive to individual records.</p>
+              <p>The low silhouette score of 0.0386 also indicated substantial overlap under the distance-based evaluation.</p>
+              <p>I learned that a large difference in disease percentages can emerge from an unstable partition, particularly when a flexible algorithm isolates a very small group.</p>
+              <p class="study-links"><a href="#plots-gmm_k4">Compare the Gaussian mixture plots for K = 4 →</a></p>
+            </section>
+
+            <section id="ward">
+              <h3>Experiment 3 — Hierarchical Agglomerative Clustering</h3>
+              <p>The next algorithm I explored was Agglomerative Clustering using Ward linkage.</p>
+              <p>K-Means begins with a predefined number of centers.</p>
+              <p>Agglomerative clustering begins with each observation as its own group and progressively merges groups according to a linkage criterion.</p>
+              <p>Ward linkage selects merges that minimize the increase in within-cluster variance.</p>
+              <figure class="story-flow">
+                <figcaption>Building the hierarchy</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Start with one group per record</div>
+                  <div class="path-node">Calculate the cost of each merge</div>
+                  <div class="path-node">Merge the pair with the smallest increase in within-group variance</div>
+                  <div class="path-node">Update distances between groups</div>
+                  <div class="path-node">Has the requested group count been reached?</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">No · Recalculate merge costs</div></div>
+                    <div><div class="path-node">Yes · Save final assignments</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>I implemented the algorithm using the following configuration.</p>
+              <div class="story-code"><pre><code>from sklearn.cluster import AgglomerativeClustering
+
+model = AgglomerativeClustering(
+    n_clusters=k,
+    linkage="ward"
+)
+
+labels = model.fit_predict(X)</code></pre></div>
+              <h4>Hierarchical clustering results</h4>
+              <div class="story-table compact-table results-table" id="ward-data">
+                <table aria-label="Clusters and Silhouette ↑ and Davies–Bouldin ↓ and Calinski–Harabasz ↑ and Disease-label gap">
+                  <thead>
+                    <tr><th scope="col">Clusters</th><th scope="col">Silhouette ↑</th><th scope="col">Davies–Bouldin ↓</th><th scope="col">Calinski–Harabasz ↑</th><th scope="col">Disease-label gap</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">2</th><td data-heading="Silhouette ↑">0.1330</td><td data-heading="Davies–Bouldin ↓">2.304</td><td data-heading="Calinski–Harabasz ↑">50.05</td><td data-heading="Disease-label gap">44.98 pp</td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Silhouette ↑">0.1218</td><td data-heading="Davies–Bouldin ↓">2.180</td><td data-heading="Calinski–Harabasz ↑">44.47</td><td data-heading="Disease-label gap">47.94 pp</td></tr>
+                    <tr><th scope="row">4</th><td data-heading="Silhouette ↑">0.0975</td><td data-heading="Davies–Bouldin ↓">2.172</td><td data-heading="Calinski–Harabasz ↑">38.82</td><td data-heading="Disease-label gap">55.14 pp</td></tr>
+                    <tr><th scope="row">5</th><td data-heading="Silhouette ↑">0.0954</td><td data-heading="Davies–Bouldin ↓">2.181</td><td data-heading="Calinski–Harabasz ↑">35.42</td><td data-heading="Disease-label gap">55.14 pp</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Ward clustering produced more competitive silhouette scores than the Gaussian Mixture Models across all four configurations.</p>
+              <p>However, K-Means maintained stronger silhouette and Calinski–Harabasz results at every corresponding cluster count.</p>
+              <p>One result that interested me was the similarity between the disease-label gaps produced by three-cluster K-Means and three-cluster Ward clustering.</p>
+              <div class="story-table text-table study-terms" id="gaps-data">
+                <table aria-label="Algorithm and Disease-label gap">
+                  <thead>
+                    <tr><th scope="col">Algorithm</th><th scope="col">Disease-label gap</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">K-Means, K=3</th><td>47.60 pp</td></tr>
+                    <tr><th scope="row">Ward, K=3</th><td>47.94 pp</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The difference was only 0.34 percentage points.</p>
+              <p>However, similar aggregate percentages do not establish that the algorithms grouped the same individuals together.</p>
+              <p>To investigate that question properly, I would need to compare their record-level assignments using a measure such as the Adjusted Rand Index.</p>
+              <p class="study-aside">This became another important lesson about interpreting clustering results.</p>
+              <p>Two algorithms can produce similar summary statistics while generating different partitions.</p>
+              <p class="study-links"><a href="#plots-agglo_k3">Compare the Ward plots for K = 3 →</a></p>
+            </section>
+
+            <section id="dbscan">
+              <h3>Experiment 4 — Why DBSCAN Failed to Discover Any Clusters</h3>
+              <p>DBSCAN was one of the most educational experiments in this project because it produced a substantially different result from the other algorithms.</p>
+              <p>Density-Based Spatial Clustering of Applications with Noise identifies groups by searching for sufficiently dense neighborhoods in the feature space.</p>
+              <p>It uses two important parameters.</p>
+              <div class="story-table text-table study-terms" id="params-data">
+                <table aria-label="Parameter and Purpose">
+                  <thead>
+                    <tr><th scope="col">Parameter</th><th scope="col">Purpose</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><code>eps</code></th><td>Maximum neighborhood distance</td></tr>
+                    <tr><th scope="row"><code>min_samples</code></th><td>Minimum neighborhood population required to identify a core observation</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I used the following experimental configuration.</p>
+              <div class="story-code"><pre><code>from sklearn.cluster import DBSCAN
+
+model = DBSCAN(
+    eps=0.5,
+    min_samples=5
+)
+
+labels = model.fit_predict(X)</code></pre></div>
+              <p>Unlike the other algorithms, DBSCAN can leave observations outside any discovered cluster.</p>
+              <p>These observations receive the label -1.</p>
+              <h4>Experimental outcome</h4>
+              <div class="story-table text-table study-terms" id="noise-data">
+                <table aria-label="Measurement and Result">
+                  <thead>
+                    <tr><th scope="col">Measurement</th><th scope="col">Result</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Total observations</th><td>297</td></tr>
+                    <tr><th scope="row">Discovered clusters</th><td>0</td></tr>
+                    <tr><th scope="row">Noise observations</th><td>297</td></tr>
+                    <tr><th scope="row">Noise percentage</th><td>100%</td></tr>
+                    <tr><th scope="row">Silhouette score</th><td>Undefined</td></tr>
+                    <tr><th scope="row">Davies–Bouldin score</th><td>Undefined</td></tr>
+                    <tr><th scope="row">Calinski–Harabasz score</th><td>Undefined</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Every observation was classified as noise.</p>
+              <figure class="story-flow">
+                <figcaption>What happened at the selected radius?</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">297 records in 13 dimensions</div>
+                  <div class="path-node">Search neighborhoods with ε = 0.5 and a minimum of five samples</div>
+                  <div class="path-node">No qualifying dense regions</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">297 observations labeled −1</div></div>
+                    <div><div class="path-node">Zero discovered clusters</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This result initially appears unsuccessful.</p>
+              <p>However, it provided one of the clearest demonstrations of how clustering algorithms depend on their underlying assumptions.</p>
+              <p class="study-links"><a href="#plots-dbscan_k-1">Compare the DBSCAN plots →</a></p>
+            </section>
+
+            <section id="radius">
+              <h3>Why Did DBSCAN Behave This Way?</h3>
+              <p>The algorithm was operating in a thirteen-dimensional feature space containing standardized numerical measurements and one-hot encoded categorical variables.</p>
+              <p>There is an interesting mathematical relationship between the selected neighborhood radius and the one-hot encoded categories.</p>
+              <p>Suppose two records belong to different chest pain categories.</p>
+              <p>Their corresponding one-hot vectors could be represented as</p>
+              <div class="story-equation"><math display="block" aria-label="A has a one in its first position."><mi>A</mi><mo>=</mo><mo>[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>]</mo></math></div>
+              <div class="story-equation"><math display="block" aria-label="B has a one in its second position."><mi>B</mi><mo>=</mo><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>]</mo></math></div>
+              <p>The Euclidean distance between these vectors is</p>
+              <div class="story-equation"><math display="block" aria-label="One category mismatch changes two encoded values by one."><mi>d</mi><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><msqrt><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mn>0</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>0</mn><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math></div>
+              <div class="story-equation"><math display="block" aria-label="The distance is the square root of two, approximately 1.414."><mi>d</mi><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><msqrt><mn>2</mn></msqrt><mo>≈</mo><mn>1.414</mn></math></div>
+              <p>The selected DBSCAN neighborhood radius was only 0.5.</p>
+              <p>Consequently, two observations differing in even one fully one-hot encoded categorical field could not qualify as neighbors under this configuration.</p>
+              <p>This restriction applied before accounting for differences in age, blood pressure, cholesterol, or heart rate.</p>
+              <p>The algorithm was effectively searching for observations with matching categorical combinations and very similar standardized numerical measurements.</p>
+              <p>With only 297 records, those neighborhoods could easily become too sparse to satisfy the minimum sample requirement.</p>
+              <p>This provides a plausible mathematical explanation for the observed result.</p>
+              <p>It also highlights why DBSCAN parameter selection should depend on the actual distribution of distances within the transformed dataset.</p>
+              <figure class="study-demo cluster-lab" id="radius-lab" hidden>
+                <figcaption>Could these records be neighbors?</figcaption>
+                <p class="study-note">Each mismatched category changes two one-hot columns. Choose how many categorical fields differ, then adjust the radius. The calculation assumes identical numerical values.</p>
+                <div class="study-options" id="mismatch" role="group" aria-label="Number of mismatched categories"><button type="button">0</button><button type="button">1</button><button type="button">2</button><button type="button">3</button></div>
+                <label class="range-label" for="epsilon">Radius (ε) <output for="epsilon" id="eps-value"></output></label>
+                <input type="range" id="epsilon" min="0.1" max="3" step="0.1" value="0.5" />
+                <div class="study-bars" id="radius-bars"></div>
+                <p class="study-result" role="status" id="radius-result"></p>
+                <p class="study-note">This checks the distance of one hypothetical pair. Only ε = 0.5 with a minimum of five samples was run on the dataset.</p>
+              </figure>
+              <p>I would investigate this further using a nearest-neighbor distance plot and a controlled search across several neighborhood radii.</p>
+            </section>
+
+            <section id="metrics">
+              <h3>How I Evaluated Clustering Without Ground-Truth Cluster Labels</h3>
+              <p>One aspect of unsupervised learning that I found particularly challenging was determining whether an algorithm had performed well.</p>
+              <p>In classification, I can compare a prediction against a known outcome.</p>
+              <p>In clustering, the correct number of natural groups may be unknown.</p>
+              <p>I used three internal evaluation metrics to examine different properties of the discovered partitions.</p>
+              <h4>1. Silhouette Score</h4>
+              <p>The silhouette score measures how closely an observation resembles its assigned cluster relative to the nearest alternative cluster.</p>
+              <div class="story-equation"><math display="block" aria-label="The silhouette score is b minus a divided by the larger of a and b."><mi>s</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>b</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>−</mo><mi>a</mi><mo>(</mo><mi>i</mi><mo>)</mo></mrow><mrow><mi>max</mi><mo>(</mo><mi>a</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>,</mo><mi>b</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>)</mo></mrow></mfrac></math></div>
+              <p>The two distances describe how close a record is to its own group and to its nearest alternative.</p>
+              <ul>
+                <li><var>a(i)</var> represents the average distance to observations in the same cluster.</li>
+                <li><var>b(i)</var> represents the smallest average distance to another cluster.</li>
+              </ul>
+              <div class="story-table text-table study-terms" id="silhouette-data">
+                <table aria-label="Score characteristic and Interpretation">
+                  <thead>
+                    <tr><th scope="col">Score characteristic</th><th scope="col">Interpretation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Close to +1</th><td>Strong separation</td></tr>
+                    <tr><th scope="row">Close to 0</th><td>Considerable overlap</td></tr>
+                    <tr><th scope="row">Negative</th><td>An observation may be closer to another group</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The highest recorded silhouette score in my project was 0.1834.</p>
+              <p class="study-aside">Although K-Means performed comparatively well, the absolute score indicated considerable overlap within the feature space.</p>
+              <h4>2. Davies–Bouldin Index</h4>
+              <p>The Davies–Bouldin Index compares the spread of individual clusters against the distances between their centers.</p>
+              <div class="story-equation"><math display="block" aria-label="Average the maximum ratio of combined cluster scatter to the separation between centers."><mi>DB</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>K</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mi>max</mi><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></munder><mo>(</mo><mfrac><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msub><mi>S</mi><mi>j</mi></msub></mrow><mrow><msub><mi>M</mi><mi>ij</mi></msub></mrow></mfrac><mo>)</mo></math></div>
+              <p>Lower values indicate more favorable compactness relative to separation.</p>
+              <p>K-Means with four clusters achieved the lowest recorded score of 1.680.</p>
+              <h4>3. Calinski–Harabasz Index</h4>
+              <p>The Calinski–Harabasz Index evaluates the relationship between within-cluster variation and between-cluster variation.</p>
+              <div class="story-equation"><math display="block" aria-label="Between-cluster dispersion per degree of freedom divided by within-cluster dispersion per degree of freedom."><mi>CH</mi><mo>=</mo><mfrac><mrow><mi>Tr</mi><mo>(</mo><msub><mi>B</mi><mi>K</mi></msub><mo>)</mo><mo>/</mo><mo>(</mo><mi>K</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mrow><mi>Tr</mi><mo>(</mo><msub><mi>W</mi><mi>K</mi></msub><mo>)</mo><mo>/</mo><mo>(</mo><mi>N</mi><mo>−</mo><mi>K</mi><mo>)</mo></mrow></mfrac></math></div>
+              <p>Higher values indicate stronger separation relative to within-group dispersion.</p>
+              <p>K-Means with two clusters achieved the highest recorded score of 76.97.</p>
+            </section>
+
+            <section id="comparison">
+              <h3>Comparing All Thirteen Experiments</h3>
+              <p>Bringing the experimental results together gave me a clearer understanding of how the algorithms behaved.</p>
+              <p class="study-note">Choose an algorithm name in the table to see the two original plots for that run. A label gap is measured in percentage points (pp).</p>
+              <div class="story-table compact-table results-table" id="experiments-data">
+                <table aria-label="Algorithm and K and Silhouette ↑ and Davies–Bouldin ↓ and Calinski–Harabasz ↑ and Label gap">
+                  <thead>
+                    <tr><th scope="col">Algorithm</th><th scope="col">K</th><th scope="col">Silhouette ↑</th><th scope="col">Davies–Bouldin ↓</th><th scope="col">Calinski–Harabasz ↑</th><th scope="col">Label gap</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row"><a href="#plots-kmeans_k2">K-Means</a></th><td data-heading="K">2</td><td data-heading="Silhouette ↑">0.1834</td><td data-heading="Davies–Bouldin ↓">1.877</td><td data-heading="Calinski–Harabasz ↑">76.97</td><td data-heading="Label gap">41.76 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-kmeans_k3">K-Means</a></th><td data-heading="K">3</td><td data-heading="Silhouette ↑">0.1791</td><td data-heading="Davies–Bouldin ↓">1.785</td><td data-heading="Calinski–Harabasz ↑">64.80</td><td data-heading="Label gap">47.60 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-kmeans_k4">K-Means</a></th><td data-heading="K">4</td><td data-heading="Silhouette ↑">0.1723</td><td data-heading="Davies–Bouldin ↓">1.680</td><td data-heading="Calinski–Harabasz ↑">56.87</td><td data-heading="Label gap">47.56 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-kmeans_k5">K-Means</a></th><td data-heading="K">5</td><td data-heading="Silhouette ↑">0.1466</td><td data-heading="Davies–Bouldin ↓">1.787</td><td data-heading="Calinski–Harabasz ↑">50.48</td><td data-heading="Label gap">54.55 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-gmm_k2">Gaussian Mixture</a></th><td data-heading="K">2</td><td data-heading="Silhouette ↑">0.0950</td><td data-heading="Davies–Bouldin ↓">3.897</td><td data-heading="Calinski–Harabasz ↑">6.48</td><td data-heading="Label gap">11.50 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-gmm_k3">Gaussian Mixture</a></th><td data-heading="K">3</td><td data-heading="Silhouette ↑">0.0841</td><td data-heading="Davies–Bouldin ↓">3.080</td><td data-heading="Calinski–Harabasz ↑">20.82</td><td data-heading="Label gap">48.68 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-gmm_k4">Gaussian Mixture</a></th><td data-heading="K">4</td><td data-heading="Silhouette ↑">0.0386</td><td data-heading="Davies–Bouldin ↓">3.292</td><td data-heading="Calinski–Harabasz ↑">12.68</td><td data-heading="Label gap">62.23 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-gmm_k5">Gaussian Mixture</a></th><td data-heading="K">5</td><td data-heading="Silhouette ↑">0.0140</td><td data-heading="Davies–Bouldin ↓">2.430</td><td data-heading="Calinski–Harabasz ↑">12.05</td><td data-heading="Label gap">51.53 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-agglo_k2">Ward</a></th><td data-heading="K">2</td><td data-heading="Silhouette ↑">0.1330</td><td data-heading="Davies–Bouldin ↓">2.304</td><td data-heading="Calinski–Harabasz ↑">50.05</td><td data-heading="Label gap">44.98 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-agglo_k3">Ward</a></th><td data-heading="K">3</td><td data-heading="Silhouette ↑">0.1218</td><td data-heading="Davies–Bouldin ↓">2.180</td><td data-heading="Calinski–Harabasz ↑">44.47</td><td data-heading="Label gap">47.94 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-agglo_k4">Ward</a></th><td data-heading="K">4</td><td data-heading="Silhouette ↑">0.0975</td><td data-heading="Davies–Bouldin ↓">2.172</td><td data-heading="Calinski–Harabasz ↑">38.82</td><td data-heading="Label gap">55.14 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-agglo_k5">Ward</a></th><td data-heading="K">5</td><td data-heading="Silhouette ↑">0.0954</td><td data-heading="Davies–Bouldin ↓">2.181</td><td data-heading="Calinski–Harabasz ↑">35.42</td><td data-heading="Label gap">55.14 pp</td></tr>
+                    <tr><th scope="row"><a href="#plots-dbscan_k-1">DBSCAN</a></th><td data-heading="K">Automatic</td><td data-heading="Silhouette ↑">—</td><td data-heading="Davies–Bouldin ↓">—</td><td data-heading="Calinski–Harabasz ↑">—</td><td data-heading="Label gap">—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The disease-label gap was calculated after clustering as the difference between the highest and lowest positive-label percentages. It is a descriptive outcome comparison and should be considered separately from the internal clustering metrics. <a class="story-ref" href="https://github.com/baloog/heart_cluster/blob/main/outputs/metrics/clustering_metrics.csv">GitHub</a></p>
+            </section>
+
+            <section id="choice">
+              <h3>Which Algorithm Worked Best?</h3>
+              <p>The answer depended on the question I was asking.</p>
+              <div class="story-table text-table study-terms" id="best-data">
+                <table aria-label="Evaluation objective and Strongest observed configuration">
+                  <thead>
+                    <tr><th scope="col">Evaluation objective</th><th scope="col">Strongest observed configuration</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Highest silhouette score</th><td>K-Means, K=2</td></tr>
+                    <tr><th scope="row">Lowest Davies–Bouldin Index</th><td>K-Means, K=4</td></tr>
+                    <tr><th scope="row">Highest Calinski–Harabasz Index</th><td>K-Means, K=2</td></tr>
+                    <tr><th scope="row">Largest disease-label gap</th><td>Gaussian Mixture, K=4</td></tr>
+                    <tr><th scope="row">Most useful configuration for my patient-profile investigation</th><td>K-Means, K=3</td></tr>
+                    <tr><th scope="row">Unsuccessful density configuration</th><td>DBSCAN</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>K-Means provided the strongest overall internal evaluation results on this dataset.</p>
+              <p>I selected the three-cluster configuration for the subsequent feature engineering experiment because it provided interpretable patient profiles while retaining reasonably sized groups.</p>
+              <p class="study-aside">That decision was an exploratory modeling choice. A more rigorous selection procedure would require repeated experiments and cluster stability analysis.</p>
+            </section>
+
+            <section id="visualizations">
+              <h3>Visualizing the Clusters Using PCA and t-SNE</h3>
+              <p>The clustering algorithms operated in thirteen dimensions.</p>
+              <p>To investigate the resulting groups visually, I used two dimensionality reduction techniques.</p>
+              <h4>Principal Component Analysis</h4>
+              <p>PCA identifies orthogonal directions that capture the greatest variance within the dataset.</p>
+              <p>I projected the transformed feature matrix onto two principal components.</p>
+              <div class="story-equation"><math display="block" aria-label="Multiply X by the principal component directions W to obtain Z."><mi>Z</mi><mo>=</mo><mi>X</mi><mi>W</mi></math></div>
+              <p>This provided a two-dimensional representation of the relationships between observations.</p>
+              <h4>t-Distributed Stochastic Neighbor Embedding</h4>
+              <p>I also used t-SNE to investigate local neighborhood relationships through a nonlinear projection.</p>
+              <p>While PCA provided a linear representation of the largest sources of variation, t-SNE offered an additional way to examine how similar observations appeared in a lower-dimensional space.</p>
+              <figure class="story-flow">
+                <figcaption>Visualizing the same assignments in two ways</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">13-dimensional feature matrix</div>
+                  <div class="path-node">Fit the clustering algorithm and retain assignments</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">PCA projection</div><div class="path-node">Color points by cluster</div></div>
+                    <div><div class="path-node">t-SNE projection</div><div class="path-node">Color points by cluster</div></div>
+                  </div>
+                  <div class="path-node">Compare the two views with the original metrics</div>
+                </div>
+              </figure>
+              <p>I performed clustering within the original transformed feature space and used the two-dimensional representations to visualize the resulting assignments.</p>
+              <p>This distinction was important.</p>
+              <p class="study-aside">A visually separated t-SNE plot does not independently establish that the original feature space contains equally well-separated groups.</p>
+              <p>I used these projections alongside the numerical evaluation metrics and original feature distributions.</p>
+              <figure class="study-demo" id="projection-viewer">
+                <figcaption>Compare the original PCA and t-SNE plots</figcaption>
+                <p class="study-note">Each pair shows the same 297 records with the same cluster assignments. Colors identify groups within a run. Open a plot for a larger view.</p>
+                <div id="plot-controls" hidden>
+                  <div class="study-options" id="plot-method" role="group" aria-label="Clustering method"><button type="button">K-Means</button><button type="button">Gaussian mixture</button><button type="button">Ward</button><button type="button">DBSCAN</button></div>
+                  <div class="k-selection">
+                    <span>Groups (K)</span>
+                    <div class="study-options" id="plot-k" role="group" aria-label="Number of groups"><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button></div>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-kmeans_k2">
+                  <h4>K-Means · K = 2</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_kmeans_k2.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_kmeans_k2.png" aria-label="Enlarge PCA projection of K-Means with 2 clusters">
+                      <img src="../assets/images/heart-cluster/pca_kmeans_k2.png" alt="PCA projection of K-Means with 2 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_kmeans_k2.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_kmeans_k2.png" aria-label="Enlarge t-SNE projection of K-Means with 2 clusters">
+                      <img src="../assets/images/heart-cluster/tsne_kmeans_k2.png" alt="t-SNE projection of K-Means with 2 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-kmeans_k3">
+                  <h4>K-Means · K = 3</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_kmeans_k3.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_kmeans_k3.png" aria-label="Enlarge PCA projection of K-Means with 3 clusters">
+                      <img src="../assets/images/heart-cluster/pca_kmeans_k3.png" alt="PCA projection of K-Means with 3 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_kmeans_k3.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_kmeans_k3.png" aria-label="Enlarge t-SNE projection of K-Means with 3 clusters">
+                      <img src="../assets/images/heart-cluster/tsne_kmeans_k3.png" alt="t-SNE projection of K-Means with 3 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-kmeans_k4">
+                  <h4>K-Means · K = 4</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_kmeans_k4.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_kmeans_k4.png" aria-label="Enlarge PCA projection of K-Means with 4 clusters">
+                      <img src="../assets/images/heart-cluster/pca_kmeans_k4.png" alt="PCA projection of K-Means with 4 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_kmeans_k4.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_kmeans_k4.png" aria-label="Enlarge t-SNE projection of K-Means with 4 clusters">
+                      <img src="../assets/images/heart-cluster/tsne_kmeans_k4.png" alt="t-SNE projection of K-Means with 4 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-kmeans_k5">
+                  <h4>K-Means · K = 5</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_kmeans_k5.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_kmeans_k5.png" aria-label="Enlarge PCA projection of K-Means with 5 clusters">
+                      <img src="../assets/images/heart-cluster/pca_kmeans_k5.png" alt="PCA projection of K-Means with 5 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_kmeans_k5.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_kmeans_k5.png" aria-label="Enlarge t-SNE projection of K-Means with 5 clusters">
+                      <img src="../assets/images/heart-cluster/tsne_kmeans_k5.png" alt="t-SNE projection of K-Means with 5 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-gmm_k2">
+                  <h4>Gaussian Mixture · K = 2</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_gmm_k2.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_gmm_k2.png" aria-label="Enlarge PCA projection of Gaussian Mixture with 2 components">
+                      <img src="../assets/images/heart-cluster/pca_gmm_k2.png" alt="PCA projection of Gaussian Mixture with 2 components" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_gmm_k2.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_gmm_k2.png" aria-label="Enlarge t-SNE projection of Gaussian Mixture with 2 components">
+                      <img src="../assets/images/heart-cluster/tsne_gmm_k2.png" alt="t-SNE projection of Gaussian Mixture with 2 components" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-gmm_k3">
+                  <h4>Gaussian Mixture · K = 3</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_gmm_k3.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_gmm_k3.png" aria-label="Enlarge PCA projection of Gaussian Mixture with 3 components">
+                      <img src="../assets/images/heart-cluster/pca_gmm_k3.png" alt="PCA projection of Gaussian Mixture with 3 components" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_gmm_k3.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_gmm_k3.png" aria-label="Enlarge t-SNE projection of Gaussian Mixture with 3 components">
+                      <img src="../assets/images/heart-cluster/tsne_gmm_k3.png" alt="t-SNE projection of Gaussian Mixture with 3 components" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-gmm_k4">
+                  <h4>Gaussian Mixture · K = 4</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_gmm_k4.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_gmm_k4.png" aria-label="Enlarge PCA projection of Gaussian Mixture with 4 components">
+                      <img src="../assets/images/heart-cluster/pca_gmm_k4.png" alt="PCA projection of Gaussian Mixture with 4 components" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_gmm_k4.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_gmm_k4.png" aria-label="Enlarge t-SNE projection of Gaussian Mixture with 4 components">
+                      <img src="../assets/images/heart-cluster/tsne_gmm_k4.png" alt="t-SNE projection of Gaussian Mixture with 4 components" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-gmm_k5">
+                  <h4>Gaussian Mixture · K = 5</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_gmm_k5.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_gmm_k5.png" aria-label="Enlarge PCA projection of Gaussian Mixture with 5 components">
+                      <img src="../assets/images/heart-cluster/pca_gmm_k5.png" alt="PCA projection of Gaussian Mixture with 5 components" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_gmm_k5.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_gmm_k5.png" aria-label="Enlarge t-SNE projection of Gaussian Mixture with 5 components">
+                      <img src="../assets/images/heart-cluster/tsne_gmm_k5.png" alt="t-SNE projection of Gaussian Mixture with 5 components" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-agglo_k2">
+                  <h4>Ward · K = 2</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_agglo_k2.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_agglo_k2.png" aria-label="Enlarge PCA projection of Ward with 2 clusters">
+                      <img src="../assets/images/heart-cluster/pca_agglo_k2.png" alt="PCA projection of Ward with 2 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_agglo_k2.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_agglo_k2.png" aria-label="Enlarge t-SNE projection of Ward with 2 clusters">
+                      <img src="../assets/images/heart-cluster/tsne_agglo_k2.png" alt="t-SNE projection of Ward with 2 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-agglo_k3">
+                  <h4>Ward · K = 3</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_agglo_k3.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_agglo_k3.png" aria-label="Enlarge PCA projection of Ward with 3 clusters">
+                      <img src="../assets/images/heart-cluster/pca_agglo_k3.png" alt="PCA projection of Ward with 3 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_agglo_k3.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_agglo_k3.png" aria-label="Enlarge t-SNE projection of Ward with 3 clusters">
+                      <img src="../assets/images/heart-cluster/tsne_agglo_k3.png" alt="t-SNE projection of Ward with 3 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-agglo_k4">
+                  <h4>Ward · K = 4</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_agglo_k4.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_agglo_k4.png" aria-label="Enlarge PCA projection of Ward with 4 clusters">
+                      <img src="../assets/images/heart-cluster/pca_agglo_k4.png" alt="PCA projection of Ward with 4 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_agglo_k4.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_agglo_k4.png" aria-label="Enlarge t-SNE projection of Ward with 4 clusters">
+                      <img src="../assets/images/heart-cluster/tsne_agglo_k4.png" alt="t-SNE projection of Ward with 4 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-agglo_k5">
+                  <h4>Ward · K = 5</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_agglo_k5.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_agglo_k5.png" aria-label="Enlarge PCA projection of Ward with 5 clusters">
+                      <img src="../assets/images/heart-cluster/pca_agglo_k5.png" alt="PCA projection of Ward with 5 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_agglo_k5.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_agglo_k5.png" aria-label="Enlarge t-SNE projection of Ward with 5 clusters">
+                      <img src="../assets/images/heart-cluster/tsne_agglo_k5.png" alt="t-SNE projection of Ward with 5 clusters" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div class="plot-pair" id="plots-dbscan_k-1">
+                  <h4>DBSCAN · ε = 0.5 · minimum 5 samples</h4>
+                  <div class="plot-grid">
+                    <a class="plot-image" href="../assets/images/heart-cluster/pca_dbscan_k-1.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/pca_dbscan_k-1.png" aria-label="Enlarge PCA projection of DBSCAN with all 297 observations assigned to noise">
+                      <img src="../assets/images/heart-cluster/pca_dbscan_k-1.png" alt="PCA projection of DBSCAN with all 297 observations assigned to noise" width="1920" height="1440" loading="lazy" />
+                      <span>PCA <span aria-hidden="true">⤢</span></span>
+                    </a>
+                    <a class="plot-image" href="../assets/images/heart-cluster/tsne_dbscan_k-1.png" data-source="https://github.com/baloog/heart_cluster/blob/main/outputs/figures/tsne_dbscan_k-1.png" aria-label="Enlarge t-SNE projection of DBSCAN with all 297 observations assigned to noise">
+                      <img src="../assets/images/heart-cluster/tsne_dbscan_k-1.png" alt="t-SNE projection of DBSCAN with all 297 observations assigned to noise" width="1920" height="1440" loading="lazy" />
+                      <span>t-SNE <span aria-hidden="true">⤢</span></span>
+                    </a>
+                  </div>
+                </div>
+                <div id="plot-readout" hidden>
+                  <div class="study-stats" id="plot-stats"></div>
+                  <p class="study-result" role="status" id="plot-result"></p>
+                </div>
+                <nav class="study-links" aria-label="Plot sources">
+                  <a href="https://github.com/baloog/heart_cluster/tree/main/outputs/figures">Original PNG files</a>
+                  <a href="https://github.com/baloog/heart_cluster/blob/main/outputs/metrics/clustering_metrics.csv">Saved metrics</a>
+                </nav>
+              </figure>
+              <p class="study-links"><a href="https://github.com/baloog/heart_cluster/tree/main/outputs">Explore the clustering visualizations and experimental artifacts</a></p>
+            </section>
+
+            <section id="phenotype">
+              <h3>Could Clustering Improve Heart Disease Prediction?</h3>
+              <p>After discovering differences in disease-label distributions between the K-Means clusters, I wanted to investigate whether cluster membership could improve a supervised machine learning model.</p>
+              <p>The three-cluster configuration had produced a 47.60-percentage-point difference in observed heart disease prevalence.</p>
+              <p>That suggested the assignments contained information associated with the target.</p>
+              <p>I introduced an additional categorical feature called <code>phenotype_id</code>.</p>
+              <p>Each record received the identifier of its corresponding K-Means cluster.</p>
+              <p>The implementation followed this structure.</p>
+              <div class="story-code"><pre><code>km = KMeans(
+    n_clusters=3,
+    n_init=10,
+    random_state=42
+)
+
+phenotype_id = km.fit_predict(X)
+
+out["phenotype_id"] = phenotype_id</code></pre></div>
+              <p>I treated the identifier as a categorical variable because cluster numbers have no inherent numerical ordering.</p>
+              <p>Cluster 2 does not represent twice the severity of Cluster 1.</p>
+              <figure class="story-flow">
+                <figcaption>Hybrid Machine Learning Architecture</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Clinical dataset</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">13 original predictors</div><div class="path-node">Baseline classifier</div></div>
+                    <div><div class="path-node">Seven selected variables</div><div class="path-node">Preprocessing and K-Means with K = 3</div><div class="path-node">Add the cluster ID to the 13 predictors</div><div class="path-node">Enhanced classifier</div></div>
+                  </div>
+                  <div class="path-node">Compare accuracy and ROC-AUC</div>
+                </div>
+              </figure>
+              <p>I selected two supervised learning algorithms.</p>
+              <ul>
+                <li>Logistic Regression.</li>
+                <li>Random Forest with 300 decision trees.</li>
+              </ul>
+              <p>I wanted to investigate whether the additional feature would affect a linear classification model differently from an ensemble of nonlinear decision trees.</p>
+            </section>
+
+            <section id="leakage">
+              <h3>The Data Leakage Problem I Had to Address</h3>
+              <p>One of the most important methodological lessons came from reviewing the order in which the clustering and classification pipelines were executed.</p>
+              <p>In my original implementation, I generated cluster assignments for all 297 observations before splitting the dataset into training and testing partitions.</p>
+              <p>The diagnosis label was excluded from clustering.</p>
+              <p>However, the standardization parameters and cluster centers were still influenced by observations that would later become part of the test set.</p>
+              <figure class="story-flow">
+                <figcaption>Original experimental workflow</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">All 297 records</div>
+                  <div class="path-node">Fit preprocessing and K-Means on every record</div>
+                  <div class="path-node">Generate cluster IDs</div>
+                  <div class="path-node">Split after learning the groups</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">237 training records</div><div class="path-node">Train classifier</div></div>
+                    <div><div class="path-node">60 test records</div><div class="path-node">Evaluate classifier</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This introduced information leakage through feature construction.</p>
+              <p class="study-aside">Even though the target was hidden, the test measurements contributed to the representation learned during preprocessing and clustering.</p>
+              <p>I subsequently examined a corrected experimental workflow where the split occurred before fitting the clustering pipeline.</p>
+              <figure class="story-flow">
+                <figcaption>Training-only clustering workflow</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">297 records</div>
+                  <div class="path-node">Stratified train-test split</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">237 training records</div><div class="path-node">Fit preprocessing and K-Means</div><div class="path-node">Generate training cluster IDs</div><div class="path-node">Train classifier</div></div>
+                    <div><div class="path-node">60 test records</div><div class="path-node">Apply the fitted transformation</div><div class="path-node">Assign records to the fixed centers</div><div class="path-node">Evaluate test predictions</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>The corrected approach fits the preprocessing transformation and K-Means centers exclusively on the training partition.</p>
+              <div class="story-code"><pre><code>train, test = train_test_split(
+    X.index,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+pre = build_preprocessor()
+
+km = KMeans(
+    n_clusters=3,
+    n_init=10,
+    random_state=42
+)
+
+km.fit(
+    pre.fit_transform(X.loc[train])
+)
+
+df["phenotype_id"] = km.predict(
+    pre.transform(X)
+)</code></pre></div>
+              <p>The test observations are assigned to the previously learned cluster centers.</p>
+              <p>This more closely represents how the system would behave when encountering new records after training.</p>
+            </section>
+
+            <section id="prediction">
+              <h3>Did the Additional Cluster Feature Actually Help?</h3>
+              <p>I compared the baseline classifiers, the original phenotype-aware implementation, and the training-only phenotype experiment.</p>
+              <h4>Logistic Regression</h4>
+              <div class="story-table compact-table results-table" id="logistic-data">
+                <table aria-label="Feature configuration and Correct predictions and Accuracy and ROC-AUC">
+                  <thead>
+                    <tr><th scope="col">Feature configuration</th><th scope="col">Correct predictions</th><th scope="col">Accuracy</th><th scope="col">ROC-AUC</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Baseline</th><td data-heading="Correct predictions">49/60</td><td data-heading="Accuracy">81.67%</td><td data-heading="ROC-AUC">0.9408</td></tr>
+                    <tr><th scope="row">Original cluster feature</th><td data-heading="Correct predictions">50/60</td><td data-heading="Accuracy">83.33%</td><td data-heading="ROC-AUC">0.9375</td></tr>
+                    <tr><th scope="row">Training-only cluster feature</th><td data-heading="Correct predictions">50/60</td><td data-heading="Accuracy">83.33%</td><td data-heading="ROC-AUC">0.9353</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Random Forest</h4>
+              <div class="story-table compact-table results-table" id="forest-data">
+                <table aria-label="Feature configuration and Correct predictions and Accuracy and ROC-AUC">
+                  <thead>
+                    <tr><th scope="col">Feature configuration</th><th scope="col">Correct predictions</th><th scope="col">Accuracy</th><th scope="col">ROC-AUC</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Baseline</th><td data-heading="Correct predictions">51/60</td><td data-heading="Accuracy">85.00%</td><td data-heading="ROC-AUC">0.9347</td></tr>
+                    <tr><th scope="row">Original cluster feature</th><td data-heading="Correct predictions">50/60</td><td data-heading="Accuracy">83.33%</td><td data-heading="ROC-AUC">0.9353</td></tr>
+                    <tr><th scope="row">Training-only cluster feature</th><td data-heading="Correct predictions">52/60</td><td data-heading="Accuracy">86.67%</td><td data-heading="ROC-AUC">0.9308</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These results revealed something particularly interesting.</p>
+              <p>Both classifiers correctly classified one additional observation when using the training-only cluster feature.</p>
+              <p>However, both also demonstrated a reduction in ROC-AUC. <a class="story-ref" href="https://github.com/baloog/heart_cluster#readme">GitHub</a></p>
+              <h4>Baseline versus training-only clustering</h4>
+              <div class="story-table compact-table results-table" id="changes-data">
+                <table aria-label="Metric change and Logistic Regression and Random Forest">
+                  <thead>
+                    <tr><th scope="col">Metric change</th><th scope="col">Logistic Regression</th><th scope="col">Random Forest</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Accuracy change</th><td data-heading="Logistic Regression">+1.67 pp</td><td data-heading="Random Forest">+1.67 pp</td></tr>
+                    <tr><th scope="row">Additional correct predictions</th><td data-heading="Logistic Regression">1</td><td data-heading="Random Forest">1</td></tr>
+                    <tr><th scope="row">ROC-AUC change</th><td data-heading="Logistic Regression">−0.0055</td><td data-heading="Random Forest">−0.0039</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="study-aside">The cluster feature changed individual classification decisions, but the recorded results provided limited evidence of an overall improvement in discrimination.</p>
+              <figure class="study-demo cluster-lab" id="classifier-lab" hidden>
+                <figcaption>What changed on the 60 test records?</figcaption>
+                <div class="study-options" id="classifier-type" role="group" aria-label="Choose classifier"><button type="button">Logistic Regression</button><button type="button">Random Forest</button></div>
+                <div class="study-options" id="classifier-run" role="group" aria-label="When clustering was fitted"><button type="button">Baseline</button><button type="button">Before split</button><button type="button">Training only</button></div>
+                <div id="test-grid" aria-hidden="true"></div>
+                <div class="study-key"><span>Correct</span><span>Incorrect</span></div>
+                <div class="study-stats" id="classifier-stats"></div>
+                <p class="study-result" role="status" id="classifier-result"></p>
+                <p class="study-note">One mark represents one test record. The arrangement shows totals only. It does not identify which records changed.</p>
+              </figure>
+            </section>
+
+            <section id="errors">
+              <h3>Looking Beyond Accuracy</h3>
+              <p>I examined the classification errors associated with Logistic Regression more closely.</p>
+              <div class="story-table compact-table results-table" id="errors-data">
+                <table aria-label="Error type and Baseline and Training-only cluster feature">
+                  <thead>
+                    <tr><th scope="col">Error type</th><th scope="col">Baseline</th><th scope="col">Training-only cluster feature</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">False negatives</th><td data-heading="Baseline">8</td><td data-heading="Training-only cluster feature">5</td></tr>
+                    <tr><th scope="row">False positives</th><td data-heading="Baseline">3</td><td data-heading="Training-only cluster feature">5</td></tr>
+                    <tr><th scope="row">Total errors</th><td data-heading="Baseline">11</td><td data-heading="Training-only cluster feature">10</td></tr>
+                    <tr><th scope="row">Correct predictions</th><td data-heading="Baseline">49</td><td data-heading="Training-only cluster feature">50</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The additional cluster feature reduced false negatives by three while increasing false positives by two.</p>
+              <p>The resulting net improvement was one correct classification.</p>
+              <p>Looking at the error distribution revealed considerably more information than observing the increase from 81.67% to 83.33%.</p>
+              <p>It also demonstrated that changes in accuracy and ROC-AUC can move in different directions.</p>
+              <p>Accuracy evaluates the final classification decisions at a particular operating threshold.</p>
+              <p>ROC-AUC evaluates how effectively the model ranks positive observations above negative observations across thresholds.</p>
+              <p>A classifier can improve a small number of individual decisions while producing a slightly less effective overall ranking.</p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I Learned About Clustering — What Worked and What Didn't</h3>
+              <p>This was the most important part of the project for me.</p>
+              <p>I began with a relatively simple question about whether machine learning could discover patient groups without diagnosis labels.</p>
+              <p>By the end of the experiments, I had developed a much deeper appreciation for the assumptions, limitations, and practical applications of unsupervised learning.</p>
+              <h4>1. Clustering Will Find Groups Even When the Data Overlaps</h4>
+              <p>One of the first things I learned was that requesting a particular number of clusters does not guarantee that the dataset naturally contains that number of distinct populations.</p>
+              <p>K-Means successfully generated two, three, four, and five clusters.</p>
+              <p>Every configuration produced assignments.</p>
+              <p>However, the highest silhouette score was only 0.1834.</p>
+              <p>This suggested considerable overlap between the groups.</p>
+              <div class="lesson-point"><strong>What worked</strong><p>Examining cluster memberships alongside their original feature distributions helped me understand what distinguished the groups.</p></div>
+              <div class="lesson-point"><strong>What didn't work</strong><p>Assuming that successful execution of a clustering algorithm established the existence of naturally distinct populations.</p></div>
+              <p>I learned to ask how strongly the groups were separated, how stable they were, and whether the separation remained consistent under alternative configurations.</p>
+              <h4>2. Preprocessing Can Be More Important Than the Algorithm</h4>
+              <p>Before this project, it was easy to think of standardization and encoding as routine preparation steps.</p>
+              <p>The DBSCAN experiment showed me how directly these decisions influence clustering.</p>
+              <p>One-hot encoding changed three categorical variables into nine numerical columns.</p>
+              <p>A mismatch in a single fully encoded category created a Euclidean distance of approximately 1.414.</p>
+              <p>My DBSCAN neighborhood radius was only 0.5.</p>
+              <p>That relationship substantially restricted which observations could become neighbors.</p>
+              <div class="lesson-point"><strong>What worked</strong><p>Standardizing numerical variables and encoding categorical measurements provided an explicit, reproducible definition of similarity.</p></div>
+              <div class="lesson-point"><strong>What didn't work</strong><p>Applying a fixed density threshold without first examining the distance distribution created by preprocessing.</p></div>
+              <p>In future projects, I would inspect preprocessing and distance calculations together before selecting density-based clustering parameters.</p>
+              <h4>3. The Simplest Algorithm Can Produce the Strongest Baseline</h4>
+              <p>I expected a probabilistic model such as a Gaussian Mixture Model to offer an interesting advantage when working with overlapping physiological measurements.</p>
+              <p>Its flexibility was appealing.</p>
+              <p>However, K-Means achieved stronger internal separation metrics across the corresponding configurations.</p>
+              <div class="story-table compact-table results-table" id="scores-data">
+                <table aria-label="K and K-Means silhouette and Gaussian Mixture silhouette and Ward silhouette">
+                  <thead>
+                    <tr><th scope="col">K</th><th scope="col">K-Means silhouette</th><th scope="col">Gaussian Mixture silhouette</th><th scope="col">Ward silhouette</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">2</th><td data-heading="K-Means silhouette">0.1834</td><td data-heading="Gaussian Mixture silhouette">0.0950</td><td data-heading="Ward silhouette">0.1330</td></tr>
+                    <tr><th scope="row">3</th><td data-heading="K-Means silhouette">0.1791</td><td data-heading="Gaussian Mixture silhouette">0.0841</td><td data-heading="Ward silhouette">0.1218</td></tr>
+                    <tr><th scope="row">4</th><td data-heading="K-Means silhouette">0.1723</td><td data-heading="Gaussian Mixture silhouette">0.0386</td><td data-heading="Ward silhouette">0.0975</td></tr>
+                    <tr><th scope="row">5</th><td data-heading="K-Means silhouette">0.1466</td><td data-heading="Gaussian Mixture silhouette">0.0140</td><td data-heading="Ward silhouette">0.0954</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="lesson-point"><strong>What worked</strong><p>K-Means provided a computationally straightforward baseline with comparatively strong internal scores and interpretable group summaries.</p></div>
+              <div class="lesson-point"><strong>What didn't work</strong><p>The Gaussian Mixture configurations did not demonstrate a consistent advantage under the selected internal evaluation criteria.</p></div>
+              <p>The lesson I took away was that algorithmic flexibility needs to be justified through experimental evidence.</p>
+              <h4>4. There Is No Universal Best Number of Clusters</h4>
+              <p>The experimental results produced several different candidates for the preferred number of clusters.</p>
+              <div class="story-table text-table study-terms" id="preferred-data">
+                <table aria-label="Criterion and Preferred K">
+                  <thead>
+                    <tr><th scope="col">Criterion</th><th scope="col">Preferred K</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Silhouette score</th><td>2</td></tr>
+                    <tr><th scope="row">Davies–Bouldin Index</th><td>4</td></tr>
+                    <tr><th scope="row">Calinski–Harabasz Index</th><td>2</td></tr>
+                    <tr><th scope="row">Largest K-Means disease-label gap</th><td>5</td></tr>
+                    <tr><th scope="row">Exploratory profile interpretation</th><td>3</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I learned that selecting <var>K</var> depends partly on what I intend to accomplish with the resulting groups.</p>
+              <p>If my objective is geometric separation, two clusters provide a reasonable starting point for this dataset.</p>
+              <p>If my objective is exploring a more detailed representation of patient characteristics, three or four groups may provide additional descriptive information.</p>
+              <p>If my objective is improving prediction, the appropriate configuration needs to be selected within a validation procedure designed around predictive performance.</p>
+              <div class="lesson-point"><strong>What worked</strong><p>Comparing multiple values of <var>K</var> using several statistical criteria.</p></div>
+              <div class="lesson-point"><strong>What didn't work</strong><p>Expecting a single metric to determine the correct number of groups independently of the research objective.</p></div>
+              <h4>5. Large Percentages Can Hide Very Small Sample Sizes</h4>
+              <p>The Gaussian Mixture Model with four components produced a disease-label gap of 62.23 percentage points.</p>
+              <p>This was the largest difference across all experiments.</p>
+              <p>However, one group contained only six observations.</p>
+              <p>Five positive labels produced a percentage of 83.33%.</p>
+              <p>A single observation could change that percentage by 16.67 percentage points.</p>
+              <div class="lesson-point"><strong>What worked</strong><p>Examining the actual number of positive and negative records within every cluster.</p></div>
+              <div class="lesson-point"><strong>What didn't work</strong><p>Ranking experimental configurations exclusively according to their largest percentage difference.</p></div>
+              <p>This experiment taught me to include group sizes alongside percentages whenever I report clustering results.</p>
+              <h4>6. An Unsuccessful Clustering Experiment Can Be Valuable</h4>
+              <p>DBSCAN assigned every record to the noise category.</p>
+              <p>From a conventional results perspective, the experiment failed to discover any groups.</p>
+              <p>From a learning perspective, it helped me understand several important concepts.</p>
+              <ul>
+                <li>Neighborhood radius selection.</li>
+                <li>The effect of dimensionality on distance calculations.</li>
+                <li>The interaction between categorical encoding and Euclidean distance.</li>
+                <li>The distinction between noise labels and cluster identifiers.</li>
+                <li>The importance of inspecting raw model outputs.</li>
+              </ul>
+              <p>I also identified a reporting issue in my implementation.</p>
+              <p>The original evaluation logic counted unique labels when calculating the number of clusters.</p>
+              <div class="story-code"><pre><code>unique_labels = np.unique(labels)</code></pre></div>
+              <p>For DBSCAN, the output contained a single unique value.</p>
+              <div class="story-code output-block"><pre><code>[-1]</code></pre></div>
+              <p>A naive unique-label count therefore returned one, even though no actual clusters existed.</p>
+              <p>I would count the clusters and noise observations separately.</p>
+              <div class="story-code"><pre><code>valid_clusters = set(labels) - {-1}
+
+n_clusters = len(valid_clusters)
+
+n_noise = (labels == -1).sum()
+
+noise_percentage = (
+    n_noise / len(labels)
+) * 100</code></pre></div>
+              <p>This would correctly report zero clusters and 297 noise observations.</p>
+              <p>The experience reinforced an important engineering habit.</p>
+              <p>I need to understand the meaning of an algorithm's output before writing generalized evaluation logic around it.</p>
+              <h4>7. Discovering Patterns Does Not Guarantee Better Predictions</h4>
+              <p>This was arguably the most important machine learning lesson from the entire project.</p>
+              <p>The three K-Means clusters demonstrated a 47.60-percentage-point difference in positive disease labels.</p>
+              <p>That appeared to be a substantial relationship.</p>
+              <p>Yet introducing cluster membership into Logistic Regression and Random Forest produced only one additional correct prediction per classifier in the training-only comparison.</p>
+              <p class="story-question">Why was the improvement so small?</p>
+              <p>The original supervised models already had access to all seven variables used to construct the cluster feature.</p>
+              <p>The clustering algorithm reorganized existing information into a different representation.</p>
+              <p>It did not introduce a new independent measurement.</p>
+              <figure class="story-flow">
+                <figcaption>How much new information does the cluster ID add?</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Original clinical variables</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Baseline classifier</div><div class="path-node">Baseline predictions</div></div>
+                    <div><div class="path-node">K-Means transformation</div><div class="path-node">Append the cluster ID</div><div class="path-node">Enhanced classifier and predictions</div></div>
+                  </div>
+                  <div class="path-node">Compare performance on the same 60 test records</div>
+                </div>
+              </figure>
+              <p>For some models, this transformed representation may help simplify nonlinear relationships.</p>
+              <p>For others, particularly flexible tree-based algorithms, the original features may already capture similar interactions.</p>
+              <p>I learned to distinguish between a feature's descriptive usefulness and its incremental predictive value.</p>
+              <h4>8. Unsupervised Learning Can Still Introduce Data Leakage</h4>
+              <p>I initially focused on preventing direct diagnosis-label leakage.</p>
+              <p>I excluded the target from the clustering inputs, which was an important first step.</p>
+              <p>However, the preprocessing and clustering transformations still learned from the entire dataset.</p>
+              <p>The test observations influenced the scaling parameters and cluster centers before supervised evaluation.</p>
+              <p class="study-aside">This taught me that the boundary between training and testing applies to every learned transformation.</p>
+              <div class="story-table compact-table results-table" id="fit-data">
+                <table aria-label="Transformation and Fit using training data and Apply to test data">
+                  <thead>
+                    <tr><th scope="col">Transformation</th><th scope="col">Fit using training data</th><th scope="col">Apply to test data</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Missing-value imputation</th><td data-heading="Fit using training data">Yes</td><td data-heading="Apply to test data">Yes</td></tr>
+                    <tr><th scope="row">Standardization</th><td data-heading="Fit using training data">Yes</td><td data-heading="Apply to test data">Yes</td></tr>
+                    <tr><th scope="row">One-hot encoding</th><td data-heading="Fit using training data">Yes</td><td data-heading="Apply to test data">Yes</td></tr>
+                    <tr><th scope="row">PCA</th><td data-heading="Fit using training data">Yes</td><td data-heading="Apply to test data">Yes</td></tr>
+                    <tr><th scope="row">K-Means</th><td data-heading="Fit using training data">Yes</td><td data-heading="Apply to test data">Yes</td></tr>
+                    <tr><th scope="row">Supervised classifier</th><td data-heading="Fit using training data">Yes</td><td data-heading="Apply to test data">Predict only</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>In future experiments, I would place the complete learned preprocessing and feature engineering workflow inside each training fold.</p>
+              <h4>9. A Beautiful Visualization Can Still Be Misleading</h4>
+              <p>PCA and t-SNE helped me explore the clustering results.</p>
+              <p>However, reducing thirteen dimensions to two inevitably changes how the underlying relationships are displayed.</p>
+              <p>A projection may make certain groups appear more distinct than they are within the original feature space.</p>
+              <p>I learned to evaluate clustering using several complementary perspectives.</p>
+              <ul>
+                <li>Internal evaluation metrics.</li>
+                <li>Original feature distributions.</li>
+                <li>Group sizes.</li>
+                <li>Dimensionality reduction.</li>
+                <li>Stability across repeated experiments.</li>
+                <li>Independent outcome comparisons.</li>
+              </ul>
+              <p>No single visualization could answer all of these questions.</p>
+              <h4>10. Data Cleaning Should Be Specific to the Experiment</h4>
+              <p>The original Cleveland dataset contained 303 records.</p>
+              <p>My preprocessing pipeline removed six rows containing missing values in the ca and thal fields.</p>
+              <p>However, neither field participated in the seven-variable clustering experiment.</p>
+              <p>All 303 observations contained the required clustering inputs.</p>
+              <p class="study-aside">This meant that the general-purpose cleaning procedure removed usable clustering information.</p>
+              <p>For this experiment, I would check for missing values only in the seven clustering variables.</p>
+              <div class="story-code"><pre><code>cluster_features = [
+    "age",
+    "trestbps",
+    "chol",
+    "thalach",
+    "cp",
+    "fbs",
+    "restecg"
+]
+
+cluster_df = df.dropna(
+    subset=cluster_features
+)</code></pre></div>
+              <p>I would then handle the additional predictor variables separately during supervised learning.</p>
+              <p>This was a relatively small difference in the current dataset, but the same preprocessing decision could remove thousands of usable observations in a larger research project.</p>
+            </section>
+
+            <section id="takeaways">
+              <h3>Summary of What Worked and What Didn't</h3>
+              <div class="story-table compact-table results-table words" id="lessons-data">
+                <table aria-label="Experiment or decision and Outcome and My conclusion">
+                  <thead>
+                    <tr><th scope="col">Experiment or decision</th><th scope="col">Outcome</th><th scope="col">My conclusion</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Numerical standardization</th><td data-heading="Outcome">Worked</td><td data-heading="My conclusion">Provided comparable numerical scales</td></tr>
+                    <tr><th scope="row">One-hot encoding</th><td data-heading="Outcome">Worked with limitations</td><td data-heading="My conclusion">Avoided artificial category ordering but changed neighborhood distances</td></tr>
+                    <tr><th scope="row">K-Means</th><td data-heading="Outcome">Strongest comparative baseline</td><td data-heading="My conclusion">Most useful overall for this representation</td></tr>
+                    <tr><th scope="row">K-Means with two clusters</th><td data-heading="Outcome">Highest silhouette and Calinski–Harabasz</td><td data-heading="My conclusion">Best recorded geometric separation</td></tr>
+                    <tr><th scope="row">K-Means with three clusters</th><td data-heading="Outcome">Interpretable patient profiles</td><td data-heading="My conclusion">Useful for descriptive investigation</td></tr>
+                    <tr><th scope="row">K-Means with five clusters</th><td data-heading="Outcome">Larger label gap, weaker silhouette</td><td data-heading="My conclusion">Additional detail introduced trade-offs</td></tr>
+                    <tr><th scope="row">Gaussian Mixture Models</th><td data-heading="Outcome">Mixed results</td><td data-heading="My conclusion">Flexible grouping produced small components and substantial overlap</td></tr>
+                    <tr><th scope="row">Ward clustering</th><td data-heading="Outcome">Moderately successful</td><td data-heading="My conclusion">Useful hierarchical comparison</td></tr>
+                    <tr><th scope="row">DBSCAN</th><td data-heading="Outcome">Failed under selected parameters</td><td data-heading="My conclusion">Neighborhood configuration was too restrictive to discover groups</td></tr>
+                    <tr><th scope="row">PCA and t-SNE</th><td data-heading="Outcome">Useful exploratory tools</td><td data-heading="My conclusion">Require numerical validation</td></tr>
+                    <tr><th scope="row">Phenotype feature engineering</th><td data-heading="Outcome">Limited predictive improvement</td><td data-heading="My conclusion">One additional correct prediction per model</td></tr>
+                    <tr><th scope="row">Full-dataset clustering before splitting</th><td data-heading="Outcome">Methodologically problematic</td><td data-heading="My conclusion">Introduced test-feature leakage</td></tr>
+                    <tr><th scope="row">Training-only clustering</th><td data-heading="Outcome">Improved evaluation design</td><td data-heading="My conclusion">Appropriate direction for future validation</td></tr>
+                    <tr><th scope="row">Global missing-value removal</th><td data-heading="Outcome">Unnecessarily restrictive</td><td data-heading="My conclusion">Feature-specific cleaning would preserve more data</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="future">
+              <h3>What I Would Build Differently in the Next Version</h3>
+              <h4>1. Systematic DBSCAN Parameter Optimization</h4>
+              <p>I would begin by calculating the distribution of distances to each observation's nearest neighbors.</p>
+              <p>I would use those distances to identify candidate neighborhood radii.</p>
+              <div class="story-table text-table study-terms" id="dbscan-data">
+                <table aria-label="Parameter and Proposed experimental values">
+                  <thead>
+                    <tr><th scope="col">Parameter</th><th scope="col">Proposed experimental values</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">eps</th><td>0.5, 1.0, 1.5, 2.0, 2.5, 3.0</td></tr>
+                    <tr><th scope="row">min_samples</th><td>3, 5, 8, 10</td></tr>
+                    <tr><th scope="row">Evaluation</th><td>Cluster count, noise percentage, silhouette and stability</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This would introduce 24 density-based configurations and provide a more informative assessment of DBSCAN's suitability.</p>
+              <p>These experiments remain proposed future work.</p>
+              <h4>2. Alternative Distance Measurements</h4>
+              <p>The dataset contains a mixture of numerical and categorical features.</p>
+              <p>I would investigate whether alternative distance measurements and algorithms designed for mixed data produce more meaningful groups.</p>
+              <p>I would consider the following alternatives.</p>
+              <ul>
+                <li>Gower distance.</li>
+                <li>K-Prototypes clustering.</li>
+                <li>Manhattan distance.</li>
+                <li>Hierarchical clustering with alternative linkage methods.</li>
+                <li>HDBSCAN.</li>
+              </ul>
+              <p>This would allow me to investigate how much of the original clustering behavior depended on the Euclidean representation.</p>
+              <h4>3. Cluster Stability Analysis</h4>
+              <p>I would repeat the experiments using different random seeds and resampled subsets of the dataset.</p>
+              <p>I would then compare assignments using the Adjusted Rand Index.</p>
+              <div class="story-equation"><math display="block" aria-label="Subtract the expected Rand Index from the observed and maximum indices, then divide the two differences."><mi>ARI</mi><mo>=</mo><mfrac><mrow><mi>RI</mi><mo>−</mo><mi>E</mi><mo>[</mo><mi>RI</mi><mo>]</mo></mrow><mrow><mi>max</mi><mo>(</mo><mi>RI</mi><mo>)</mo><mo>−</mo><mi>E</mi><mo>[</mo><mi>RI</mi><mo>]</mo></mrow></mfrac></math></div>
+              <p>This would help determine whether the discovered groups consistently emerge under small changes to the available data.</p>
+              <p>A cluster that disappears whenever a few observations are removed would require careful interpretation.</p>
+              <h4>4. Repeated Cross-Validation</h4>
+              <p>The supervised experiments used a single test partition containing 60 observations.</p>
+              <p>One additional correct prediction changes accuracy by approximately 1.67 percentage points.</p>
+              <p>That makes small improvements difficult to interpret reliably.</p>
+              <p>I would extend the experimental framework using repeated stratified cross-validation.</p>
+              <figure class="story-flow">
+                <figcaption>Proposed repeated cross-validation</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Create repeated stratified folds</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Training partition</div><div class="path-node">Fit preprocessing and clustering</div><div class="path-node">Generate training features</div><div class="path-node">Train both classifiers</div></div>
+                    <div><div class="path-node">Validation partition</div><div class="path-node">Apply training transformations</div><div class="path-node">Assign validation clusters</div><div class="path-node">Evaluate both models</div></div>
+                  </div>
+                  <div class="path-node">Pair results within each fold</div>
+                  <div class="path-node">Aggregate estimates and uncertainty</div>
+                </div>
+              </figure>
+              <p>Each comparison would use identical training and validation partitions to measure the incremental contribution of clustering more reliably.</p>
+              <h4>5. Using Richer Cluster Representations</h4>
+              <p>Instead of supplying only a discrete cluster identifier, I would investigate whether continuous representations provide additional predictive information.</p>
+              <p>For K-Means, each observation can be represented by its distances to the learned centroids.</p>
+              <div class="story-equation"><math display="block" aria-label="Represent x by its distances to the three centroids."><msub><mi>X</mi><mi>cluster</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mo>[</mo><mi>d</mi><mo>(</mo><mi>x</mi><mo>,</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>)</mo><mo>,</mo><mi>d</mi><mo>(</mo><mi>x</mi><mo>,</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>)</mo><mo>,</mo><mi>d</mi><mo>(</mo><mi>x</mi><mo>,</mo><msub><mi>μ</mi><mn>3</mn></msub><mo>)</mo><mo>]</mo></math></div>
+              <p>For Gaussian Mixture Models, I could retain the posterior membership probabilities.</p>
+              <div class="story-equation"><math display="block" aria-label="Represent x by its three posterior component probabilities."><msub><mi>X</mi><mi>GMM</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mo>[</mo><mi>P</mi><mo>(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>|</mo><mi>x</mi><mo>)</mo><mo>,</mo><mi>P</mi><mo>(</mo><msub><mi>C</mi><mn>2</mn></msub><mo>|</mo><mi>x</mi><mo>)</mo><mo>,</mo><mi>P</mi><mo>(</mo><msub><mi>C</mi><mn>3</mn></msub><mo>|</mo><mi>x</mi><mo>)</mo><mo>]</mo></math></div>
+              <p>These representations preserve information about how strongly an observation belongs to a particular group.</p>
+              <p>A patient located near the boundary between two clusters may have a different representation from a patient located close to one centroid, even if both receive the same discrete cluster label.</p>
+              <p>I would investigate whether preserving this uncertainty improves supervised classification.</p>
+            </section>
+
+            <section id="healthcare">
+              <h3>How This Project Influenced My Understanding of Healthcare Machine Learning</h3>
+              <p>One reason I consider this project valuable is its relationship to my broader work with clinical datasets.</p>
+              <p>In my ICU research using MIMIC-III, I also investigated physiological clustering, temporal feature engineering, and the relationship between discovered patient groups and hospital mortality.</p>
+              <p class="study-links"><a href="icu-survival.html#article">Read the first 24 hours in the ICU study →</a></p>
+              <p>Working with the smaller Cleveland dataset allowed me to examine the behavior of individual clustering algorithms in greater detail.</p>
+              <p>The same methodological questions apply to both projects.</p>
+              <ul>
+                <li>Are the discovered groups genuinely well separated?</li>
+                <li>Are the results influenced by preprocessing?</li>
+                <li>Are small clusters representing meaningful populations or unusual observations?</li>
+                <li>Do the groups remain stable when the dataset changes?</li>
+                <li>Does cluster membership provide additional predictive information?</li>
+                <li>Can differences in clinical outcomes be reproduced independently?</li>
+              </ul>
+              <p>These are questions I would now investigate before assigning medical interpretations to any computationally discovered cluster.</p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Conclusion</h3>
+              <p>I began this project by asking whether a machine learning algorithm could discover heart disease patterns without knowing which observations contained heart disease.</p>
+              <p>The experiments demonstrated that clustering could identify groups with substantially different distributions of recorded disease labels.</p>
+              <p>Across thirteen experimental configurations, K-Means achieved the strongest internal clustering measurements, with a maximum silhouette score of 0.1834 and a Calinski–Harabasz score of 76.97.</p>
+              <p>The three-cluster K-Means configuration identified patient groups with positive disease-label percentages of 72.4%, 53.2%, and 24.8%.</p>
+              <p>Gaussian Mixture Models demonstrated how flexible clustering can produce striking differences based on very small groups.</p>
+              <p>Ward clustering provided an alternative hierarchical perspective.</p>
+              <p>DBSCAN demonstrated the importance of understanding neighborhood distances and parameter selection.</p>
+              <p>The supervised experiments revealed that the discovered groups contributed limited additional predictive performance when the original clinical measurements were already available.</p>
+              <p>The most valuable outcome of this project was developing a better understanding of how to evaluate unsupervised learning.</p>
+              <p>I learned to question the geometry of the data, investigate unsuccessful experiments, examine the size of individual groups, distinguish descriptive relationships from predictive improvements, and identify information leakage throughout the machine learning pipeline.</p>
+              <p>These are lessons I can carry into considerably larger and more complex machine learning research projects.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a Glance</h3>
+              <div class="story-table text-table study-terms" id="summary-data">
+                <table aria-label="Category and Details">
+                  <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Details</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Project name</th><td>Heart Disease Patient Clustering and Pattern Discovery</td></tr>
+                    <tr><th scope="row">Domain</th><td>Healthcare AI, Data Science, Unsupervised Learning</td></tr>
+                    <tr><th scope="row">Research focus</th><td>Patient segmentation, computational phenotyping and hybrid machine learning</td></tr>
+                    <tr><th scope="row">Programming language</th><td>Python</td></tr>
+                    <tr><th scope="row">Dataset</th><td>UCI Cleveland Heart Disease</td></tr>
+                    <tr><th scope="row">Data processing</th><td>Pandas, NumPy</td></tr>
+                    <tr><th scope="row">Machine learning</th><td>Scikit-learn</td></tr>
+                    <tr><th scope="row">Clustering algorithms</th><td>K-Means, Gaussian Mixture Models, Ward Agglomerative Clustering, DBSCAN</td></tr>
+                    <tr><th scope="row">Dimensionality reduction</th><td>PCA, t-SNE</td></tr>
+                    <tr><th scope="row">Supervised algorithms</th><td>Logistic Regression, Random Forest</td></tr>
+                    <tr><th scope="row">Original observations</th><td>303</td></tr>
+                    <tr><th scope="row">Analyzed observations</th><td>297</td></tr>
+                    <tr><th scope="row">Clustering input variables</th><td>7</td></tr>
+                    <tr><th scope="row">Transformed feature dimensions</th><td>13</td></tr>
+                    <tr><th scope="row">Clustering configurations</th><td>13</td></tr>
+                    <tr><th scope="row">Best silhouette score</th><td>0.1834</td></tr>
+                    <tr><th scope="row">Best Davies–Bouldin score</th><td>1.680</td></tr>
+                    <tr><th scope="row">Best Calinski–Harabasz score</th><td>76.97</td></tr>
+                    <tr><th scope="row">Three-cluster disease-label gap</th><td>47.60 percentage points</td></tr>
+                    <tr><th scope="row">Best training-only enhanced accuracy</th><td>86.67%</td></tr>
+                    <tr><th scope="row">Highest recorded classifier ROC-AUC</th><td>0.9408, baseline Logistic Regression</td></tr>
+                    <tr><th scope="row">Research status</th><td>Exploratory clustering and supervised feature comparison completed</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="resources">
+              <h3>Source Code and Research Resources</h3>
+              <ul>
+                <li><a href="https://github.com/baloog/heart_cluster">Complete GitHub Repository</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster#readme">Technical Documentation</a></li>
+                <li><a href="https://archive.ics.uci.edu/dataset/45/heart+disease">UCI Heart Disease Dataset</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster/blob/main/src/preprocessing.py">Preprocessing Implementation</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster/blob/main/src/clustering.py">Clustering Algorithms</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster/blob/main/src/evaluation.py">Clustering Evaluation</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster/blob/main/src/visualization.py">Dimensionality Reduction and Visualization</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster/blob/main/src/summarize_clusters.py">Cluster Summarization</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster/blob/main/src/phenotype_feature.py">Phenotype Feature Engineering</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster/blob/main/src/supervised_models.py">Supervised Classification</a></li>
+                <li><a href="https://github.com/baloog/heart_cluster/tree/main/outputs">Experimental Results</a></li>
+              </ul>
+            </section>
             <footer class="story-footer">
+              <p class="story-disclaimer">This exploratory study describes the Cleveland dataset. Cluster membership and observed group percentages cannot establish a diagnosis or an individual’s risk.</p>
               <div class="project-card__actions">
                 <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
                 <a class="btn btn--outline" href="https://github.com/baloog/heart_cluster">View on GitHub</a>
@@ -64,5 +1547,16 @@
         </div>
       </article>
     </main>
+    <dialog id="plot-dialog" aria-labelledby="plot-title">
+      <div class="plot-toolbar">
+        <strong id="plot-title"></strong>
+        <form method="dialog"><button type="submit" autofocus>Close</button></form>
+      </div>
+      <img alt="" />
+      <div class="plot-toolbar">
+        <a id="full-plot" target="_blank" rel="noopener noreferrer">Full-size PNG ↗</a>
+        <a id="source-plot" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+      </div>
+    </dialog>
   </body>
 </html>

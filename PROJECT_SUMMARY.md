@@ -15,7 +15,13 @@ index.html          # homepage sections, including About card text and inline SV
 style.css           # themes, responsive layouts, card flips and scroll animations
 script.js           # navigation, theme switch, About interactions, scroll reveals,
                     #   active sections and hero typing effect
-projects/            # 20 standalone detail pages, one per project (see below)
+projects/            # 21 standalone detail pages, one per project (see below)
+  glossary/               # homepage Projects experience
+    README.md             # editing workflow and browser checks
+    catalog.js            # domains, specializations, definitions and project tags
+    glossary.js           # matches active cards, builds links and filters results
+    glossary.css          # responsive disclosure rows, dialog and section themes
+    particle-atom.js      # Canvas motion, visibility and pause controls
   project-article.css      # layout, study controls, responsive tables, code, MathML and workflow diagrams
   project-article.js       # chapter highlighting and optional reading tools
   chest-xray-pipeline.css  # first article's figures and responsive results table
@@ -30,7 +36,10 @@ projects/            # 20 standalone detail pages, one per project (see below)
   heart-disease.js         # model comparison, feature exploration and evaluation experiments
   icu-survival.css         # full poster, aggregate figures and trend controls
   icu-survival.js          # mortality comparisons, slope calculation and trajectory scoring
-  heart-cluster.css         # responsive title, banner and project links
+  icu-survival-12h.css     # project banner, article tables and figure viewer
+  icu-survival-12h.js      # 12-hour heart rate examples, cluster outcomes and split audit
+  heart-cluster.css        # overlap diagram, paired plots and responsive comparisons
+  heart-cluster.js         # figure viewer, distances, profiles, small groups and prediction
   project4lonely.css       # study figures and timeline plots
   project4lonely.js        # sleep variation, participant splits and model comparisons
   ucla-temporal.css        # sequence plots, observation grids and feature editor
@@ -50,7 +59,9 @@ assets/
   images/            # profile.png (hero), header-logo.png, footer-gif.gif, COVID-95.png
     pneumonia/       # Four saved Grad-CAM JPEGs from two filename-derived groups
     icu/             # 18 aggregate research figures from the ICU analysis
-  banner/            # 15 banner files including the archived TB banner and heart clustering placeholder
+    icu-12h/         # seven original report figures from the 12-hour ICU study
+    heart-cluster/   # K-Means overlap diagram and 13 pairs of PCA and t-SNE plots
+  banner/            # 16 banner files including the archived TB banner and the 12-hour ICU placeholder
   logos/             # company/tech/social logos (amazon, exela, ijona, compass,
                        #   github, linkedin, email, resume icons)
   resume/            # Vignesh_Balaji_Resume.pdf (real file, not a placeholder)
@@ -73,7 +84,9 @@ EDIT.md               # ACTIVE how-to guide — practical editing instructions f
 - **Contact**: GitHub, LinkedIn, Email, Resume download.
 
 ## Projects
-The homepage features fourteen project cards with banners and links to detail pages in `projects/`.
+The [homepage Projects section](index.html#projects) has a Canvas atom, two independent disclosures and fifteen cards with banners linked to detail pages. **Research Domains & Specializations** groups projects into four domains and ten specializations. **Project Explorer** offers keyword search and three combinable filters. Single matches link to an article. Collections open in a shared dialog.
+
+Use the [production editing guide](projects/glossary/README.md) and [implementation notes](DOCUMENTATION.md#projects-glossary-and-particle-atom). Update the card and the matching catalog slug together. The homepage reads the code in `projects/glossary/`. Files in `previews/` are historical design references.
 
 1. Chest X-ray Disease Identification and Classification → [full article](projects/chest-xray-pipeline.html#article) with a [Grad-CAM comparison](projects/chest-xray-pipeline.html#figure-1)
 2. Longitudinal Thoracic Disease Progression Analysis → [full article](projects/thoracic-progression.html#article) with [study scores](projects/thoracic-progression.html#time) and [intermediate visits](projects/thoracic-progression.html#trajectories)
@@ -81,21 +94,22 @@ The homepage features fourteen project cards with banners and links to detail pa
 4. [When a Pneumonia Model’s Score Falls, Is the Patient Improving?](projects/pneumonia-longitudinal.html#article) with [test errors](projects/pneumonia-longitudinal.html#error-lab), a [trajectory calculator](projects/pneumonia-longitudinal.html#trajectory-lab) and [paired Grad-CAM scans](projects/pneumonia-longitudinal.html#scan-viewer).
 5. Heart Disease Prediction System → [full article](projects/heart-disease.html#article) with [leakage comparison](projects/heart-disease.html#split-demo) and [interactive confusion matrix](projects/heart-disease.html#threshold).
 6. [What Can the First 24 Hours in the ICU Tell Us About Patient Outcomes?](projects/icu-survival.html#article) with [mortality comparisons](projects/icu-survival.html#outcomes-lab), [interactive scoring](projects/icu-survival.html#score-lab) and [research figures](projects/icu-survival.html#combined-figures).
-7. [Discovering Hidden Patient Groups in Heart Disease Using Machine Learning](projects/heart-cluster.html#article) with [technical documentation](https://github.com/baloog/heart_cluster#readme). The banner and article body are placeholders.
-8. Loneliness_Prediction → [full article](projects/project4lonely.html#article) with [interactive validation folds](projects/project4lonely.html#fold-lab), [model results](projects/project4lonely.html#model-lab) and [daily trends](projects/project4lonely.html#trend-lab).
-9. [Temporal Prediction of UCLA Loneliness Scores Using Machine Learning and Behavioral Feature Engineering](projects/ucla-temporal.html#article) includes [editable ratings](projects/ucla-temporal.html#feature-lab), [regression results](projects/ucla-temporal.html#model-lab) and [participant-level errors](projects/ucla-temporal.html#individual-lab).
-10. LLM Time Series Benchmark → [full article](projects/llm-time-series.html#article) with [interactive signals](projects/llm-time-series.html#wave-lab), [forecast comparisons](projects/llm-time-series.html#runs-lab) and [temporal explanations](projects/llm-time-series.html#lags-lab).
-11. [How Much Context Are You Wasting When You Talk to AI?](projects/context-budget-guide.html#article) with the [live guide](https://context-calculator-webapp.vercel.app/), [calculator](https://context-calculator-webapp.vercel.app/#tools), [practice quiz](projects/context-budget-guide.html#quiz-lab) and [technical documentation](https://github.com/baloog/Context_Calculator_Webapp#readme).
-12. TimeLess social media time monitor (Unhhackathon) → [full article](projects/unhack.html#article) with a [reminder preview](projects/unhack.html#coach) and [weekly chart](projects/unhack.html#weekly).
-13. [NutriQuest](projects/nutriquest.html#article) explains the Python and Pygame nutrition game. Readers can [customize a character](projects/nutriquest.html#avatar-lab), log sample meals, play a [30-second challenge](projects/nutriquest.html#arcade) and inspect their temporary profile.
-14. Mail_Hack / Talk Mail → [full article](projects/talk-mail.html#article) with a [playable conversation](projects/talk-mail.html#listen), [practice inbox](projects/talk-mail.html#practice-inbox) and [meeting preview](projects/talk-mail.html#meeting-preview).
+7. [Beyond Heart Disease Clustering — What 52,088 ICU Stays Taught Me About Machine Learning](projects/icu-survival-12h.html#article) with [illustrative heart rates](projects/icu-survival-12h.html#trend-lab), [group comparisons](projects/icu-survival-12h.html#compare-lab), a [validation audit](projects/icu-survival-12h.html#validation) and the [seven-page report](https://github.com/baloog/hear_cluster_mimic/blob/main/output/pdf/icu_vital_signs_and_clusters.pdf).
+8. [Discovering Hidden Patient Groups in Heart Disease Using Machine Learning](projects/heart-cluster.html#article) explores 297 Cleveland records. Readers can [compare all 13 experiments](projects/heart-cluster.html#projection-viewer) and [test how cluster IDs affected prediction](projects/heart-cluster.html#classifier-lab).
+9. Loneliness_Prediction → [full article](projects/project4lonely.html#article) with [interactive validation folds](projects/project4lonely.html#fold-lab), [model results](projects/project4lonely.html#model-lab) and [daily trends](projects/project4lonely.html#trend-lab).
+10. [Temporal Prediction of UCLA Loneliness Scores Using Machine Learning and Behavioral Feature Engineering](projects/ucla-temporal.html#article) includes [editable ratings](projects/ucla-temporal.html#feature-lab), [regression results](projects/ucla-temporal.html#model-lab) and [participant-level errors](projects/ucla-temporal.html#individual-lab).
+11. LLM Time Series Benchmark → [full article](projects/llm-time-series.html#article) with [interactive signals](projects/llm-time-series.html#wave-lab), [forecast comparisons](projects/llm-time-series.html#runs-lab) and [temporal explanations](projects/llm-time-series.html#lags-lab).
+12. [How Much Context Are You Wasting When You Talk to AI?](projects/context-budget-guide.html#article) with the [live guide](https://context-calculator-webapp.vercel.app/), [calculator](https://context-calculator-webapp.vercel.app/#tools), [practice quiz](projects/context-budget-guide.html#quiz-lab) and [technical documentation](https://github.com/baloog/Context_Calculator_Webapp#readme).
+13. TimeLess social media time monitor (Unhhackathon) → [full article](projects/unhack.html#article) with a [reminder preview](projects/unhack.html#coach) and [weekly chart](projects/unhack.html#weekly).
+14. [NutriQuest](projects/nutriquest.html#article) explains the Python and Pygame nutrition game. Readers can [customize a character](projects/nutriquest.html#avatar-lab), log sample meals, play a [30-second challenge](projects/nutriquest.html#arcade) and inspect their temporary profile.
+15. Mail_Hack / Talk Mail → [full article](projects/talk-mail.html#article) with a [playable conversation](projects/talk-mail.html#listen), [practice inbox](projects/talk-mail.html#practice-inbox) and [meeting preview](projects/talk-mail.html#meeting-preview).
 
 The TB vs Normal Chest X-ray Classifier is archived. Its card and chatbot entry are commented out. The detail page (`tb-normal-classifier.html`) and banner remain in place.
 
 **5 additional project pages exist in `projects/` but are NOT linked from the homepage yet** (no banner image, no card): `chest-xray.html`, `drone-emergency.html`, `face-recognition.html`, `library-booking.html`, `notice-board.html`. These look like in-progress/orphaned pages — worth checking with the user before assuming they should be wired up or removed.
 
 ## Design system (current, from `style.css` `:root`)
-Dark, high-contrast **purple/violet** cinematic theme (not the red/blue described in the stale `FULL_WEBSITE.md` doc — the palette has since been redone):
+The default theme uses high-contrast purple and violet.
 - `--bg: #000000`, `--surface: #060206`, `--text: #FFFFFF`, `--text-muted: #B9A7D8`
 - `--accent-red: #3B0066`, `--accent-blue: #8A00FF` (naming is legacy; both are now violet-family)
 - Border/shadow/glow all use `rgba(138, 0, 255, ...)`
@@ -120,21 +134,22 @@ Dark, high-contrast **purple/violet** cinematic theme (not the red/blue describe
 - For the fourth project, see [Editing the pneumonia progression project](EDIT.md#editing-the-pneumonia-progression-project).
 - For the fifth project, see the [heart disease editing guide](EDIT.md#editing-the-heart-disease-article) and [results and testing notes](DOCUMENTATION.md#heart-disease-article).
 - For the sixth project, see [Editing the ICU survival project](EDIT.md#editing-the-icu-survival-project).
-- For the seventh project, see [Editing the heart clustering project](EDIT.md#editing-the-heart-clustering-project).
-- For the eighth project, see the [loneliness prediction editing guide](EDIT.md#editing-the-loneliness-prediction-article) and [example checks](DOCUMENTATION.md#loneliness-prediction-article).
-- For the ninth project, see the [temporal prediction editing guide](EDIT.md#editing-the-temporal-prediction-article).
-- For the tenth project, see the [benchmark editing guide](EDIT.md#editing-the-llm-time-series-benchmark-article) and [example checks](DOCUMENTATION.md#llm-time-series-benchmark-article).
-- For the eleventh project, see [Editing Context Budget Guide](EDIT.md#editing-context-budget-guide).
-- For the twelfth project, see the [TimeLess editing guide](EDIT.md#editing-the-timeless-article) and [example checks](DOCUMENTATION.md#timeless-article).
-- For the thirteenth project, see [Editing NutriQuest](EDIT.md#editing-nutriquest).
-- For the fourteenth project, see the [Talk Mail editing guide](EDIT.md#editing-the-talk-mail-article) and [example checks](DOCUMENTATION.md#talk-mail-article).
+- For the seventh project, see [Editing the 12-hour ICU study](EDIT.md#editing-the-12-hour-icu-study).
+- For the eighth project, see [Editing the heart clustering project](EDIT.md#editing-the-heart-clustering-project).
+- For the ninth project, see the [loneliness prediction editing guide](EDIT.md#editing-the-loneliness-prediction-article) and [example checks](DOCUMENTATION.md#loneliness-prediction-article).
+- For the tenth project, see the [temporal prediction editing guide](EDIT.md#editing-the-temporal-prediction-article).
+- For the eleventh project, see the [benchmark editing guide](EDIT.md#editing-the-llm-time-series-benchmark-article) and [example checks](DOCUMENTATION.md#llm-time-series-benchmark-article).
+- For the twelfth project, see [Editing Context Budget Guide](EDIT.md#editing-context-budget-guide).
+- For the thirteenth project, see the [TimeLess editing guide](EDIT.md#editing-the-timeless-article) and [example checks](DOCUMENTATION.md#timeless-article).
+- For the fourteenth project, see [Editing NutriQuest](EDIT.md#editing-nutriquest).
+- For the fifteenth project, see the [Talk Mail editing guide](EDIT.md#editing-the-talk-mail-article) and [example checks](DOCUMENTATION.md#talk-mail-article).
 - For About, use the [editing guide](EDIT.md#2-how-to-edit-the-about-section), [interaction overview](FULL_WEBSITE.md#about-card-interaction), and [implementation notes](DOCUMENTATION.md#about-flip-cards). Older sections of the development logs still describe earlier palettes, file lists, and limitations.
-- **`README.md`** is essentially empty.
+- [README.md](README.md) links to the local homepage and maintenance guides.
 
 ## Known inconsistencies / open items
 - 5 orphaned project pages not linked on the homepage (listed above).
 - Legacy CSS variable names (`--accent-red`, `--accent-blue`) no longer match their actual violet/purple values — cosmetic naming debt, not a bug.
-- `DOCUMENTATION.md` / `FULL_WEBSITE.md` describe an older red/blue palette and an older, shorter project list — outdated, should probably be updated or removed if no longer useful.
+- The Day 1 notes in `DOCUMENTATION.md` describe the early prototype. Use the current section guides when changing production files.
 
 ## Git history (most recent first)
 ```

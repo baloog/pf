@@ -253,10 +253,10 @@ Then open `http://localhost:8000`.
 - How to make navigation smooth with JavaScript.
 - How to plan a simple but scalable portfolio structure.
 
-## 24. Current limitations
+## 24. Day 1 limitations
 
 - Only the landing page is built so far.
-- Contact and project sections are placeholders.
+- Contact and Projects began as placeholders. See the [current Projects implementation](#projects-glossary-and-particle-atom).
 - Advanced accessibility and image optimization can be improved later.
 
 ## 25. Planned Day 2 improvements
@@ -285,6 +285,28 @@ The outer button keeps the same pointer target throughout the flip. Its existing
 Both faces occupy the same CSS Grid cell and contribute to its height. The longer side determines how much space the card needs before it flips. This keeps the Education section below it in place when the details appear.
 
 With `prefers-reduced-motion: reduce`, the About section and its cards skip their entrance animations and switch faces immediately. The controls still work. See the [About editing guide](EDIT.md#2-how-to-edit-the-about-section) for the text IDs, styling controls, and checks after an edit.
+
+## Projects glossary and particle atom
+
+The [homepage](index.html#projects) places two native disclosures between the animated section heading and the original card grid. The [maintenance guide](projects/glossary/README.md) maps each file to its role and walks through adding, moving or removing a project.
+
+### Catalog and navigation
+
+The [catalog](projects/glossary/catalog.js) groups projects by domain and specialization. [Glossary logic](projects/glossary/glossary.js) matches each slug to a published card and uses its banner link and full title. This keeps article paths aligned, excludes archived cards and preserves the homepage order. At integration, 15 articles covered four domains and ten specializations.
+
+The first panel links to subjects and definitions. The second lists research domains, technical methods and project types. A single result opens the article. Collections have shareable fragments such as [Clinical Data Science](index.html#domain-clinical-data-science) and open in a native dialog. Multiple terms and filters narrow results together. The status text reports the count.
+
+The section measures the sticky navigation bar so a link to Projects shows the entire header. Its fade preserves the anchor position. The navigation observer recognizes tall sections as soon as they intersect its active region. The mobile menu keeps links in one scrollable column and the theme button stays within the viewport.
+
+### Motion and accessibility
+
+[Particle atom](projects/glossary/particle-atom.js) projects three rotating rings, electron trails and a spherical nucleus onto Canvas. The 9.6-second loop follows elapsed time. The canvas button toggles motion by mouse, touch, Enter or Space. Reduced motion starts paused. The animation suspends itself offscreen, in background tabs and while the dialog is open. A theme change repaints the canvas even while manually paused.
+
+The [section stylesheet](projects/glossary/glossary.css) adapts the tables and dialog to narrow screens. Both themes use the existing site preference. Static artwork and GIFs in the preview folder are references only.
+
+### Checking the glossary
+
+At integration, browser checks covered 43 directory links, 15 article destinations, independent disclosure states, keyboard focus, browser history, both themes, motion controls and layouts from 320px through 2284px. See the [regression checklist](projects/glossary/README.md#quick-regression-check) for a repeatable filter example.
 
 ## Explainable chest X-ray article
 
@@ -404,7 +426,7 @@ The checks covered manuscript transcription, Python syntax, local references, bo
 
 ## ICU survival project
 
-[What Can the First 24 Hours in the ICU Tell Us About Patient Outcomes?](projects/icu-survival.html#article) is the sixth featured project, between Heart Disease Prediction and the heart clustering study. Its header links to the [GitHub repository](https://github.com/baloog/Mimic_heart_disease_24hour_analysis), [README](https://github.com/baloog/Mimic_heart_disease_24hour_analysis#readme) and [research figures](https://github.com/baloog/Mimic_heart_disease_24hour_analysis/tree/main/outputs/figures). The [source table](projects/icu-survival.html#files-data) links to all 18 Python files. Ask the chatbot about patient survival or MIMIC-III to reach the article and its scoring example.
+[What Can the First 24 Hours in the ICU Tell Us About Patient Outcomes?](projects/icu-survival.html#article) is the sixth featured project, between Heart Disease Prediction and the 12-hour ICU study. Its header links to the [GitHub repository](https://github.com/baloog/Mimic_heart_disease_24hour_analysis), [README](https://github.com/baloog/Mimic_heart_disease_24hour_analysis#readme) and [research figures](https://github.com/baloog/Mimic_heart_disease_24hour_analysis/tree/main/outputs/figures). The [source table](projects/icu-survival.html#files-data) links to all 18 Python files. Ask the chatbot about patient survival or MIMIC-III to reach the article and its scoring example.
 
 The analysis covers 61,532 ICU stays. Several stays can share a hospital admission and its mortality flag. K-Means assigned groups using first-day features. A separate rule assigned trajectory labels from four trend directions. The article describes retrospective associations and explains why an independently validated prediction target would be needed to estimate future outcomes.
 
@@ -422,13 +444,39 @@ Five galleries cover [stay duration](projects/icu-survival.html#cohort-figures),
 
 With scripting disabled, the 26 tables, 19 equations, 15 Python listings, 10 workflow diagrams and all 18 figures remain available. See the [editing guide](EDIT.md#editing-the-icu-survival-project).
 
+## 12-hour ICU survival study
+
+The seventh project opens [Beyond Heart Disease Clustering — What 52,088 ICU Stays Taught Me About Machine Learning](projects/icu-survival-12h.html#article). The [previous study](projects/heart-cluster.html#article) used 297 Cleveland records. This study used 2,262,593 readings from the first 12 hours of ICU stays. K-Means selected three groups. The smallest held two stays, so the [outcome comparison](projects/icu-survival-12h.html#outcomes) focuses on the other two. The reported mortality proportions are per stay. The [validation audit](projects/icu-survival-12h.html#validation) explains why these findings cannot establish whether cluster membership improves prediction.
+
+All [seven local figures](assets/images/icu-12h) match the original Git blob hashes in [the source revision](https://github.com/baloog/hear_cluster_mimic/tree/9fee9f9a85e477602cb7bcfb6aacbfa1ea9bfb12/output/png). The [hourly chart](projects/icu-survival-12h.html#figure-vitals) appears in the article. The homepage card and project cover share the [banner placeholder](assets/banner/icu-survival-12h.png). The article links to the [seven-page report](https://github.com/baloog/hear_cluster_mimic/blob/main/output/pdf/icu_vital_signs_and_clusters.pdf), the [dataset](https://physionet.org/content/mimiciii/1.4/) and [individual scripts](projects/icu-survival-12h.html#structure). The browser uses aggregate counts and hypothetical examples. It never loads patient records or trains any model. See the [editing guide](EDIT.md#editing-the-12-hour-icu-study).
+
+### Checking the 12-hour ICU study
+
+1. Check the card, title links, contents and theme switch on desktop and mobile. Open any figure and navigate all seven using the buttons or arrow keys. Verify the PNG and GitHub links, then close with Escape. With JavaScript disabled, the figures still open directly.
+2. In the [trend example](projects/icu-survival-12h.html#trend-lab), a change of 40 bpm gives slopes of +3.33 and −3.33 bpm per hour. Set the change to zero and confirm both lines stay at 90 bpm. In the [interval example](projects/icu-survival-12h.html#interval-lab), increasing the gap from one minute to 60 minutes changes the slope from 1,200 to 20 bpm per hour.
+3. Check all six [comparisons](projects/icu-survival-12h.html#compare-lab) against the tables. The mortality gap is 10.6 percentage points and the median ICU duration gap is 16 hours.
+4. In the [audit example](projects/icu-survival-12h.html#audit-lab), 3,934 of 10,418 test stays share a patient with training and 1,063 share an admission. The 95 deaths by hour 12 are measured against 1,272 positive test stays. The checks can overlap.
+
+Ask the chatbot about the first 12 hours or three vital signs to check `proj-icu-survival-12h`. Ask about the first 24 hours to check that `proj-icu-survival` still links to the separate study of 61,532 stays.
+
 ## Heart clustering project
 
-[What Happens When We Hide the Diagnosis?](projects/heart-cluster.html#article) is the seventh featured project, between ICU Survival and Loneliness Prediction. The card and chatbot entry `proj-heart-cluster` report that heart disease prevalence differed by 47.6 percentage points between clusters. The card links to the [repository](https://github.com/baloog/heart_cluster) and the article header links to the [README](https://github.com/baloog/heart_cluster#readme). The [editing guide](EDIT.md#editing-the-heart-clustering-project) covers both placeholders.
+The eighth project, between the 12-hour ICU study and Loneliness Prediction, opens [Can Machine Learning Discover Heart Disease Patterns Without Knowing Who Has Heart Disease?](projects/heart-cluster.html#article) The homepage card and `proj-heart-cluster` chatbot answer link to the study. The [repository](https://github.com/baloog/heart_cluster), [README](https://github.com/baloog/heart_cluster#readme) and [saved results](https://github.com/baloog/heart_cluster/tree/main/outputs) appear under the article title.
+
+The [27 local images](assets/images/heart-cluster) match the Git blob hashes of the repository originals. The [K-Means diagram](https://github.com/baloog/heart_cluster/blob/main/docs/kmeans-overlap.png) shows how the same 297 records move between two and three clusters. It appears on the homepage, above the article and in the [profile comparison](projects/heart-cluster.html#overlap). Each of the 13 experiments has two [saved projections](https://github.com/baloog/heart_cluster/tree/main/outputs/figures), one PCA and one t-SNE.
+
+The [experiment table](projects/heart-cluster.html#experiments-data) links each run to its plot pair. The [metrics file](https://github.com/baloog/heart_cluster/blob/main/outputs/metrics/clustering_metrics.csv) counts the sole DBSCAN label, −1, which denotes noise. The viewer reports zero clusters and 297 noise records. The [prediction comparison](projects/heart-cluster.html#classifier-lab) distinguishes fitting before the split from fitting on training records alone. The latter added one correct prediction out of 60 for each classifier while ROC-AUC fell slightly. The browser reads the reported values from the article tables. It does not retrain models or load patient files.
+
+### Checking the heart clustering article
+
+1. Open the eighth project card and confirm the complete overlap diagram is visible. Check the theme switch and contents links at phone and desktop widths. Ask the chatbot about “heart clustering” and follow its plot link.
+2. [Compare the plots](projects/heart-cluster.html#projection-viewer) for K = 2 through 5 for K-Means, Gaussian mixtures and Ward clustering. Check DBSCAN hides K. Enlarge a plot and check the full-size PNG, GitHub source, Close and Escape. Reload a [direct link](projects/heart-cluster.html#plots-gmm_k4) and verify the method and K.
+3. Compare raw and standardized distance, then select positive labels in the [profile chart](projects/heart-cluster.html#profile-lab). Check 72.4%, 53.2% and 24.8%. Dropping the [six-record example](projects/heart-cluster.html#small-group-lab) from five positives to four changes 83.33% to 66.67%. One categorical mismatch in the [radius example](projects/heart-cluster.html#radius-lab) has minimum distance 1.414.
+4. Check both classifiers and all three setups against the article tables. Each grid should contain 60 marks. Disable JavaScript to confirm that all 27 figures and the full text remain accessible. See the [editing guide](EDIT.md#editing-the-heart-clustering-project).
 
 ## Loneliness prediction article
 
-[Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article) is the eighth visible project. It keeps the [original banner](assets/banner/project4lonely.png), existing page address and [GitHub repository](https://github.com/baloog/Loneliness_Prediction). The project card and the `proj-lonely` chatbot answer lead to this article.
+[Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article) is the ninth visible project. It keeps the [original banner](assets/banner/project4lonely.png), existing page address and [GitHub repository](https://github.com/baloog/Loneliness_Prediction). The project card and the `proj-lonely` chatbot answer lead to this article.
 
 ### Reading the results
 
@@ -457,7 +505,7 @@ Check the homepage card, chatbot, back links, both themes, keyboard controls and
 
 ## Temporal prediction article
 
-[Does the Way We Experience Loneliness Matter as Much as How Often We Feel It?](projects/ucla-temporal.html#article) is the ninth visible project, immediately after the [loneliness classification study](projects/project4lonely.html#article). Its homepage card and article share [the existing banner](assets/banner/ucla-temporal.png). The title links to the [repository](https://github.com/baloog/Loneliness_UCLA_temporal). The [source section](projects/ucla-temporal.html#source) links to daily aggregation, matrix construction, feature extraction, all three regressors and the reported results.
+[Does the Way We Experience Loneliness Matter as Much as How Often We Feel It?](projects/ucla-temporal.html#article) is the tenth visible project, immediately after the [loneliness classification study](projects/project4lonely.html#article). Its homepage card and article share [the existing banner](assets/banner/ucla-temporal.png). The title links to the [repository](https://github.com/baloog/Loneliness_UCLA_temporal). The [source section](projects/ucla-temporal.html#source) links to daily aggregation, matrix construction, feature extraction, all three regressors and the reported results.
 
 The article estimates one continuous UCLA score for each of 38 participants using 856 daily ratings. Each position represents a recorded observation. A sequence can span gaps in calendar time. The study uses shuffled five-fold validation with one row per participant. Forecasting a future assessment would require a defined cutoff before the assessment.
 
@@ -479,7 +527,7 @@ The examples run in the browser without storing ratings, retrieving participant 
 
 ## LLM time series benchmark article
 
-[Can Language Models Understand Time Series? I Built a Benchmark to Find Out](projects/llm-time-series.html#article) is the tenth visible project. The banner and page address are unchanged. The link below the title opens the [Project Understanding Report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md). The homepage and article link to the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark). The footer also links to [experimental outputs](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs).
+[Can Language Models Understand Time Series? I Built a Benchmark to Find Out](projects/llm-time-series.html#article) is the eleventh visible project. The banner and page address are unchanged. The link below the title opens the [Project Understanding Report](https://github.com/baloog/llm_timeseries_forecaster/blob/main/llm_timeseries_benchmark/PROJECT_UNDERSTANDING_REPORT.md). The homepage and article link to the [benchmark directory](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark). The footer also links to [experimental outputs](https://github.com/baloog/llm_timeseries_forecaster/tree/main/llm_timeseries_benchmark/outputs).
 
 ### Reading the results
 
@@ -508,7 +556,7 @@ The page includes 28 chapter links, 27 tables, 24 displayed MathML expressions, 
 
 ## Context Budget Guide
 
-The eleventh project opens [How Much Context Are You Wasting When You Talk to AI?](projects/context-budget-guide.html#article). The **Launch Live Website** text link on the portfolio card and the yellow button beneath the article title open [Context Budget Guide](https://context-calculator-webapp.vercel.app/) in a new tab. **Open the calculator** beneath the banner goes directly to the [live Tools section](https://context-calculator-webapp.vercel.app/#tools). The [guide directory](projects/context-budget-guide.html#tour) also links to each of the nine live sections. Ask the portfolio chatbot about the context calculator for both destinations and the article.
+The twelfth project opens [How Much Context Are You Wasting When You Talk to AI?](projects/context-budget-guide.html#article). The **Launch Live Website** text link on the portfolio card and the yellow button beneath the article title open [Context Budget Guide](https://context-calculator-webapp.vercel.app/) in a new tab. **Open the calculator** beneath the banner goes directly to the [live Tools section](https://context-calculator-webapp.vercel.app/#tools). The [guide directory](projects/context-budget-guide.html#tour) also links to each of the nine live sections. Ask the portfolio chatbot about the context calculator for both destinations and the article.
 
 The portfolio article uses the existing light and dark themes. Its examples run in the browser. The estimator uses only the text in its input and has no prompt storage or network calls. Its estimate is an English word-count heuristic with a punctuation adjustment. The 4,000-token denominator is an illustration, independent of model or account limits.
 
@@ -529,7 +577,7 @@ The [source section](projects/context-budget-guide.html#source) links to the [re
 
 ## TimeLess article
 
-[I Built an AI App That Tells Me to Put My Phone Down](projects/unhack.html#article) is the twelfth visible project. The homepage, chatbot and article identify the screen-time coach as TimeLess. The article retains the [original banner](assets/banner/unhack.png), the existing URL and the [hackathon repository](https://github.com/baloog/timeless_unhhackapp). See the [editing guide](EDIT.md#editing-the-timeless-article).
+[I Built an AI App That Tells Me to Put My Phone Down](projects/unhack.html#article) is the thirteenth visible project. The homepage, chatbot and article identify the screen-time coach as TimeLess. The article retains the [original banner](assets/banner/unhack.png), the existing URL and the [hackathon repository](https://github.com/baloog/timeless_unhhackapp). See the [editing guide](EDIT.md#editing-the-timeless-article).
 
 ### What the examples show
 
@@ -555,7 +603,7 @@ The source check compares the manuscript’s prose, table cells and Dart excerpt
 
 ## NutriQuest
 
-[What If Eating Healthy Was a Video Game?](projects/nutriquest.html#article) is the thirteenth project, between TimeLess and Talk Mail. The card and article share the [existing banner](assets/banner/nutriquest.png). The [README](https://github.com/baloog/npq#readme) appears below the title. The footer links to the standalone implementation, player progression code and mini-game. The chatbot entry `proj-nutriquest` links directly to the story and [player dashboard](projects/nutriquest.html#play).
+[What If Eating Healthy Was a Video Game?](projects/nutriquest.html#article) is the fourteenth project, between TimeLess and Talk Mail. The card and article share the [existing banner](assets/banner/nutriquest.png). The [README](https://github.com/baloog/npq#readme) appears below the title. The footer links to the standalone implementation, player progression code and mini-game. The chatbot entry `proj-nutriquest` links directly to the story and [player dashboard](projects/nutriquest.html#play).
 
 The 26 chapters include 20 Python examples, 16 tables, 14 display equations in MathML and 12 workflow diagrams. The article uses the shared reading progress bar, chapter navigation, theme switch and code controls. With JavaScript disabled the manuscript remains readable and the interactive figures stay hidden.
 
@@ -574,7 +622,7 @@ Test the card and chatbot links, both themes and the compact chapter menu. Check
 
 ## Talk Mail article
 
-[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the fourteenth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
+[What If You Could Talk to Your Inbox?](projects/talk-mail.html#article) is the fifteenth project on the homepage. The card, chatbot and article point to the same project. The article keeps the [existing banner](assets/banner/talk-mail.png), [GitHub repository](https://github.com/baloog/mail_hack) and shared theme switch.
 
 The manuscript describes a hackathon prototype that combines browser speech features with an Express backend, an AI service and localStorage. The portfolio runs its examples entirely in the browser using prepared text and local audio. It never requests microphone access, calls the prototype’s endpoints, signs into an inbox, sends mail or creates calendar events. Refreshing the article clears the practice drafts and demo Sent folder. The portfolio still remembers the reader’s theme preference.
 
@@ -600,7 +648,7 @@ Check the card and chatbot links, the shared theme preference, narrow screens, c
 
 ## Project theme switch
 
-[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 20 detail pages, including the archived TB classifier and five other pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
+[Shared JavaScript](script.js) adds one `.project-tools` element immediately after `#project-main > .hero` on all 21 detail pages, including the archived TB classifier and five other pages without homepage cards. [Shared CSS](style.css) places the **Dark mode** switch at the upper right inside the space above the next heading. It also keeps banner text readable against the existing dark overlay in light mode. The hero image files and positioning rules are unchanged.
 
 The homepage button and project switches use the same `applyTheme()` function. A checked project switch means dark mode is active. The homepage retains its previous icon and button behavior. The `theme` preference is shared by pages on the same origin. The script restores it on load and browser history restoration, listens for changes in other tabs and allows a local choice if browser storage is unavailable.
 

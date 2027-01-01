@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beyond Heart Disease Clustering — What 52,088 ICU Stays Taught Me About Machine Learning | Vignesh Balaji Ravichandran</title>
+    <meta name="description" content="I compared early vital signs across 52,088 MIMIC-III stays and investigated what repeated patients and the timing of deaths meant for testing mortality models." />
+    <meta name="author" content="Vignesh Balaji Ravichandran" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="project-article.css" />
+    <link rel="stylesheet" href="icu-survival-12h.css" />
+    <script src="../script.js" defer></script>
+    <script src="project-article.js" defer></script>
+    <script src="icu-survival-12h.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#project-main">Skip to project content</a>
+    <main id="project-main">
+      <section class="hero icu-hero">
+        <div class="hero-image-layer" aria-hidden="true">
+          <img class="hero-image" src="../assets/banner/icu-survival-12h.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+          <div class="image-placeholder" aria-hidden="true">Project banner unavailable</div>
+        </div>
+        <div class="hero__content">
+          <p class="eyebrow">Project Detail</p>
+          <h1 class="hero__title">Clustering ICU Patients by Early Vital Signs to Understand Survival Patterns</h1>
+          <p class="hero__headline">52,088 ICU stays • <span>First 12 hours</span> • <span>3 vital signs</span></p>
+        </div>
+      </section>
+      <article class="section section--soft study-article icu-story" id="article" aria-labelledby="article-title">
+        <div class="reading-track" aria-hidden="true"><div></div></div>
+        <header class="section__header story-header">
+          <span class="section__eyebrow">Healthcare ML / Patient Clustering</span>
+          <h2 id="article-title">Beyond Heart Disease Clustering — What 52,088 ICU Stays Taught Me About Machine Learning</h2>
+          <nav class="icu-links" aria-label="Project links">
+            <a class="research-link" href="https://github.com/baloog/hear_cluster_mimic">GitHub Repository</a>
+            <a class="research-link" href="https://github.com/baloog/hear_cluster_mimic/blob/main/output/pdf/icu_vital_signs_and_clusters.pdf">Research Report</a>
+            <a class="research-link" href="heart-cluster.html#article">Previous Project</a>
+            <a class="research-link" href="https://physionet.org/content/mimiciii/1.4/">Dataset</a>
+          </nav>
+          <p class="story-deck">How I took my previous clustering experiment into a real-world intensive care dataset, processed over 2.2 million vital-sign measurements, and discovered why finding meaningful patient groups is only half the challenge.</p>
+          <p class="story-byline">By <strong>Vignesh Balaji Ravichandran</strong></p>
+        </header>
+        <div class="project-card story-layout">
+          <nav class="story-nav" aria-label="In this article">
+            <details open>
+              <summary>In this article<span class="chapter-label"></span></summary>
+              <ol>
+                <li><a href="#overview">Where I left off</a></li>
+                <li><a href="#previous">From records to stays</a></li>
+                <li><a href="#questions">Research questions</a></li>
+                <li><a href="#dataset">MIMIC-III</a></li>
+                <li><a href="#pipeline">Building the cohort</a></li>
+                <li><a href="#time">How vital signs change</a></li>
+                <li><a href="#kmeans">Choosing K-Means</a></li>
+                <li><a href="#selection">Choosing K</a></li>
+                <li><a href="#profiles">Vital signs by cluster</a></li>
+                <li><a href="#outcomes">Hospital outcomes</a></li>
+                <li><a href="#models">Mortality models</a></li>
+                <li><a href="#importance">Feature importance</a></li>
+                <li><a href="#lessons">Seven lessons</a></li>
+                <li><a href="#decisions">What worked</a></li>
+                <li><a href="#validation">Validation audit</a></li>
+                <li><a href="#future">Next experiments</a></li>
+                <li><a href="#technology">Technology stack</a></li>
+                <li><a href="#structure">Source files</a></li>
+                <li><a href="#conclusion">Conclusion</a></li>
+                <li><a href="#summary">Project at a glance</a></li>
+                <li><a href="#resources">Project resources</a></li>
+              </ol>
+              <a class="story-back" href="#article">↑ Back to title</a>
+            </details>
+          </nav>
+          <div class="story-copy">
+            <div id="overview">
+              <h3>Picking Up Where I Left Off</h3>
+              <p>In my previous project, <a href="heart-cluster.html#article">Heart Disease Clustering</a>, I explored whether machine learning could discover meaningful groups of patients without being explicitly told who had heart disease.</p>
+              <p>I experimented with K-Means, Gaussian Mixture Models, Hierarchical Clustering, and DBSCAN. I evaluated how well these algorithms separated patients, examined the prevalence of heart disease within each group, and investigated whether cluster membership could improve supervised machine learning models.</p>
+              <p>That project answered several questions about clustering. It also introduced a much more interesting one.</p>
+              <p class="story-question">What happens when I apply the same concept to a healthcare environment where a patient's condition changes continuously?</p>
+              <p>The previous dataset contained 297 usable patient records. Each patient was represented by a collection of clinical attributes recorded in a single tabular observation.</p>
+              <p>Real-world intensive care data is considerably more complicated.</p>
+              <p>A patient's heart rate changes throughout the day. Blood pressure fluctuates. Respiratory rate may increase or decrease. Measurements are recorded at irregular intervals, and some measurements may be unavailable altogether.</p>
+              <p>Two patients can have identical average heart rates while experiencing completely different physiological changes.</p>
+              <p>I wanted to investigate whether clustering could capture some of these differences and whether the resulting groups would exhibit different hospital outcomes.</p>
+              <p>That became the motivation behind this project.</p>
+              <nav class="study-links" aria-label="Explore the study">
+                <a href="#time">Compare heart rates</a>
+                <a href="#outcomes">See hospital outcomes</a>
+                <a href="#validation">Read the validation audit</a>
+              </nav>
+            </div>
+
+            <section id="previous">
+              <h3>How This Project Updates My Previous Clustering Research</h3>
+              <p>This project is a methodological continuation of my earlier heart disease clustering experiment.</p>
+              <p>The previous project helped me understand how clustering algorithms behave. This project allowed me to investigate how those algorithms behave when working with large-scale, time-dependent clinical data.</p>
+              <h4>Previous project vs. current project</h4>
+              <div class="story-table compact-table text-table" id="previous-data">
+                <table aria-label="From Cleveland records to MIMIC-III stays">
+                  <thead><tr><th scope="col">Category</th><th scope="col">Previous Heart Clustering</th><th scope="col">Current MIMIC-III Clustering</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Dataset</th><td data-heading="Previous Heart Clustering">UCI Cleveland Heart Disease</td><td data-heading="Current MIMIC-III Clustering">MIMIC-III</td></tr>
+                    <tr><th scope="row">Original dataset size</th><td data-heading="Previous Heart Clustering">303 records</td><td data-heading="Current MIMIC-III Clustering">61,532 ICU stays</td></tr>
+                    <tr><th scope="row">Final clustering dataset</th><td data-heading="Previous Heart Clustering">297 records</td><td data-heading="Current MIMIC-III Clustering">52,088 ICU stays</td></tr>
+                    <tr><th scope="row">Unique patients</th><td data-heading="Previous Heart Clustering">297 patient records</td><td data-heading="Current MIMIC-III Clustering">38,217 patients</td></tr>
+                    <tr><th scope="row">Data representation</th><td data-heading="Previous Heart Clustering">Static clinical attributes</td><td data-heading="Current MIMIC-III Clustering">Time-dependent physiological measurements</td></tr>
+                    <tr><th scope="row">Observation window</th><td data-heading="Previous Heart Clustering">Single clinical record</td><td data-heading="Current MIMIC-III Clustering">First 12 hours of ICU admission</td></tr>
+                    <tr><th scope="row">Clustering inputs</th><td data-heading="Previous Heart Clustering">Seven original clinical variables</td><td data-heading="Current MIMIC-III Clustering">Six engineered physiological features</td></tr>
+                    <tr><th scope="row">Clustering algorithms</th><td data-heading="Previous Heart Clustering">K-Means, GMM, Ward, DBSCAN</td><td data-heading="Current MIMIC-III Clustering">K-Means</td></tr>
+                    <tr><th scope="row">Primary outcome</th><td data-heading="Previous Heart Clustering">Heart disease presence</td><td data-heading="Current MIMIC-III Clustering">In-hospital mortality</td></tr>
+                    <tr><th scope="row">Secondary outcome</th><td data-heading="Previous Heart Clustering">Disease prevalence across groups</td><td data-heading="Current MIMIC-III Clustering">ICU length of stay</td></tr>
+                    <tr><th scope="row">Supervised models</th><td data-heading="Previous Heart Clustering">Logistic Regression, Random Forest</td><td data-heading="Current MIMIC-III Clustering">Logistic Regression, Random Forest</td></tr>
+                    <tr><th scope="row">Main research focus</th><td data-heading="Previous Heart Clustering">Discovering patient subgroups</td><td data-heading="Current MIMIC-III Clustering">Discovering early physiological patterns</td></tr>
+                    <tr><th scope="row">Major challenge</th><td data-heading="Previous Heart Clustering">Small sample size and cluster separation</td><td data-heading="Current MIMIC-III Clustering">Missingness, temporal information, repeated patients and validation</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The current project increased the number of observations available for clustering by approximately 175 times.</p>
+              <p>However, increasing the dataset size was only one part of the improvement.</p>
+              <p>The more significant change was introducing time into the analysis.</p>
+              <p>In the earlier project, I asked one question.</p>
+              <p class="story-question">Which patients share similar clinical characteristics?</p>
+              <p>The ICU study adds a time window and an outcome.</p>
+              <p class="story-question">Which ICU stays exhibit similar physiological patterns during their first 12 hours, and how do their subsequent hospital outcomes differ?</p>
+              <p class="study-aside">The MIMIC-III study covers a general ICU population. It does not restrict the analysis exclusively to patients diagnosed with heart disease. <a class="story-ref" href="https://github.com/baloog/hear_cluster_mimic#readme">GitHub</a></p>
+            </section>
+
+            <section id="questions">
+              <h3>The Research Questions</h3>
+              <p>I structured this project around four main questions.</p>
+              <ol class="research-questions">
+                <li>Can unsupervised machine learning identify meaningful physiological groups from early ICU vital signs?</li>
+                <li>Can the direction of change in vital signs provide information beyond their average values?</li>
+                <li>Do the discovered groups exhibit different mortality rates and ICU lengths of stay?</li>
+                <li>Can cluster membership improve mortality prediction when combined with supervised machine learning?</li>
+              </ol>
+              <p>The fourth question directly continues my previous clustering experiment.</p>
+              <p>In that project, adding cluster information produced mixed predictive results. I wanted to explore whether a substantially larger dataset and time-dependent feature engineering would make clustering more useful.</p>
+            </section>
+
+            <section id="dataset">
+              <h3>Understanding the MIMIC-III Dataset</h3>
+              <p>For this project, I used the <a href="https://physionet.org/content/mimiciii/1.4/">MIMIC-III Clinical Database</a>, a collection of de-identified intensive care records from Beth Israel Deaconess Medical Center in Boston.</p>
+              <p>The database contains detailed information about hospital admissions, ICU stays, physiological measurements, laboratory investigations, treatments, and hospital outcomes.</p>
+              <p>I concentrated on three physiological signals.</p>
+              <div class="story-table compact-table text-table" id="signals-data">
+                <table aria-label="Three vital signs">
+                  <thead><tr><th scope="col">Vital sign</th><th scope="col">Measurement</th><th scope="col">Information represented</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Heart Rate (HR)</th><td data-heading="Measurement">Beats per minute</td><td data-heading="Information represented">Cardiac activity</td></tr>
+                    <tr><th scope="row">Respiratory Rate (RR)</th><td data-heading="Measurement">Breaths per minute</td><td data-heading="Information represented">Breathing frequency</td></tr>
+                    <tr><th scope="row">Mean Blood Pressure (BP)</th><td data-heading="Measurement">mmHg</td><td data-heading="Information represented">Arterial pressure</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I deliberately kept the initial feature space relatively small so I could examine how much information these commonly recorded measurements contained.</p>
+              <h4>Dataset composition</h4>
+              <p>The analysis involved four primary source tables.</p>
+              <div class="story-table text-table study-terms" id="sources-data">
+                <table aria-label="Clinical source tables">
+                  <thead><tr><th scope="col">Source file</th><th scope="col">Purpose</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><code>ICUSTAYS.csv</code></th><td data-heading="Purpose">Establish ICU admission and discharge times</td></tr>
+                    <tr><th scope="row"><code>ADMISSIONS.csv</code></th><td data-heading="Purpose">Retrieve hospital admission outcomes</td></tr>
+                    <tr><th scope="row"><code>CHARTEVENTS.csv</code></th><td data-heading="Purpose">Extract timestamped vital-sign measurements</td></tr>
+                    <tr><th scope="row"><code>D_ITEMS.csv</code></th><td data-heading="Purpose">Identify and verify measurement definitions</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>One of the first things I had to understand was the difference between a patient, a hospital admission, and an ICU stay.</p>
+              <p>A single patient can have multiple hospital admissions. A hospital admission can also contain multiple ICU stays.</p>
+              <p>These relationships are represented through three identifiers.</p>
+              <figure class="story-flow">
+                <figcaption>One patient can contribute several ICU stays</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Patient <b>SUBJECT_ID</b></div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Hospital admission A <b>HADM_ID</b></div><div class="path-node">ICU stays 1 and 2 <b>ICUSTAY_ID</b></div><div class="path-node">Timestamped vital signs for each stay</div></div>
+                    <div><div class="path-node">Hospital admission B <b>HADM_ID</b></div><div class="path-node">ICU stay 3 <b>ICUSTAY_ID</b></div><div class="path-node">Timestamped vital signs for this stay</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>This distinction eventually became one of the most important lessons in the entire project, particularly when evaluating machine learning models.</p>
+            </section>
+
+            <section id="pipeline">
+              <h3>Building the Data Processing Pipeline</h3>
+              <p>Working with MIMIC-III required considerably more data engineering than my previous clustering project.</p>
+              <p>The UCI dataset could be loaded directly into a Pandas DataFrame. The MIMIC-III pipeline required extracting measurements from large clinical tables, resolving identifiers, aligning timestamps, filtering observations, and constructing feature representations.</p>
+              <h4>System architecture</h4>
+              <figure class="story-flow">
+                <figcaption>From clinical records to outcome analysis</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">MIMIC-III Clinical Database</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">ICU stays</div></div>
+                    <div><div class="path-node">Hospital admissions</div></div>
+                    <div><div class="path-node">Chart events</div></div>
+                  </div>
+                  <div class="path-node">Align chart times to ICU entry</div>
+                  <div class="path-node">Select the first 12 hours and clean readings</div>
+                  <div class="path-node">Engineer nine features</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">K-Means clustering</div><div class="path-node">Cluster profiles</div><div class="path-node">Link hospital outcomes</div><div class="path-node">Compare observed outcomes</div></div>
+                    <div><div class="path-node">Baseline models</div><div class="path-node">Add cluster membership to the forest</div><div class="path-node">Evaluate the models and check the split</div></div>
+                  </div>
+                </div>
+              </figure>
+              <p>I separated the pipeline into individual Python scripts so each stage could be inspected and executed independently.</p>
+              <h4>Processing large clinical tables</h4>
+              <p>The CHARTEVENTS table contains a substantial number of clinical observations.</p>
+              <p>Loading the entire table into memory would create unnecessary memory pressure, particularly when only a small subset of measurements was relevant.</p>
+              <p>I processed the data in chunks of two million rows and retained the required measurements.</p>
+              <p>The extraction logic can be summarized using the following illustrative Python code.</p>
+              <div class="story-code"><pre tabindex="0"><code>for chunk in pd.read_csv(
+    "CHARTEVENTS.csv",
+    chunksize=2_000_000
+):
+    vitals = chunk[
+        chunk["ITEMID"].isin(vital_item_ids)
+    ].copy()
+    vitals = vitals.merge(
+        icu_stays,
+        on="ICUSTAY_ID"
+    )
+    vitals["hours"] = (
+        vitals["CHARTTIME"] - vitals["INTIME"]
+    ).dt.total_seconds() / 3600
+    early_vitals = vitals[
+        vitals["hours"].between(0, 12)
+    ]</code></pre></div>
+              <p>This approach allowed the pipeline to process large volumes of clinical observations incrementally.</p>
+              <h4>Cleaning the measurements</h4>
+              <p>I applied predefined filtering ranges to remove measurements outside the accepted limits for this analysis.</p>
+              <div class="story-table compact-table results-table" id="cleaning-data">
+                <table aria-label="Accepted ranges and retained readings">
+                  <thead><tr><th scope="col">Measurement</th><th scope="col">Minimum</th><th scope="col">Maximum</th><th scope="col">Retained readings</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Heart rate</th><td data-heading="Minimum">30</td><td data-heading="Maximum">220</td><td data-heading="Retained readings">940,343</td></tr>
+                    <tr><th scope="row">Respiratory rate</th><td data-heading="Minimum">5</td><td data-heading="Maximum">80</td><td data-heading="Retained readings">858,307</td></tr>
+                    <tr><th scope="row">Mean blood pressure</th><td data-heading="Minimum">30</td><td data-heading="Maximum">200</td><td data-heading="Retained readings">463,943</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="Minimum">—</td><td data-heading="Maximum">—</td><td data-heading="Retained readings">2,262,593</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="study-aside">These limits were preprocessing decisions for this experiment. They should not be interpreted as clinical definitions of normal physiology. <a class="story-ref" href="https://github.com/baloog/hear_cluster_mimic#readme">GitHub</a></p>
+              <h4>Final cohort selection</h4>
+              <div class="story-table compact-table results-table" id="cohort-data">
+                <table aria-label="How stays entered the cohort">
+                  <thead><tr><th scope="col">Processing stage</th><th scope="col">ICU stays</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Original ICU stays</th><td data-heading="ICU stays">61,532</td></tr>
+                    <tr><th scope="row">Excluded due to unavailable usable early measurements</th><td data-heading="ICU stays">2,577</td></tr>
+                    <tr><th scope="row">Feature table</th><td data-heading="ICU stays">58,955</td></tr>
+                    <tr><th scope="row">Excluded due to insufficient clustering features</th><td data-heading="ICU stays">6,867</td></tr>
+                    <tr><th scope="row">Final clustering cohort</th><td data-heading="ICU stays">52,088</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The final cohort retained approximately 84.7% of the original ICU stays, representing 38,217 unique patients and 48,684 hospital admissions.</p>
+              <figure id="figure-cohort" class="study-demo research-figure" data-figure="1">
+                <figcaption>Cohort selection</figcaption>
+                <a class="figure-link" href="../assets/images/icu-12h/01_cohort.png" data-source="https://github.com/baloog/hear_cluster_mimic/blob/main/output/png/01_cohort.png">
+                  <img loading="lazy" src="../assets/images/icu-12h/01_cohort.png" width="3751" height="2334" alt="Of 61,532 ICU stays, 58,955 had early readings and 52,088 met the clustering threshold." />
+                  <span>View cohort selection figure <span aria-hidden="true">⤢</span></span>
+                </a>
+                <p class="study-note">The percentages use all 61,532 source stays as the denominator. Each patient could contribute several stays.</p>
+              </figure>
+            </section>
+
+            <section id="time">
+              <h3>Introducing Time into Feature Engineering</h3>
+              <p>This was one of the most important technical improvements over my previous project.</p>
+              <p>In the UCI heart disease dataset, a feature such as blood pressure was represented by a single value.</p>
+              <p>In an ICU environment, the same measurement may be recorded repeatedly throughout the observation period.</p>
+              <p>Simply calculating an average would discard information about how the measurement changed.</p>
+              <p>Consider two hypothetical patients.</p>
+              <div class="story-table compact-table results-table" id="example-data">
+                <table aria-label="Illustrative heart rates in beats per minute">
+                  <thead><tr><th scope="col">Time</th><th scope="col">Patient A — Heart Rate</th><th scope="col">Patient B — Heart Rate</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Hour 0</th><td data-heading="Patient A — Heart Rate">70</td><td data-heading="Patient B — Heart Rate">110</td></tr>
+                    <tr><th scope="row">Hour 3</th><td data-heading="Patient A — Heart Rate">80</td><td data-heading="Patient B — Heart Rate">100</td></tr>
+                    <tr><th scope="row">Hour 6</th><td data-heading="Patient A — Heart Rate">90</td><td data-heading="Patient B — Heart Rate">90</td></tr>
+                    <tr><th scope="row">Hour 9</th><td data-heading="Patient A — Heart Rate">100</td><td data-heading="Patient B — Heart Rate">80</td></tr>
+                    <tr><th scope="row">Hour 12</th><td data-heading="Patient A — Heart Rate">110</td><td data-heading="Patient B — Heart Rate">70</td></tr>
+                    <tr><th scope="row">Average</th><td data-heading="Patient A — Heart Rate">90</td><td data-heading="Patient B — Heart Rate">90</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Both patients have an average heart rate of 90 beats per minute.</p>
+              <p>However, their trajectories move in opposite directions.</p>
+              <p>Patient A's heart rate increases throughout the observation period, while Patient B's decreases.</p>
+              <p>A model that receives only the average cannot distinguish these two trajectories.</p>
+              <figure class="study-demo lab" id="trend-lab" hidden>
+                <figcaption>Can two opposite trends have the same mean?</figcaption>
+                <p class="study-note">Change the total rise in one example and the fall in the other. Each line connects five hypothetical heart rates in beats per minute.</p>
+                <div class="study-key"><span>Patient A · solid</span><span>Patient B · dashed</span></div>
+                <svg id="trend-chart" viewBox="0 0 440 218" role="img" aria-label="Two illustrative heart rates over 12 hours">
+                  <g class="scale">
+                    <text x="32" y="24" text-anchor="end">120</text><line x1="46" x2="414" y1="19" y2="19"></line>
+                    <text x="32" y="64" text-anchor="end">105</text><line x1="46" x2="414" y1="59" y2="59"></line>
+                    <text x="32" y="104" text-anchor="end">90</text><line x1="46" x2="414" y1="99" y2="99"></line>
+                    <text x="32" y="144" text-anchor="end">75</text><line x1="46" x2="414" y1="139" y2="139"></line>
+                    <text x="32" y="184" text-anchor="end">60</text><line x1="46" x2="414" y1="179" y2="179"></line>
+                    <text x="46" y="205" text-anchor="middle">0 h</text>
+                    <text x="138" y="205" text-anchor="middle">3 h</text>
+                    <text x="230" y="205" text-anchor="middle">6 h</text>
+                    <text x="322" y="205" text-anchor="middle">9 h</text>
+                    <text x="414" y="205" text-anchor="middle">12 h</text>
+                  </g>
+                  <polyline class="patient-a"></polyline>
+                  <polyline class="patient-b"></polyline>
+                </svg>
+                <label class="range-label" for="swing">Change over 12 hours <output for="swing" id="swing-value"></output></label>
+                <input type="range" id="swing" min="0" max="60" step="4" value="40" />
+                <div class="study-stats" id="trend-stats"></div>
+                <p class="study-result" id="trend-result" aria-live="polite"></p>
+              </figure>
+              <h4>Engineering temporal features</h4>
+              <p>To preserve some of this information, I calculated three statistical features for each vital sign.</p>
+              <ul>
+                <li>Mean — the average recorded measurement.</li>
+                <li>Slope — the direction and rate of change over time.</li>
+                <li>Count — the number of available measurements.</li>
+              </ul>
+              <p>This produced nine features.</p>
+              <div class="story-table compact-table text-table" id="features-data">
+                <table aria-label="Engineered variables for each vital sign">
+                  <thead><tr><th scope="col">Heart rate</th><th scope="col">Blood pressure</th><th scope="col">Respiratory rate</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row"><code>mean_hr</code></th><td data-heading="Blood pressure"><code>mean_bp</code></td><td data-heading="Respiratory rate"><code>mean_rr</code></td></tr>
+                    <tr><th scope="row"><code>slope_hr</code></th><td data-heading="Blood pressure"><code>slope_bp</code></td><td data-heading="Respiratory rate"><code>slope_rr</code></td></tr>
+                    <tr><th scope="row"><code>n_hr</code></th><td data-heading="Blood pressure"><code>n_bp</code></td><td data-heading="Respiratory rate"><code>n_rr</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Calculating the slope</h4>
+              <p>I used a linear regression slope to summarize the relationship between measurement time and physiological value.</p>
+              <div class="story-equation"><math display="block" aria-label="Slope equals the sum of time deviations times value deviations divided by the sum of squared time deviations."><mtext>Slope</mtext><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo>(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>−</mo><mover><mi>t</mi><mo>¯</mo></mover><mo>)</mo></mrow><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow></mrow><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>−</mo><mover><mi>t</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></math></div>
+              <p>The terms in this equation describe each reading and its timing.</p>
+              <ul>
+                <li><var>t<sub>i</sub></var> represents hours since ICU admission.</li>
+                <li><var>y<sub>i</sub></var> represents the recorded measurement.</li>
+                <li><var>t̄</var> represents the average observation time.</li>
+                <li><var>ȳ</var> represents the average measurement.</li>
+              </ul>
+              <p>Here is how the two examples compare.</p>
+              <div class="story-table compact-table results-table" id="slopes-data">
+                <table aria-label="Heart rate summaries for the two examples">
+                  <thead><tr><th scope="col">Feature</th><th scope="col">Patient A</th><th scope="col">Patient B</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Mean heart rate</th><td data-heading="Patient A">90</td><td data-heading="Patient B">90</td></tr>
+                    <tr><th scope="row">Heart rate slope</th><td data-heading="Patient A">+3.33</td><td data-heading="Patient B">−3.33</td></tr>
+                    <tr><th scope="row">Measurement count</th><td data-heading="Patient A">5</td><td data-heading="Patient B">5</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The slope provides information that the average loses.</p>
+              <p>This representation also has limitations. A single linear slope cannot capture sudden spikes, temporary deterioration, recovery followed by deterioration, or complex nonlinear changes.</p>
+              <p class="study-aside">The implementation assigns a zero slope when there is insufficient variation in observation time. Consequently, zero can represent either a stable measurement or insufficient temporal information.</p>
+              <p>That distinction became an important consideration for future improvements.</p>
+            </section>
+
+            <section id="kmeans">
+              <h3>Why I Used K-Means Again</h3>
+              <p>My previous clustering project introduced me to several unsupervised learning algorithms.</p>
+              <div class="story-table text-table study-terms" id="algorithms-data">
+                <table aria-label="Earlier clustering methods">
+                  <thead><tr><th scope="col">Algorithm</th><th scope="col">Lesson from the previous project</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">K-Means</th><td data-heading="Lesson from the previous project">Straightforward grouping and interpretable centroids</td></tr>
+                    <tr><th scope="row">Gaussian Mixture Models</th><td data-heading="Lesson from the previous project">Flexible distributions and probabilistic membership</td></tr>
+                    <tr><th scope="row">Hierarchical Clustering</th><td data-heading="Lesson from the previous project">Useful for investigating relationships between groups</td></tr>
+                    <tr><th scope="row">DBSCAN</th><td data-heading="Lesson from the previous project">Highly dependent on density and parameter selection</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>For the MIMIC-III experiment, I concentrated on K-Means.</p>
+              <p>There were several reasons for this decision.</p>
+              <ul>
+                <li>It scales reasonably well to larger tabular datasets.</li>
+                <li>The cluster centers can be examined and interpreted.</li>
+                <li>New observations can be assigned to existing clusters.</li>
+                <li>It provides a straightforward baseline for physiological grouping.</li>
+                <li>It integrates naturally with subsequent supervised learning experiments.</li>
+              </ul>
+              <p>Restricting this experiment to K-Means also allowed me to spend more time investigating feature engineering, clinical outcomes, missing data, and validation.</p>
+              <p>This project therefore trades some algorithmic breadth for a more detailed investigation of a larger clinical dataset.</p>
+              <h4>Selecting the clustering features</h4>
+              <p>I used six of the nine engineered features for clustering.</p>
+              <div class="story-code"><pre tabindex="0"><code>feature_cols = [
+    "mean_hr", "slope_hr",
+    "mean_bp", "slope_bp",
+    "mean_rr", "slope_rr",
+]</code></pre></div>
+              <p>Measurement counts were retained for the supervised models.</p>
+              <p>This separation allowed the clustering stage to concentrate on measured physiological levels and trends while reducing the direct influence of monitoring frequency.</p>
+              <h4>Handling missing values</h4>
+              <p>The clustering script requires at least four available features out of six.</p>
+              <div class="story-code"><pre tabindex="0"><code>X = df[feature_cols].copy()
+X["non_null"] = X.notnull().sum(axis=1)
+keep_idx = X["non_null"] &gt;= 4
+X = X.loc[keep_idx, feature_cols]
+X = X.fillna(X.median())</code></pre></div>
+              <p>The features are subsequently standardized.</p>
+              <div class="story-code"><pre tabindex="0"><code>scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)</code></pre></div>
+              <p>Standardization is particularly important for K-Means because it uses distances between observations.</p>
+              <p>Without scaling, features with larger numerical variation could have a disproportionate influence on the resulting groups.</p>
+              <p class="study-links"><a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/05_cluster.py">Explore the clustering implementation</a></p>
+            </section>
+
+            <section id="selection">
+              <h3>Finding the Optimal Number of Clusters</h3>
+              <p>One of the questions I carried forward from my previous project was how to select an appropriate number of clusters.</p>
+              <p>K-Means requires the number of groups to be specified before training.</p>
+              <p>I evaluated values of <var>K</var> ranging from 2 to 6 using the silhouette score.</p>
+              <p>The silhouette score measures how closely an observation resembles its assigned cluster compared with other clusters.</p>
+              <div class="story-equation"><math display="block" aria-label="Silhouette score equals b minus a divided by the larger of a and b."><mi>s</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>b</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>−</mo><mi>a</mi><mo>(</mo><mi>i</mi><mo>)</mo></mrow><mrow><mi>max</mi><mo>(</mo><mi>a</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>,</mo><mi>b</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>)</mo></mrow></mfrac></math></div>
+              <p>The two distances capture different relationships.</p>
+              <ul>
+                <li><var>a(i)</var> is the average distance to observations within the assigned cluster.</li>
+                <li><var>b(i)</var> is the average distance to observations in the nearest alternative cluster.</li>
+              </ul>
+              <p>Scores closer to 1 generally indicate stronger separation. Scores near zero indicate considerable overlap.</p>
+              <h4>Experimental configuration</h4>
+              <div class="story-table text-table study-terms" id="settings-data">
+                <table aria-label="K-Means settings">
+                  <thead><tr><th scope="col">Parameter</th><th scope="col">Configuration</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Algorithm</th><td data-heading="Configuration">K-Means</td></tr>
+                    <tr><th scope="row">Candidate cluster counts</th><td data-heading="Configuration">2–6</td></tr>
+                    <tr><th scope="row">Initialization runs per candidate</th><td data-heading="Configuration">20</td></tr>
+                    <tr><th scope="row">Final initialization runs</th><td data-heading="Configuration">50</td></tr>
+                    <tr><th scope="row">Random seed</th><td data-heading="Configuration">42</td></tr>
+                    <tr><th scope="row">Selection metric</th><td data-heading="Configuration">Silhouette score</td></tr>
+                    <tr><th scope="row">Clustering features</th><td data-heading="Configuration">6</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Results</h4>
+              <p>The highest recorded silhouette score was 0.2717, achieved with three clusters.</p>
+              <p>The candidate scores ranged from approximately 0.2699 to 0.2717.</p>
+              <p>At first glance, this appears to provide a straightforward answer.</p>
+              <p>Three clusters had the highest score.</p>
+              <p>The cluster distribution revealed a more complicated story.</p>
+              <div class="story-table compact-table results-table" id="groups-data">
+                <table aria-label="Size of each cluster">
+                  <thead><tr><th scope="col">Cluster</th><th scope="col">ICU stays</th><th scope="col">Percentage</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Cluster 0</th><td data-heading="ICU stays">17,778</td><td data-heading="Percentage">34.13%</td></tr>
+                    <tr><th scope="row">Cluster 1</th><td data-heading="ICU stays">34,308</td><td data-heading="Percentage">65.87%</td></tr>
+                    <tr><th scope="row">Cluster 2</th><td data-heading="ICU stays">2</td><td data-heading="Percentage">&lt;0.01%</td></tr>
+                    <tr><th scope="row">Total</th><td data-heading="ICU stays">52,088</td><td data-heading="Percentage">100%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure id="figure-selection" class="study-demo research-figure" data-figure="2">
+                <figcaption>Choosing a cluster count</figcaption>
+                <a class="figure-link" href="../assets/images/icu-12h/02_cluster_selection.png" data-source="https://github.com/baloog/hear_cluster_mimic/blob/main/output/png/02_cluster_selection.png">
+                  <img loading="lazy" src="../assets/images/icu-12h/02_cluster_selection.png" width="3751" height="2334" alt="K = 3 scored 0.2717. Two clusters accounted for 17,778 and 34,308 stays. The third contained two." />
+                  <span>View cluster selection and distribution <span aria-hidden="true">⤢</span></span>
+                </a>
+                <p class="study-note">The narrow vertical scale makes small score differences visible. The bars show how unevenly the stays were distributed.</p>
+              </figure>
+              <p>The third cluster contained only two observations. Additionally, the difference between the three-cluster and six-cluster silhouette scores was approximately 0.0007. <a class="story-ref" href="https://github.com/baloog/hear_cluster_mimic#readme">GitHub</a></p>
+              <p>This became one of the most valuable findings of the experiment.</p>
+              <p class="story-question">The mathematically highest-scoring clustering solution may have limited practical usefulness.</p>
+              <p class="study-aside">A cluster containing two observations cannot support reliable conclusions about a generalizable physiological subgroup.</p>
+              <p>Those observations could represent unusual physiological patterns, extreme slopes, sparse measurements, or data quality issues. Further investigation would be necessary to determine the explanation.</p>
+              <p>For the meaningful outcome comparisons, I focused on the two large clusters.</p>
+            </section>
+
+            <section id="profiles">
+              <h3>What Did the Clusters Actually Discover?</h3>
+              <p>Once the clusters were generated, I examined the physiological characteristics of each group.</p>
+              <p>Cluster numbers carry no inherent clinical meaning. Their interpretation comes from examining the measurements associated with them.</p>
+              <h4>Physiological profiles</h4>
+              <div class="story-table compact-table results-table" id="profiles-data">
+                <table aria-label="Mean vital signs across the two large groups">
+                  <thead><tr><th scope="col">Measurement</th><th scope="col">Cluster 0</th><th scope="col">Cluster 1</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">ICU stays</th><td data-heading="Cluster 0">17,778</td><td data-heading="Cluster 1">34,308</td></tr>
+                    <tr><th scope="row">Average heart rate</th><td data-heading="Cluster 0">101.3 bpm</td><td data-heading="Cluster 1">77.9 bpm</td></tr>
+                    <tr><th scope="row">Average respiratory rate</th><td data-heading="Cluster 0">22.6 breaths/min</td><td data-heading="Cluster 1">16.7 breaths/min</td></tr>
+                    <tr><th scope="row">Average mean blood pressure</th><td data-heading="Cluster 0">79.8 mmHg</td><td data-heading="Cluster 1">77.4 mmHg</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>Cluster 0 — Higher heart and respiratory rates</h4>
+              <p>The first large group showed the following patterns.</p>
+              <ul>
+                <li>Higher average heart rate.</li>
+                <li>Higher average respiratory rate.</li>
+                <li>Slightly higher average mean blood pressure.</li>
+                <li>Longer observed ICU stays.</li>
+                <li>Higher observed hospital mortality.</li>
+              </ul>
+              <h4>Cluster 1 — Lower heart and respiratory rates</h4>
+              <p>I saw a different pattern in the second large group.</p>
+              <ul>
+                <li>Lower average heart rate.</li>
+                <li>Lower average respiratory rate.</li>
+                <li>Substantial overlap in blood pressure with Cluster 0.</li>
+                <li>Shorter observed ICU stays.</li>
+                <li>Lower observed hospital mortality.</li>
+              </ul>
+              <p>The differences in heart rate and respiratory rate were considerably larger than the difference in mean blood pressure.</p>
+              <figure id="figure-vitals" class="study-demo research-figure" data-figure="4">
+                <figcaption>Vital signs over 12 hours</figcaption>
+                <a class="figure-link" href="../assets/images/icu-12h/04_hourly_vitals.png" data-source="https://github.com/baloog/hear_cluster_mimic/blob/main/output/png/04_hourly_vitals.png">
+                  <img loading="lazy" src="../assets/images/icu-12h/04_hourly_vitals.png" width="3751" height="2334" alt="Cluster 0 had higher average heart and respiratory rates throughout the 12 hours. Blood pressure distributions overlapped." />
+                  <span>View full-resolution physiological plots <span aria-hidden="true">⤢</span></span>
+                </a>
+                <p class="study-note">Each line follows the mean of the observed stay averages for that hour. Shading spans the middle 50%. The table above averages each stay over the full window.</p>
+              </figure>
+              <p>The separation in vital signs was expected because these measurements were used to construct the clusters.</p>
+              <p class="story-question">The more interesting question was whether the groups differed in outcomes that the clustering algorithm had never received.</p>
+            </section>
+
+            <section id="outcomes">
+              <h3>Connecting Unsupervised Learning to Hospital Outcomes</h3>
+              <p>The clustering algorithm did not receive hospital mortality as an input.</p>
+              <p>After generating the clusters, I linked their assignments to the hospital admission records and examined the observed outcomes.</p>
+              <p>This allowed me to investigate whether the physiological groups were associated with differences in hospitalization.</p>
+              <h4>Mortality and length-of-stay results</h4>
+              <div class="story-table compact-table results-table" id="outcomes-data">
+                <table aria-label="Observed outcomes per ICU stay">
+                  <thead><tr><th scope="col">Outcome</th><th scope="col">Cluster 0</th><th scope="col">Cluster 1</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">ICU stays</th><td data-heading="Cluster 0">17,778</td><td data-heading="Cluster 1">34,308</td></tr>
+                    <tr><th scope="row">Stays associated with hospital death</th><td data-heading="Cluster 0">3,410</td><td data-heading="Cluster 1">2,949</td></tr>
+                    <tr><th scope="row">In-hospital mortality per stay</th><td data-heading="Cluster 0">19.2%</td><td data-heading="Cluster 1">8.6%</td></tr>
+                    <tr><th scope="row">Median ICU duration</th><td data-heading="Cluster 0">64.4 hours</td><td data-heading="Cluster 1">48.4 hours</td></tr>
+                    <tr><th scope="row">Mean ICU duration</th><td data-heading="Cluster 0">122.2 hours</td><td data-heading="Cluster 1">88.3 hours</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure id="figure-outcomes" class="study-demo research-figure" data-figure="5">
+                <figcaption>Hospital mortality and time to ICU exit</figcaption>
+                <a class="figure-link" href="../assets/images/icu-12h/05_cluster_outcomes.png" data-source="https://github.com/baloog/hear_cluster_mimic/blob/main/output/png/05_cluster_outcomes.png">
+                  <img loading="lazy" src="../assets/images/icu-12h/05_cluster_outcomes.png" width="3751" height="2334" alt="Observed mortality was 19.2% and 8.6%. Median ICU durations were 64.4 and 48.4 hours." />
+                  <span>View complete outcome analysis <span aria-hidden="true">⤢</span></span>
+                </a>
+                <p class="study-note">The right panel counts all ICU exits, including transfers and discharges. The mortality percentages on the left refer to the entire hospital admission.</p>
+              </figure>
+              <p>The results showed three important differences.</p>
+              <ul>
+                <li>A 10.6 percentage-point difference in observed hospital mortality.</li>
+                <li>Approximately 2.23 times the observed mortality proportion in Cluster 0.</li>
+                <li>A 16-hour difference in median ICU duration. <a class="story-ref" href="https://github.com/baloog/hear_cluster_mimic#readme">GitHub</a></li>
+              </ul>
+              <p>This was one of the strongest descriptive findings of the project.</p>
+              <p>Using only early physiological measurements and their trends, the clustering algorithm produced two large groups with substantially different observed outcomes.</p>
+              <p>However, these differences remain unadjusted associations.</p>
+              <p>Factors such as illness severity, age, underlying diagnoses, treatment, ICU specialty, and repeated admissions could contribute to the observed differences.</p>
+              <p class="study-aside">The results support further investigation into physiological grouping. They do not establish that cluster membership causes mortality or that these groups can be used directly for clinical decisions.</p>
+              <figure class="study-demo lab" id="compare-lab" hidden>
+                <figcaption>Compare the two large clusters</figcaption>
+                <p class="study-note">Choose a measurement to compare the reported values. Each pair of bars starts at zero and shares one scale.</p>
+                <div class="study-options" role="group" id="compare-options" aria-label="Measurement"><button type="button">Mortality</button><button type="button">Median stay</button><button type="button">Mean stay</button><button type="button">Heart rate</button><button type="button">Breathing rate</button><button type="button">Blood pressure</button></div>
+                <div class="study-bars" id="compare-bars"></div>
+                <p class="study-result" id="compare-result" aria-live="polite"></p>
+              </figure>
+            </section>
+
+            <section id="models">
+              <h3>Can Clustering Improve Mortality Prediction?</h3>
+              <p>This brings me back to the question that motivated the continuation of my previous project.</p>
+              <p class="story-question">If clustering can identify groups with different outcomes, can that information make a supervised machine learning model more effective?</p>
+              <p>To investigate this, I developed three model configurations.</p>
+              <h4>Model 1 — Logistic Regression</h4>
+              <p>Logistic Regression provided an interpretable baseline for mortality prediction.</p>
+              <p>The model used all nine engineered features.</p>
+              <div class="story-code"><pre tabindex="0"><code>features = [
+    "mean_hr", "slope_hr", "n_hr",
+    "mean_bp", "slope_bp", "n_bp",
+    "mean_rr", "slope_rr", "n_rr"
+]</code></pre></div>
+              <p>I used these settings for logistic regression.</p>
+              <ul>
+                <li>Standardized predictors.</li>
+                <li>Balanced class weights.</li>
+                <li>LBFGS optimization.</li>
+                <li>Maximum of 3,000 iterations.</li>
+              </ul>
+              <h4>Model 2 — Random Forest</h4>
+              <p>The Random Forest model allowed me to investigate nonlinear relationships and interactions between the engineered features.</p>
+              <p>I configured the forest as follows.</p>
+              <div class="story-code"><pre tabindex="0"><code>RandomForestClassifier(
+    n_estimators=600,
+    min_samples_leaf=5,
+    class_weight="balanced_subsample",
+    random_state=42
+)</code></pre></div>
+              <h4>Model 3 — Random Forest with Cluster Membership</h4>
+              <p>The third experiment extended the feature representation by including the assigned cluster.</p>
+              <div class="story-code"><pre tabindex="0"><code>features_with_cluster = [
+    "mean_hr", "slope_hr", "n_hr",
+    "mean_bp", "slope_bp", "n_bp",
+    "mean_rr", "slope_rr", "n_rr",
+    "cluster"
+]</code></pre></div>
+              <p>The motivation was to determine whether the grouping discovered through unsupervised learning could provide a useful additional representation for supervised learning.</p>
+              <h4>Model comparison architecture</h4>
+              <figure class="story-flow">
+                <figcaption>How the models use the same measurements</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Early ICU measurements</div>
+                  <div class="path-node">Nine engineered features</div>
+                  <div class="path-branches path-three">
+                    <div><div class="path-node">Nine features</div><div class="path-node">Logistic regression</div></div>
+                    <div><div class="path-node">Nine features</div><div class="path-node">Random Forest</div></div>
+                    <div><div class="path-node">Six means and slopes</div><div class="path-node">K-Means cluster ID</div><div class="path-node">Nine features plus cluster ID</div><div class="path-node">Enhanced Random Forest</div></div>
+                  </div>
+                  <div class="path-node">Evaluate in-hospital mortality prediction</div>
+                </div>
+              </figure>
+              <h4>Experimental model results</h4>
+              <p>An earlier recorded baseline Random Forest experiment produced the following metrics.</p>
+              <div class="story-table compact-table results-table" id="baseline-data">
+                <table aria-label="Earlier baseline Random Forest results">
+                  <thead><tr><th scope="col">Metric</th><th scope="col">Recorded result</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">AUROC</th><td data-heading="Recorded result">0.7392</td></tr>
+                    <tr><th scope="row">Average precision, previously reported as PR-AUC</th><td data-heading="Recorded result">0.2918</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="study-aside">These values come from my earlier project results. The current public repository does not establish independently validated, directly comparable performance estimates for all three models.</p>
+              <p>The subsequent validation investigation identified several reasons why I could not confidently claim that adding clustering improved mortality prediction.</p>
+              <p>That discovery became more important than reporting a marginal performance improvement.</p>
+            </section>
+
+            <section id="importance">
+              <h3>Which Features Contributed the Most?</h3>
+              <p>I extracted feature importance values from the baseline Random Forest model.</p>
+              <p>The objective was to understand which measurements contributed most to the decisions made by the fitted trees.</p>
+              <h4>Top three features</h4>
+              <div class="story-table compact-table results-table" id="importance-data">
+                <table aria-label="Top features in the baseline Random Forest">
+                  <thead><tr><th scope="col">Rank</th><th scope="col">Feature</th><th scope="col">Importance</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">1</th><td data-heading="Feature">Mean respiratory rate</td><td data-heading="Importance">21.9%</td></tr>
+                    <tr><th scope="row">2</th><td data-heading="Feature">Mean heart rate</td><td data-heading="Importance">16.0%</td></tr>
+                    <tr><th scope="row">3</th><td data-heading="Feature">Respiratory rate slope</td><td data-heading="Importance">13.8%</td></tr>
+                    <tr><th scope="row" colspan="2">Combined importance</th><td data-heading="Importance">51.7%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure id="figure-importance" class="study-demo research-figure" data-figure="6">
+                <figcaption>What the baseline forest used</figcaption>
+                <a class="figure-link" href="../assets/images/icu-12h/06_feature_importance.png" data-source="https://github.com/baloog/hear_cluster_mimic/blob/main/output/png/06_feature_importance.png">
+                  <img loading="lazy" src="../assets/images/icu-12h/06_feature_importance.png" width="3751" height="2334" alt="Mean respiratory rate, mean heart rate and respiratory rate slope together account for 51.7% of feature importance." />
+                  <span>View complete feature importance analysis <span aria-hidden="true">⤢</span></span>
+                </a>
+                <p class="study-note">The bars show how the baseline forest split its training data. This model used the nine vital-sign features without a cluster ID.</p>
+              </figure>
+              <p>Respiratory rate appeared twice among the three highest-ranked features.</p>
+              <p>Its average value contributed the largest share of importance, while its rate of change ranked third.</p>
+              <p>This was particularly interesting because one of my motivations for introducing temporal features was to investigate whether the direction of physiological change contained useful information.</p>
+              <p>The Random Forest made substantial use of the respiratory rate slope.</p>
+              <p class="study-aside">However, impurity-based feature importance describes how the fitted model uses its features. It cannot independently establish causality, the direction of an effect, or the performance improvement contributed by an individual feature.</p>
+              <p>A dedicated feature ablation experiment would be necessary to measure the incremental value of temporal features. <a class="story-ref" href="https://github.com/baloog/hear_cluster_mimic#readme">GitHub</a></p>
+            </section>
+
+            <section id="lessons">
+              <h3>What I Learned About Clustering From This Project</h3>
+              <p>This project changed how I approach unsupervised machine learning.</p>
+              <p>My previous heart disease clustering project helped me understand the algorithms. Working with MIMIC-III helped me understand the consequences of the decisions surrounding those algorithms.</p>
+              <h4>Lesson 1 — More data does not automatically create better clusters</h4>
+              <p>My previous experiment used 297 records.</p>
+              <p>This experiment used 52,088 ICU stays.</p>
+              <p>Despite the substantial increase in dataset size, the highest silhouette score remained relatively modest.</p>
+              <div class="story-table compact-table results-table" id="scores-data">
+                <table aria-label="Reported silhouette scores in different studies">
+                  <thead><tr><th scope="col">Experiment</th><th scope="col">Observations</th><th scope="col">Best reported K-Means silhouette</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">UCI heart disease clustering</th><td data-heading="Observations">297</td><td data-heading="Best reported K-Means silhouette">0.1834</td></tr>
+                    <tr><th scope="row">MIMIC-III ICU clustering</th><td data-heading="Observations">52,088</td><td data-heading="Best reported K-Means silhouette">0.2717</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="study-aside">These scores come from different datasets and feature representations, so they cannot establish a controlled improvement.</p>
+              <p>What they demonstrate is that increasing sample size alone does not guarantee naturally separated patient populations.</p>
+              <p>Human physiology exists across overlapping distributions. A larger dataset can provide a more detailed representation of that overlap.</p>
+              <h4>Lesson 2 — The best silhouette score is only the beginning</h4>
+              <p>The three-cluster solution achieved the highest silhouette score.</p>
+              <p>One of those clusters contained two observations.</p>
+              <p>If I had reported only the optimal value of <var>K</var> and the silhouette score, the experiment would have appeared considerably more convincing than the cluster distribution justified.</p>
+              <p>I now consider several aspects of a clustering result.</p>
+              <ul>
+                <li>Internal evaluation metrics.</li>
+                <li>Cluster population sizes.</li>
+                <li>Distribution of the original features.</li>
+                <li>Stability across repeated experiments.</li>
+                <li>Sensitivity to preprocessing.</li>
+                <li>Associations with independently observed outcomes.</li>
+              </ul>
+              <p>A single metric cannot answer all these questions.</p>
+              <h4>Lesson 3 — Outliers can become their own cluster</h4>
+              <p>K-Means minimizes the total squared distance between observations and their assigned cluster centers.</p>
+              <div class="story-equation"><math display="block" aria-label="K-Means minimizes the sum of the squared distances from each observation to its cluster center."><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>C</mi><mi>j</mi></msub></mrow></munder><msup><mrow><mo>‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></math></div>
+              <p>Extreme observations can contribute disproportionately to this objective.</p>
+              <p>In some situations, allocating a separate centroid to a small number of extreme observations can reduce the overall clustering error.</p>
+              <p>The two-observation cluster raises this possibility in my experiment.</p>
+              <p>One particular concern is the way temporal slopes are calculated.</p>
+              <p>For example, consider an illustrative pair of heart rate measurements.</p>
+              <div class="story-table compact-table results-table" id="interval-data">
+                <table aria-label="Two closely spaced readings">
+                  <thead><tr><th scope="col">Time</th><th scope="col">Heart rate</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">10:00 AM</th><td data-heading="Heart rate">80</td></tr>
+                    <tr><th scope="row">10:01 AM</th><td data-heading="Heart rate">100</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>I divided the change in heart rate by the elapsed time in hours.</p>
+              <div class="story-equation"><math display="block" aria-label="100 minus 80 divided by one sixtieth of an hour is 1,200."><mfrac><mrow><mn>100</mn><mo>−</mo><mn>80</mn></mrow><mfrac><mn>1</mn><mn>60</mn></mfrac></mfrac><mo>=</mo><mn>1200</mn></math></div>
+              <p>The resulting slope is 1,200 beats per minute per hour.</p>
+              <p>Although the mathematical calculation is correct, extrapolating a one-minute change into an hourly trend can produce an extreme feature.</p>
+              <p>I would investigate these short measurement intervals before assigning a clinical interpretation to the smallest cluster.</p>
+              <figure class="study-demo lab" id="interval-lab" hidden>
+                <figcaption>How much does the time gap matter?</figcaption>
+                <p class="study-note">Keep the two readings at 80 and 100 bpm. Move the second reading later to see how the hourly slope changes.</p>
+                <label class="range-label" for="minutes">Minutes apart <output for="minutes" id="minute-value"></output></label>
+                <input type="range" id="minutes" min="1" max="60" step="1" value="1" />
+                <div class="study-bars" id="interval-bars"></div>
+                <p class="study-result" id="interval-result" aria-live="polite"></p>
+              </figure>
+              <h4>Lesson 4 — Missing data can influence the groups an algorithm discovers</h4>
+              <p>One of the most revealing findings involved blood pressure availability.</p>
+              <div class="story-table compact-table results-table" id="missing-data">
+                <table aria-label="Missing measurements across clustered stays">
+                  <thead><tr><th scope="col">Measurement</th><th scope="col">Missing ICU stays</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Heart rate</th><td data-heading="Missing ICU stays">1</td></tr>
+                    <tr><th scope="row">Respiratory rate</th><td data-heading="Missing ICU stays">81</td></tr>
+                    <tr><th scope="row">Mean blood pressure</th><td data-heading="Missing ICU stays">17,985</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Approximately 34.5% of clustered ICU stays lacked an available mean blood pressure measurement under the selected mapping.</p>
+              <p>The missingness also differed substantially across the two clinical recording systems.</p>
+              <div class="story-table compact-table results-table" id="systems-data">
+                <table aria-label="Missing mean blood pressure by recording system">
+                  <thead><tr><th scope="col">Recording system</th><th scope="col">Missing blood pressure</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">CareVue</th><td data-heading="Missing blood pressure">49.5%</td></tr>
+                    <tr><th scope="row">MetaVision</th><td data-heading="Missing blood pressure">16.1%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <figure id="figure-coverage" class="study-demo research-figure" data-figure="3">
+                <figcaption>Hourly measurement coverage</figcaption>
+                <a class="figure-link" href="../assets/images/icu-12h/03_measurement_coverage.png" data-source="https://github.com/baloog/hear_cluster_mimic/blob/main/output/png/03_measurement_coverage.png">
+                  <img loading="lazy" src="../assets/images/icu-12h/03_measurement_coverage.png" width="3751" height="2334" alt="Fewer stays had a pressure reading than a heart or respiratory rate reading in every hour." />
+                  <span>View measurement coverage analysis <span aria-hidden="true">⤢</span></span>
+                </a>
+                <p class="study-note">Each cell counts stays with at least one reading in that hour. A stay that has already ended still contributes to the denominator.</p>
+              </figure>
+              <p>This introduced an important question.</p>
+              <p class="story-question">Could some of the observed clustering structure reflect how measurements were recorded?</p>
+              <p>Median imputation allows an algorithm to process incomplete observations. It cannot recover the original physiological measurements or explain why the data was missing.</p>
+              <p>The blood pressure mapping also combines different measurement methods across the recording systems, adding another source of uncertainty. <a class="story-ref" href="https://github.com/baloog/hear_cluster_mimic#readme">GitHub</a></p>
+              <h4>Lesson 5 — Feature engineering defines what similarity means</h4>
+              <p>K-Means has no inherent understanding of an ICU patient.</p>
+              <p>It receives numbers and calculates distances between them.</p>
+              <p>If I provide averages, the algorithm groups observations according to average physiological levels.</p>
+              <p>If I include slopes, the algorithm can also consider the direction of change.</p>
+              <p>If I include variability, it can consider fluctuations.</p>
+              <p>If I include measurement frequency, it may also capture differences in monitoring practices.</p>
+              <p>Every feature engineering decision changes the definition of similarity.</p>
+              <p>This is one of the most important practical lessons I learned from the project.</p>
+              <p class="story-question">In clustering, designing the feature representation is part of designing the model.</p>
+              <h4>Lesson 6 — Clustering can be useful even when predictive improvement remains uncertain</h4>
+              <p>My two largest clusters showed a substantial difference in observed hospital mortality.</p>
+              <p>That makes the analysis useful for exploratory research and hypothesis generation.</p>
+              <p>However, a cluster label is derived from the original input features.</p>
+              <p>A sufficiently flexible supervised model may already capture many of the same relationships.</p>
+              <p>Adding a cluster label may simplify the representation for some models, but it does not automatically introduce new independent information.</p>
+              <p>This explains why clustering can reveal interesting population patterns while providing little additional predictive benefit.</p>
+              <h4>Lesson 7 — Unsupervised learning can still introduce data leakage</h4>
+              <p>This was one of the most important methodological lessons from the project.</p>
+              <p>An unsupervised algorithm does not require mortality labels.</p>
+              <p>When I fit the algorithm on the complete dataset before splitting it, the test observations can influence each of these steps.</p>
+              <ul>
+                <li>Feature medians.</li>
+                <li>Standardization parameters.</li>
+                <li>Cluster selection.</li>
+                <li>Cluster centroids.</li>
+                <li>Cluster assignments.</li>
+              </ul>
+              <p>This means information about the distribution of the test data becomes available during model development.</p>
+              <p>For descriptive analysis, clustering the complete cohort is reasonable.</p>
+              <p class="study-aside">For predictive evaluation, the preprocessing and clustering stages must be fitted exclusively using training data.</p>
+              <p>My previous heart disease project had already introduced this concern. The MIMIC-III experiment demonstrated how much more complicated the problem becomes when repeated patients and timestamps are involved.</p>
+            </section>
+
+            <section id="decisions">
+              <h3>What Worked and What Didn't</h3>
+              <div class="story-table compact-table text-table" id="decisions-data">
+                <table aria-label="Findings and limitations">
+                  <thead><tr><th scope="col">Experiment or decision</th><th scope="col">Result</th><th scope="col">What I learned</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Processing clinical data in chunks</th><td data-heading="Result">Worked</td><td data-heading="What I learned">Large clinical tables can be processed incrementally</td></tr>
+                    <tr><th scope="row">Extracting the first 12 hours</th><td data-heading="Result">Worked for feature construction</td><td data-heading="What I learned">A consistent observation window simplifies comparisons</td></tr>
+                    <tr><th scope="row">Mean-based features</th><td data-heading="Result">Worked</td><td data-heading="What I learned">Physiological levels separated the two large groups</td></tr>
+                    <tr><th scope="row">Temporal slopes</th><td data-heading="Result">Promising</td><td data-heading="What I learned">Respiratory rate slope contributed strongly to the fitted forest</td></tr>
+                    <tr><th scope="row">Feature standardization</th><td data-heading="Result">Worked as intended</td><td data-heading="What I learned">Distance-based algorithms require comparable numerical scales</td></tr>
+                    <tr><th scope="row">K-Means clustering</th><td data-heading="Result">Partially worked</td><td data-heading="What I learned">Produced two large interpretable groups and one extremely small group</td></tr>
+                    <tr><th scope="row">Selecting <var>K</var> using silhouette alone</th><td data-heading="Result">Insufficient</td><td data-heading="What I learned">Cluster size and stability also matter</td></tr>
+                    <tr><th scope="row">Median imputation</th><td data-heading="Result">Operationally successful</td><td data-heading="What I learned">Missingness and recording-system differences remain unresolved</td></tr>
+                    <tr><th scope="row">Outcome comparison</th><td data-heading="Result">Worked descriptively</td><td data-heading="What I learned">The large groups exhibited different observed mortality and ICU durations</td></tr>
+                    <tr><th scope="row">Adding cluster membership to Random Forest</th><td data-heading="Result">Inconclusive</td><td data-heading="What I learned">The experiment requires a controlled model comparison</td></tr>
+                    <tr><th scope="row">Random row-level splitting</th><td data-heading="Result">Failed validation requirements</td><td data-heading="What I learned">Repeated patients appeared in both training and testing</td></tr>
+                    <tr><th scope="row">Full-dataset preprocessing</th><td data-heading="Result">Failed strict predictive validation</td><td data-heading="What I learned">Test observations influenced model development</td></tr>
+                    <tr><th scope="row">Using three clusters as clinical phenotypes</th><td data-heading="Result">Unsupported</td><td data-heading="What I learned">The smallest group contained only two observations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="validation">
+              <h3>The Validation Problems That Changed My Interpretation</h3>
+              <p>The most important part of the project was examining whether my experimental design actually supported the conclusions I wanted to make.</p>
+              <p>The validation audit uncovered several issues.</p>
+              <figure id="figure-audit" class="study-demo research-figure" data-figure="7">
+                <figcaption>Two problems with the test split</figcaption>
+                <a class="figure-link" href="../assets/images/icu-12h/07_validation_checks.png" data-source="https://github.com/baloog/hear_cluster_mimic/blob/main/output/png/07_validation_checks.png">
+                  <img loading="lazy" src="../assets/images/icu-12h/07_validation_checks.png" width="3751" height="2334" alt="3,934 of 10,418 test stays shared a patient with training. Of 1,272 positive test stays, 95 had a recorded death by hour 12." />
+                  <span>View complete validation audit <span aria-hidden="true">⤢</span></span>
+                </a>
+                <p class="study-note">The left panel uses all test stays. The right panel uses only test stays linked to a hospital death.</p>
+              </figure>
+              <h4>Problem 1 — The same patient appeared in training and testing</h4>
+              <p>The row-level split produced two sets.</p>
+              <ul>
+                <li>41,670 training observations.</li>
+                <li>10,418 testing observations.</li>
+              </ul>
+              <p>However, 3,934 test stays belonged to patients who were also represented in training.</p>
+              <p>That accounts for approximately 37.8% of the test observations.</p>
+              <p>An additional concern was that 1,063 of these test stays shared the same hospital admission with training observations.</p>
+              <p>A model evaluated under these conditions may benefit from similarities between repeated observations from the same patient.</p>
+              <h4>How I would address it</h4>
+              <p>I would split the dataset using patient identifiers.</p>
+              <div class="story-code"><pre tabindex="0"><code>from sklearn.model_selection import GroupShuffleSplit
+splitter = GroupShuffleSplit(
+    n_splits=1,
+    test_size=0.2,
+    random_state=42
+)
+train_idx, test_idx = next(
+    splitter.split(
+        X,
+        y,
+        groups=df["SUBJECT_ID"]
+    )
+)</code></pre></div>
+              <p class="study-aside">This proposed approach keeps observations belonging to the same patient within a single partition.</p>
+              <h4>Problem 2 — Some outcomes occurred before the prediction time</h4>
+              <p>The project uses the first 12 hours of ICU measurements.</p>
+              <p>If the objective is to predict mortality at the end of those 12 hours, every evaluated patient must still be eligible for prediction at that moment.</p>
+              <p>The audit identified 545 stays with a recorded death by hour 12.</p>
+              <p>Among the positive test observations, 95 of 1,272 had a recorded death by that time.</p>
+              <p>Both observations in the smallest cluster also ended before hour 12.</p>
+              <p>A prospective prediction experiment must establish an explicit prediction time and exclude observations where the outcome has already occurred.</p>
+              <h4>Problem 3 — The models were trained on different populations</h4>
+              <p>The baseline feature dataset contained 58,955 ICU stays.</p>
+              <p>The clustering dataset contained 52,088.</p>
+              <div class="story-table compact-table results-table" id="populations-data">
+                <table aria-label="Cohorts available to the models">
+                  <thead><tr><th scope="col">Model configuration</th><th scope="col">Available observations</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Baseline models</th><td data-heading="Available observations">58,955</td></tr>
+                    <tr><th scope="row">Cluster-augmented model</th><td data-heading="Available observations">52,088</td></tr>
+                    <tr><th scope="row">Difference</th><td data-heading="Available observations">6,867</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This creates an unfair comparison.</p>
+              <p>Any observed performance difference could arise from changes in the population being evaluated, the additional cluster feature, or both.</p>
+              <p class="study-aside">The models must be trained and evaluated on the same eligible observations before the incremental contribution of clustering can be established. <a class="story-ref" href="https://github.com/baloog/hear_cluster_mimic#readme">GitHub</a></p>
+              <figure class="study-demo lab" id="audit-lab" hidden>
+                <figcaption>Which test stays are we counting?</figcaption>
+                <p class="study-note">Choose a check to see which observations belong in the denominator. These groups can overlap.</p>
+                <div class="study-options" role="group" id="audit-options" aria-label="Validation check"><button type="button">Same patient</button><button type="button">Same admission</button><button type="button">Death by hour 12</button></div>
+                <div class="study-stats" id="audit-stats"></div>
+                <div class="audit-track" aria-hidden="true"><span></span></div>
+                <p class="study-result" id="audit-result" aria-live="polite"></p>
+              </figure>
+              <h4>A better validation architecture</h4>
+              <figure class="story-flow">
+                <figcaption>Proposed evaluation at hour 12</figcaption>
+                <div class="path-chart">
+                  <div class="path-node">Eligible ICU stays at hour 12</div>
+                  <div class="path-node">Split by patient</div>
+                  <div class="path-branches">
+                    <div><div class="path-node">Training patients</div><div class="path-node">Fit imputation and scaling</div><div class="path-node">Fit K-Means</div><div class="path-node">Train baseline and enhanced models</div></div>
+                    <div><div class="path-node">Unseen test patients</div><div class="path-node">Apply training transformations</div><div class="path-node">Assign stays to existing centroids</div><div class="path-node">Evaluate both fitted models</div></div>
+                  </div>
+                  <div class="path-node">Compare performance and calibration</div>
+                </div>
+              </figure>
+              <p>This is the architecture I would implement in the next research iteration.</p>
+            </section>
+
+            <section id="future">
+              <h3>How I Would Improve the Next Version</h3>
+              <p>The current project establishes a useful foundation for further research.</p>
+              <p>Several improvements could make the analysis more rigorous.</p>
+              <h4>1. Compare additional clustering algorithms</h4>
+              <p>I would bring back some of the algorithms from my previous project and introduce additional alternatives.</p>
+              <div class="story-table text-table study-terms" id="alternatives-data">
+                <table aria-label="Other clustering methods to explore">
+                  <thead><tr><th scope="col">Algorithm</th><th scope="col">Purpose</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Gaussian Mixture Models</th><td data-heading="Purpose">Investigate probabilistic patient membership</td></tr>
+                    <tr><th scope="row">HDBSCAN</th><td data-heading="Purpose">Investigate density-based groups and unusual observations</td></tr>
+                    <tr><th scope="row">MiniBatch K-Means</th><td data-heading="Purpose">Evaluate computational efficiency</td></tr>
+                    <tr><th scope="row">Agglomerative Clustering</th><td data-heading="Purpose">Explore hierarchical relationships on manageable subsets</td></tr>
+                    <tr><th scope="row">K-Medoids</th><td data-heading="Purpose">Investigate greater robustness to extreme observations</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>2. Expand temporal feature engineering</h4>
+              <p>The current representation uses means, slopes, and measurement counts.</p>
+              <p>I would also investigate the following features.</p>
+              <ul>
+                <li>Standard deviation.</li>
+                <li>Minimum and maximum values.</li>
+                <li>Interquartile range.</li>
+                <li>Early versus late measurement differences.</li>
+                <li>Short-term physiological variability.</li>
+                <li>Maximum sustained changes.</li>
+                <li>Time between consecutive measurements.</li>
+                <li>Measurement availability indicators.</li>
+              </ul>
+              <p>These features could help capture patterns that a single linear slope cannot represent.</p>
+              <h4>3. Evaluate cluster stability</h4>
+              <p>I would repeatedly resample patients and investigate whether similar groups emerge across experiments.</p>
+              <p>I would assess consistency in several ways.</p>
+              <ul>
+                <li>Adjusted Rand Index.</li>
+                <li>Normalized Mutual Information.</li>
+                <li>Bootstrap stability analysis.</li>
+                <li>Cluster population consistency.</li>
+                <li>Centroid comparison across repeated runs.</li>
+              </ul>
+              <h4>4. Compare multiple observation windows</h4>
+              <p>An interesting continuation would be to evaluate how much information becomes available as the observation period increases.</p>
+              <div class="story-table text-table study-terms" id="windows-data">
+                <table aria-label="Observation windows to test">
+                  <thead><tr><th scope="col">Observation window</th><th scope="col">Research objective</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">First 3 hours</th><td data-heading="Research objective">Very early physiological grouping</td></tr>
+                    <tr><th scope="row">First 6 hours</th><td data-heading="Research objective">Short-term changes</td></tr>
+                    <tr><th scope="row">First 12 hours</th><td data-heading="Research objective">Current experiment</td></tr>
+                    <tr><th scope="row">First 24 hours</th><td data-heading="Research objective">Extended physiological trajectories</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Each window would require its own clearly defined eligible population and prediction time.</p>
+              <h4>5. Introduce explainable machine learning</h4>
+              <p>I would extend the existing Random Forest feature importance analysis using SHAP.</p>
+              <p>I would use SHAP to investigate four questions.</p>
+              <ul>
+                <li>How individual measurements influence model predictions.</li>
+                <li>Whether increasing respiratory rate affects predictions differently across groups.</li>
+                <li>Whether cluster membership contributes information beyond the original features.</li>
+                <li>How feature contributions vary between individual observations.</li>
+              </ul>
+              <h4>6. Conduct a controlled ablation study</h4>
+              <p>I would compare the following experiments using identical patient-level partitions.</p>
+              <div class="story-table text-table study-terms" id="ablation-data">
+                <table aria-label="Proposed feature comparisons">
+                  <thead><tr><th scope="col">Experiment</th><th scope="col">Features</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">A</th><td data-heading="Features">Physiological means</td></tr>
+                    <tr><th scope="row">B</th><td data-heading="Features">Means and slopes</td></tr>
+                    <tr><th scope="row">C</th><td data-heading="Features">Means, slopes and measurement counts</td></tr>
+                    <tr><th scope="row">D</th><td data-heading="Features">All nine features plus cluster membership</td></tr>
+                    <tr><th scope="row">E</th><td data-heading="Features">All nine features plus distances to cluster centroids</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>This would provide a much clearer understanding of which feature engineering decisions actually improve predictive performance.</p>
+            </section>
+
+            <section id="technology">
+              <h3>Technology Stack</h3>
+              <div class="story-table text-table study-terms" id="tools-data">
+                <table aria-label="Tools used in this study">
+                  <thead><tr><th scope="col">Technology</th><th scope="col">Application</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Python</th><td data-heading="Application">Core research and pipeline development</td></tr>
+                    <tr><th scope="row">Pandas</th><td data-heading="Application">Clinical table processing and feature engineering</td></tr>
+                    <tr><th scope="row">NumPy</th><td data-heading="Application">Numerical computation</td></tr>
+                    <tr><th scope="row">Scikit-learn</th><td data-heading="Application">Clustering, preprocessing and supervised learning</td></tr>
+                    <tr><th scope="row">K-Means</th><td data-heading="Application">Unsupervised physiological grouping</td></tr>
+                    <tr><th scope="row">Logistic Regression</th><td data-heading="Application">Baseline mortality prediction</td></tr>
+                    <tr><th scope="row">Random Forest</th><td data-heading="Application">Nonlinear mortality prediction</td></tr>
+                    <tr><th scope="row">Matplotlib</th><td data-heading="Application">Research visualizations</td></tr>
+                    <tr><th scope="row">Joblib</th><td data-heading="Application">Model serialization</td></tr>
+                    <tr><th scope="row">ReportLab</th><td data-heading="Application">Combined research report generation</td></tr>
+                    <tr><th scope="row">MIMIC-III</th><td data-heading="Application">Clinical research dataset</td></tr>
+                    <tr><th scope="row">Git and <a class="story-ref" href="https://github.com/baloog/hear_cluster_mimic#readme">GitHub</a></th><td data-heading="Application">Source control and research documentation</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="structure">
+              <h3>Project Structure</h3>
+              <p>The repository separates the workflow into modular stages.</p>
+              <div class="story-code file-tree" data-copy-label="Copy tree"><pre tabindex="0"><code>hear_cluster_mimic/
+│
+├── src/
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/config.py">config.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/01_prepare_core_tables.py">01_prepare_core_tables.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/02_make_itemids_vitals.py">02_make_itemids_vitals.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/03_extract_vitals_12h.py">03_extract_vitals_12h.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/04_build_features.py">04_build_features.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/05_cluster.py">05_cluster.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/06_interpret_clusters.py">06_interpret_clusters.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/06_validate_clusters.py">06_validate_clusters.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/07_build_model_dataset.py">07_build_model_dataset.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/07b_build_supervised_dataset.py">07b_build_supervised_dataset.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/07c_build_model_dataset_with_cluster.py">07c_build_model_dataset_with_cluster.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/08_train_logreg.py">08_train_logreg.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/09_train_rf.py">09_train_rf.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/10_feature_importance.py">10_feature_importance.py</a>
+│   ├── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/11_train_rf_with_phenotype.py">11_train_rf_with_phenotype.py</a>
+│   └── <a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/12_visualize.py">12_visualize.py</a>
+│
+├── output/
+│   ├── png/
+│   ├── svg/
+│   └── pdf/
+│
+├── readme1_data_clean.md
+├── .gitignore
+└── README.md</code></pre></div>
+              <p class="study-links"><a href="https://github.com/baloog/hear_cluster_mimic/tree/main/src">Explore the complete source code</a></p>
+            </section>
+
+            <section id="conclusion">
+              <h3>Conclusion — How My Understanding of Clustering Evolved</h3>
+              <p>When I started my previous heart disease clustering project, I was primarily interested in understanding how different algorithms grouped patients.</p>
+              <p>I wanted to know which algorithm produced the best clusters, which evaluation metric I should trust, and whether those clusters could improve disease prediction.</p>
+              <p>This project expanded those questions considerably.</p>
+              <p>I learned how to process millions of clinical measurements, construct temporal features, handle incomplete physiological data, interpret unsupervised groups, and investigate the relationship between those groups and hospital outcomes.</p>
+              <p>I also learned how easily an apparently successful experiment can contain methodological weaknesses.</p>
+              <p>The highest silhouette score produced a cluster containing only two observations.</p>
+              <p>The supervised models were trained on different populations.</p>
+              <p>More than a third of the test stays involved patients already represented in training.</p>
+              <p>Some outcomes had already occurred before the intended prediction time.</p>
+              <p>Each of these findings changed how I interpreted the results.</p>
+              <p>The two large physiological groups exhibited an observed hospital mortality difference of 10.6 percentage points and a median ICU duration difference of 16 hours. Those findings provide a compelling reason to continue investigating early physiological patterns.</p>
+              <p class="study-aside">The predictive contribution of clustering remains an open research question.</p>
+              <p>That is probably the most important progression from my previous project.</p>
+              <p class="story-question">My first clustering project taught me how to discover patterns. This project taught me how to question whether those patterns are reliable, reproducible, and useful.</p>
+              <p>For me, that represents a significant step forward in understanding applied machine learning research.</p>
+            </section>
+
+            <section id="summary">
+              <h3>Project at a Glance</h3>
+              <div class="story-table text-table study-terms" id="summary-data">
+                <table aria-label="Study summary">
+                  <thead><tr><th scope="col">Category</th><th scope="col">Details</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Project name</th><td data-heading="Details">Early ICU Patient Clustering and Mortality Analysis</td></tr>
+                    <tr><th scope="row">Research area</th><td data-heading="Details">Healthcare AI, Unsupervised Learning, Clinical Time Series</td></tr>
+                    <tr><th scope="row">Dataset</th><td data-heading="Details">MIMIC-III</td></tr>
+                    <tr><th scope="row">Predecessor</th><td data-heading="Details">Heart Disease Clustering</td></tr>
+                    <tr><th scope="row">Original ICU stays</th><td data-heading="Details">61,532</td></tr>
+                    <tr><th scope="row">Unique patients analyzed</th><td data-heading="Details">38,217</td></tr>
+                    <tr><th scope="row">Final clustered ICU stays</th><td data-heading="Details">52,088</td></tr>
+                    <tr><th scope="row">Vital-sign measurements processed and retained</th><td data-heading="Details">2,262,593</td></tr>
+                    <tr><th scope="row">Observation window</th><td data-heading="Details">First 12 hours</td></tr>
+                    <tr><th scope="row">Engineered features</th><td data-heading="Details">9</td></tr>
+                    <tr><th scope="row">Clustering features</th><td data-heading="Details">6</td></tr>
+                    <tr><th scope="row">Selected K</th><td data-heading="Details">3</td></tr>
+                    <tr><th scope="row">Best silhouette score</th><td data-heading="Details">0.2717</td></tr>
+                    <tr><th scope="row">Large-group mortality proportions</th><td data-heading="Details">19.2% vs. 8.6%</td></tr>
+                    <tr><th scope="row">Mortality difference</th><td data-heading="Details">10.6 percentage points</td></tr>
+                    <tr><th scope="row">Median ICU duration difference</th><td data-heading="Details">16 hours</td></tr>
+                    <tr><th scope="row">Most important RF feature</th><td data-heading="Details">Mean respiratory rate — 21.9%</td></tr>
+                    <tr><th scope="row">Research status</th><td data-heading="Details">Exploratory retrospective study</td></tr>
+                    <tr><th scope="row">Clinical deployment</th><td data-heading="Details">Not clinically validated</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="resources">
+              <h3>Project resources</h3>
+              <ul>
+                <li><a href="https://github.com/baloog/hear_cluster_mimic">GitHub Repository</a></li>
+                <li><a href="https://github.com/baloog/hear_cluster_mimic#readme">Project README</a></li>
+                <li><a href="https://github.com/baloog/hear_cluster_mimic/blob/main/output/pdf/icu_vital_signs_and_clusters.pdf">Seven-Page Research Report</a></li>
+                <li><a href="https://github.com/baloog/hear_cluster_mimic/tree/main/output/png">Research Visualizations</a></li>
+                <li><a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/05_cluster.py">Clustering Implementation</a></li>
+                <li><a href="https://github.com/baloog/hear_cluster_mimic/blob/main/src/11_train_rf_with_phenotype.py">Cluster-Enhanced Random Forest</a></li>
+                <li><a href="heart-cluster.html#article">Previous Heart Clustering Project</a></li>
+                <li><a href="https://physionet.org/content/mimiciii/1.4/">MIMIC-III Dataset</a></li>
+              </ul>
+            </section>
+            <footer class="story-footer">
+              <p class="story-disclaimer">This retrospective study describes groups of ICU stays. The models have not been clinically validated. The examples use hypothetical measurements and aggregate results.</p>
+              <div class="project-card__actions">
+                <a class="btn btn--primary" href="../index.html#projects">Back to Portfolio</a>
+                <a class="btn btn--outline" href="https://github.com/baloog/hear_cluster_mimic">View on GitHub</a>
+                <a class="btn btn--outline" href="#article">Back to title</a>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </main>
+    <dialog id="figure-dialog" aria-labelledby="figure-title">
+      <div class="reader-tools">
+        <strong id="figure-title" aria-live="polite"></strong>
+        <form method="dialog"><button type="submit" autofocus>Close</button></form>
+      </div>
+      <img alt="" />
+      <div class="reader-tools">
+        <div class="reader-actions">
+          <button type="button" id="previous-figure" aria-label="Previous figure">← Previous</button>
+          <button type="button" id="next-figure" aria-label="Next figure">Next →</button>
+        </div>
+        <div class="reader-actions">
+          <a id="original-png" target="_blank" rel="noopener noreferrer">Full-size PNG ↗</a>
+          <a id="source-figure" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

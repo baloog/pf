@@ -1,15 +1,170 @@
-.hero { padding-top: 14vw; }
-.hero h1 {
-  font-size: clamp(1.85rem, 4vw, 3.5rem);
-  line-height: 1.1;
+/* Display a complete, uncropped research figure above the standard project title. */
+#project-main .cluster-hero {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: #10091a;
+}
+.cluster-hero .hero-image-layer { position: relative; aspect-ratio: 2 / 1; }
+.cluster-hero .hero-image { object-fit: contain; filter: none; }
+#project-main .cluster-hero .hero__content {
+  max-width: none;
+  padding: clamp(1.5rem, 3vw, 3rem) 1.25rem;
+  background: linear-gradient(145deg, #0b0010, #210e35);
+  color: #fff;
   text-wrap: balance;
 }
-.hero__headline span { display: inline-block; }
-.cluster-links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; }
-.cluster-links .research-link { margin: 0; }
+.cluster-hero .hero__title {
+  font-size: clamp(1.18rem, 2.35vw, 2.3rem);
+  line-height: 1.15;
+  opacity: 1;
+  transform: none;
+}
+.cluster-hero .eyebrow { margin-bottom: 0.75rem; font-size: 0.7rem; }
+.cluster-hero .hero__headline { color: #ded3f0; font-size: 0.96rem; margin: 0.8rem auto 0; }
+.cluster-hero .hero__headline span { display: inline-block; }
 
-@media (max-width: 900px) {
-  /* Keep the title below the full 1920 × 1000 banner on small screens. */
-  .hero { padding-block: calc(100vw * 25 / 48 + 2rem) clamp(4rem, 15vh, 8rem); }
-  .hero-image-layer { background: #0b0010; }
+.cluster-links { display: flex; gap: 0.6rem 1.5rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+.cluster-links .research-link { margin: 0; }
+.cluster-story :is(.study-demo, .path-node, code, .story-copy h3) { overflow-wrap: anywhere; }
+.cluster-story .study-demo > :last-child { margin-bottom: 0; }
+.cluster-story .study-links { margin-block: 1.2rem; }
+.cluster-story .study-note { margin: 1rem 0; }
+.cluster-story .study-result { margin: 1rem 0; }
+.cluster-story .study-aside { margin: 1.4rem 0; }
+.cluster-story .study-stats { margin-top: 1.3rem; }
+.cluster-story .bar-row:first-child .bar-track span { background: var(--accent); }
+.cluster-story .study-options + .study-options { margin-top: 0.7rem; }
+.cluster-story .output-block { --code-language: "Output"; }
+.cluster-story .lesson-point { padding: 0.25rem 0 0.25rem 1rem; margin: 1rem 0; border-left: 3px solid var(--signal); }
+.cluster-story .lesson-point + .lesson-point { border-color: var(--accent); }
+.cluster-story .lesson-point p { margin: 0.2rem 0 0; }
+.cluster-story .story-table td { font-variant-numeric: tabular-nums; }
+.cluster-story .words :is(th, td) { text-align: left; }
+.cluster-story .compact-table th { overflow-wrap: anywhere; }
+.cluster-story :is(#profiles-data, #configs-data, #logistic-data, #forest-data) tbody tr:last-child {
+  background: var(--wash);
+  color: var(--signal);
+}
+.cluster-story #experiments-data a { font-weight: 600; }
+.cluster-story .study-demo label { font-size: 0.93rem; font-weight: 600; }
+.cluster-story select {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--rule);
+  border-radius: 0.55rem;
+  background: var(--tint);
+  color: var(--text);
+  margin-top: 0.4rem;
+  padding: 0.4rem;
+  font: inherit;
+}
+.cluster-story :is(#epsilon, #positives) { margin-top: 0.35rem; }
+.cluster-story .range-label { flex-wrap: wrap; margin-top: 1rem; }
+#small-grid, #test-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 1.4rem auto;
+  max-width: 17rem;
+}
+#test-grid { grid-template-columns: repeat(15, minmax(0, 1fr)); max-width: 32rem; }
+#small-grid i, #test-grid i { aspect-ratio: 1; background: var(--signal); border-radius: 3px; }
+#small-grid i { background: var(--faint); }
+#small-grid .filled, #test-grid .filled { background: var(--accent); border-radius: 50%; }
+
+/* Each experiment pairs two original figures. Keep direct image links without scripting. */
+.cluster-story .plot-image {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: zoom-in;
+}
+.plot-image img { display: block; width: 100%; height: auto; border-radius: 0.5rem; }
+.plot-image:hover img, .plot-image:focus-visible img { outline: 2px solid var(--accent); }
+.plot-image span span { font: 1.1rem/1 system-ui, sans-serif; }
+.plot-pair + .plot-pair { margin-top: 1rem; }
+.plot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cluster-story .plot-pair h4 { font-size: 1.04rem; margin: 1.3rem 0 0.85rem; }
+.k-selection {
+  margin-top: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+#plot-k { flex: 1; }
+#plot-method { display: grid; grid-template-columns: 1fr 1.6fr 1fr 1fr; }
+.cluster-story #plot-method button { padding-inline: 0.25rem; }
+#plot-dialog {
+  background: #fff;
+  color: #202639;
+  border: none;
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 96vh;
+  max-height: 96dvh;
+  border-radius: 1rem;
+  padding: 0.85rem;
+  margin: auto;
+}
+#plot-dialog::backdrop { background: rgba(6, 3, 15, 0.85); }
+body:has(#plot-dialog[open]) { overflow: hidden; }
+#plot-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 74vh;
+  max-height: 74dvh;
+  margin: auto;
+  object-fit: contain;
+}
+.plot-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+  padding: 0.25rem;
+}
+.plot-toolbar button {
+  cursor: pointer;
+  padding: 0.58rem 0.9rem;
+  color: #fff;
+  background: #31204e;
+  border: none;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.plot-toolbar a { color: #593285; text-underline-offset: 0.15rem; padding-block: 0.4rem; }
+@media (min-width: 621px) {
+  .cluster-story :is(#kmeans-data,#gmm-data,#ward-data,#experiments-data) :is(th,td) { font-size: 0.83rem; padding-inline: 0.38rem; }
+}
+@media (max-width: 620px), (min-width: 921px) and (max-width: 1000px) {
+  .cluster-story .study-links, .cluster-links { font-size: 0.9rem; }
+  .cluster-story .words td { display: grid; gap: 0.22rem; justify-content: stretch; }
+  .cluster-story .words td::before { max-width: none; font-size: 0.91em; }
+  .cluster-story .compact-table td { gap: 0.55rem; }
+  .cluster-story .compact-table td::before { overflow-wrap: anywhere; }
+  #plot-method { grid-template-columns: repeat(2, 1fr); }
+  .plot-grid { grid-template-columns: minmax(0, 1fr); }
+  .k-selection { display: block; }
+  #plot-k { margin-top: 0.35rem; }
+  #test-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+@media (min-width: 621px) {
+  .cluster-story .short-distance { display: none; }
+}
+@media (max-width: 620px) {
+  .cluster-story .long-distance { display: none; }
+}
+@media (max-width: 480px) {
+  .cluster-story .bar-row { gap: 0.4rem; font-size: 0.85rem; align-items: baseline; }
+  .cluster-story .bar-row strong { white-space: nowrap; }
+  .cluster-story .story-equation math { font-size: clamp(0.7rem, 3.3vw, 0.94rem); }
+  .cluster-story .plot-image { gap: 0.38rem; }
+  .plot-toolbar { font-size: 0.86rem; }
 }

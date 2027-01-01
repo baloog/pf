@@ -9,7 +9,11 @@
       content="Cinematic portfolio for Vignesh Balaji Ravichandran — Machine Learning Engineer and Full Stack Developer."
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="projects/glossary/glossary.css" />
     <script src="script.js" defer></script>
+    <script src="projects/glossary/catalog.js" defer></script>
+    <script src="projects/glossary/glossary.js" defer></script>
+    <script src="projects/glossary/particle-atom.js" defer></script>
     <script src="chatbot.js" defer></script>
   </head>
   <body>
@@ -354,11 +358,74 @@
         </div>
       </section>
 
-      <section id="projects" class="section reveal-on-scroll">
-        <div class="section__header">
-          <span class="section__eyebrow">Projects</span>
-          <h2>AI, ML, DL and Software Engineering</h2>
+      <section id="projects" class="section reveal-on-scroll" aria-labelledby="projects-title">
+        <header class="section__header projects-heading">
+          <div>
+            <span class="section__eyebrow">Projects</span>
+            <h2 id="projects-title">AI, ML, DL and Software Engineering</h2>
+          </div>
+          <button class="project-atom" type="button" aria-label="Play particle animation" disabled>
+            <canvas width="390" height="256" aria-hidden="true"></canvas>
+          </button>
+        </header>
+
+        <div id="project-glossary" hidden>
+          <details>
+            <summary>
+              <h3>Research Domains &amp; Specializations</h3>
+              <span class="subtitle"></span>
+            </summary>
+            <div class="section-body">
+              <p class="summary">
+                <span id="pg-stats"></span>
+                <a href="#all" aria-haspopup="dialog">View all projects</a>
+              </p>
+              <table aria-label="Research domains and academic specializations">
+                <thead>
+                  <tr>
+                    <th scope="col"><a href="#domains" aria-haspopup="dialog">Research Domain</a></th>
+                    <th scope="col"><a href="#specializations" aria-haspopup="dialog">Academic Specializations</a></th>
+                  </tr>
+                </thead>
+                <tbody id="pg-structure"></tbody>
+              </table>
+            </div>
+          </details>
+          <details>
+            <summary>
+              <h3 id="pg-explore">Project Explorer</h3>
+              <span class="subtitle"></span>
+            </summary>
+            <div class="section-body">
+              <p class="summary">
+                <span>Discover projects by research domain, technical method, and project type using interactive filters.</span>
+                <a href="#filters-all" aria-haspopup="dialog">Open filters</a>
+              </p>
+              <div class="facets" id="pg-facets"></div>
+            </div>
+          </details>
+          <dialog id="pg-picker" aria-labelledby="pg-heading">
+            <header class="dialog-head">
+              <h3 id="pg-heading"></h3>
+              <button id="pg-close" type="button" aria-label="Close project list" autofocus>&times;</button>
+            </header>
+            <div class="dialog-body">
+              <form id="pg-filters" role="search" aria-label="Filter projects">
+                <label>Search<input id="pg-search" type="search" placeholder="Project, topic or tool" autocomplete="off" /></label>
+                <label>Research Domain<select id="pg-domain"><option value="">All domains</option></select></label>
+                <label>Technical Method<select id="pg-method"><option value="">All methods</option></select></label>
+                <label>Project Type<select id="pg-type"><option value="">All types</option></select></label>
+              </form>
+              <div class="tools">
+                <span role="status" id="pg-result"></span>
+                <button type="button" id="pg-clear" hidden>Clear filters</button>
+                <label><input type="checkbox" id="pg-definitions" />Show definitions</label>
+              </div>
+              <div id="pg-groups"></div>
+            </div>
+          </dialog>
         </div>
+
         <div class="projects-grid">
           <article class="project-card">
             <a class="project-card__banner-link" href="projects/chest-xray-pipeline.html">
@@ -523,9 +590,31 @@
           </article>
 
           <article class="project-card">
+            <a class="project-card__banner-link" href="projects/icu-survival-12h.html">
+              <div class="project-card__banner project-card__banner--poster">
+                <img src="assets/banner/icu-survival-12h.png" alt="Clustering ICU Patients by Early Vital Signs to Understand Survival Patterns" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                <div class="project-card__banner-placeholder" aria-hidden="true">Project banner unavailable</div>
+              </div>
+            </a>
+            <h3>Clustering ICU Patients by Early Vital Signs to Understand Survival Patterns</h3>
+            <p class="project-card__category">Healthcare ML / Patient Clustering</p>
+            <p class="project-card__summary">I analyzed the first 12 hours of 52,088 ICU stays in MIMIC-III to see how patterns in three vital signs related to survival.</p>
+            <p class="project-card__tech">Python • Pandas • NumPy • Scikit-learn • K-Means Clustering • Logistic Regression • Random Forest • Joblib • MIMIC-III</p>
+            <ul class="project-card__highlights">
+              <li>K-Means found two large clusters and a third with only two stays.</li>
+              <li>In-hospital mortality was 19.2% and 8.6% in the two large clusters.</li>
+              <li>Patient overlap between training and testing left the predictive value of clustering unresolved.</li>
+            </ul>
+            <div class="project-card__actions">
+              <a class="btn btn--outline project-card__details-link" href="projects/icu-survival-12h.html">View Project Details</a>
+              <a class="project-card__link" href="https://github.com/baloog/hear_cluster_mimic" aria-label="View the 12-hour ICU survival study on GitHub">GitHub Link</a>
+            </div>
+          </article>
+
+          <article class="project-card">
             <a class="project-card__banner-link" href="projects/heart-cluster.html">
               <div class="project-card__banner project-card__banner--poster">
-                <img src="assets/banner/heart-cluster.png" alt="Discovering Hidden Patient Groups in Heart Disease Using Machine Learning project banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                <img src="assets/images/heart-cluster/kmeans-overlap.png" alt="How 297 records move between the two-cluster and three-cluster K-Means results" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
                 <div class="project-card__banner-placeholder" aria-hidden="true">Project banner unavailable</div>
               </div>
             </a>
@@ -535,8 +624,8 @@
             <p class="project-card__tech">Python • K-Means • Gaussian Mixture Models • Hierarchical Clustering • DBSCAN • PCA • t-SNE • Logistic Regression • Random Forest</p>
             <ul class="project-card__highlights">
               <li>Compared 13 experiments across four clustering methods.</li>
-              <li>Heart disease prevalence differed by 47.6 percentage points between clusters.</li>
-              <li>Tested whether cluster membership helped predict heart disease.</li>
+              <li>Heart disease prevalence varied by 47.6 percentage points across three K-Means groups.</li>
+              <li>Adding a cluster ID gave each classifier one more correct prediction on 60 test records.</li>
             </ul>
             <div class="project-card__actions">
               <a class="btn btn--outline project-card__details-link" href="projects/heart-cluster.html">View Project Details</a>

@@ -24,22 +24,23 @@ No external or fabricated resume data was added beyond the provided specificatio
 - **About** presents three flip cards under **Professional summary**. Visitors can explore **Education & skills**, **Work experience**, and **My coding journey** in any order. Each card opens independently.
 - Education: Academic timeline entries for Quinnipiac University and SCSVMV University.
 - **Experience** opens with the volunteer AI Research Assistant role at Quinnipiac University (August 2024 – June 2026). The entry covers work with faculty on chest X-ray analysis, disease progression, and heart disease severity prediction. Roles at Goaira, Amazon, and Ijona follow. The Java IoT Developer role at Infogro Technologies in Chennai (March 2018 – April 2020) covers sensor data collection and robotics with Raspberry Pi and Arduino. The final entry, Android Application Developer at Green Technologies in Chennai (December 2016 – January 2018), covers Java development, production debugging, automated and device testing, APK releases, and documentation maintenance.
-- Projects: Cinematic project cards covering medical AI pipelines, healthcare ML, mental health modeling, AI research, mobile apps, game development, and voice assistants.
-- Project cards now include clickable banner images, consistent theme support, and dedicated detail pages in the `projects/` folder.
+- [Projects](index.html#projects) opens with a rotating particle atom and two independently collapsible panels. **Research Domains & Specializations** groups 15 projects into four domains and ten specializations. **Project Explorer** supports keyword search and combined filters for research domain, technical method and project type.
+- The original project cards follow in portfolio order. Their banners open dedicated pages in `projects/`. Glossary links take readers directly to the article text. See the [editing guide](projects/glossary/README.md).
 - The first project opens [the explainable chest X-ray article](projects/chest-xray-pipeline.html#article). Its contents list links to the data, methods, validation results, Grad-CAM comparison, pipeline diagram and reflections.
 - The second project opens [What Changed Between Two X-Rays?](projects/thoracic-progression.html#article). Readers can compare model scores from five studies and see how intermediate visits change the interpretation of a patient's history.
 - The third project opens [the unified thoracic benchmark](projects/thoracic-unified.html#article). Inspect classification errors, compare progression rules and investigate how uncertain labels affect transition counts. The [article notes](DOCUMENTATION.md#unified-thoracic-benchmark) cover all eight interactive examples.
 - The fourth project opens [When a Pneumonia Model’s Score Falls, Is the Patient Improving?](projects/pneumonia-longitudinal.html#article). Explore test errors, compare hypothetical score sequences and inspect four saved Grad-CAM images. The [article notes](DOCUMENTATION.md#longitudinal-pneumonia-progression) explain the data and limitations.
 - The fifth project opens [Can Machine Learning Predict Heart Disease?](projects/heart-disease.html#article). Compare baseline models, change a decision threshold and explore why refitting on the full dataset affects the recorded score.
 - The sixth project opens [What Can the First 24 Hours in the ICU Tell Us About Patient Outcomes?](projects/icu-survival.html#article). Explore the first-day [heart rate examples](projects/icu-survival.html#trend-lab), [trajectory rule](projects/icu-survival.html#score-lab) and [mortality comparisons](projects/icu-survival.html#outcomes-lab). The [article notes](DOCUMENTATION.md#icu-survival-project) cover the research figures and limitations.
-- The seventh project opens [What Happens When We Hide the Diagnosis?](projects/heart-cluster.html#article), a comparison of 13 clustering experiments on 297 patient records. See the [editing guide](EDIT.md#editing-the-heart-clustering-project) to replace the banner and article body.
-- The eighth project opens [Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article). Compare four models, explore validation folds and trace daily ratings. The [article notes](DOCUMENTATION.md#loneliness-prediction-article) distinguish the original classification study from its follow-up experiments.
-- The ninth project opens [Does the Way We Experience Loneliness Matter as Much as How Often We Feel It?](projects/ucla-temporal.html#article). Reorder fictional ratings, inspect all 17 predictors and compare three regression models. The [study notes](DOCUMENTATION.md#temporal-prediction-article) cover example data and interpretation.
-- The tenth project opens [LLM Time Series Benchmark](projects/llm-time-series.html#article). Change a waveform, move a training window, compare recorded experiments and inspect temporal explanations. The [article notes](DOCUMENTATION.md#llm-time-series-benchmark-article) cover the benchmark scope and scores.
-- The eleventh project opens [Context Budget Guide](projects/context-budget-guide.html#article). Use **Launch Live Website** to [open the guide](https://context-calculator-webapp.vercel.app/) or jump to the [live calculator](https://context-calculator-webapp.vercel.app/#tools). The [article notes](DOCUMENTATION.md#context-budget-guide) cover the interactive examples.
-- The twelfth project opens [TimeLess](projects/unhack.html#article). Try the 30-minute limit, replay an hour of app usage and explore a 26-hour week. [Editing and testing notes](DOCUMENTATION.md#timeless-article) cover the local voice preview and the prototype’s limits.
-- The thirteenth project opens [NutriQuest](projects/nutriquest.html#article), a Python and Pygame article with a [playable example](projects/nutriquest.html#play). A single temporary player connects character customization, meal tracking, a timed challenge and a JSON snapshot. See the [feature notes](DOCUMENTATION.md#nutriquest) and [editing guide](EDIT.md#editing-nutriquest).
-- The fourteenth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
+- The seventh project opens [Beyond Heart Disease Clustering — What 52,088 ICU Stays Taught Me About Machine Learning](projects/icu-survival-12h.html#article). The article connects the earlier heart clustering experiment to 52,088 ICU stays. It includes seven original figures, four interactive examples and a [validation audit](projects/icu-survival-12h.html#validation). See the [editing guide](EDIT.md#editing-the-12-hour-icu-study).
+- The eighth project opens [Can Machine Learning Discover Heart Disease Patterns Without Knowing Who Has Heart Disease?](projects/heart-cluster.html#article) Readers can [compare all 13 experiments](projects/heart-cluster.html#projection-viewer), enlarge the original figures and explore how a training-only split affects prediction. See the [editing guide](EDIT.md#editing-the-heart-clustering-project).
+- The ninth project opens [Can Machine Learning Understand Loneliness Through Our Everyday Behavior?](projects/project4lonely.html#article). Compare four models, explore validation folds and trace daily ratings. The [article notes](DOCUMENTATION.md#loneliness-prediction-article) distinguish the original classification study from its follow-up experiments.
+- The tenth project opens [Does the Way We Experience Loneliness Matter as Much as How Often We Feel It?](projects/ucla-temporal.html#article). Reorder fictional ratings, inspect all 17 predictors and compare three regression models. The [study notes](DOCUMENTATION.md#temporal-prediction-article) cover example data and interpretation.
+- The eleventh project opens [LLM Time Series Benchmark](projects/llm-time-series.html#article). Change a waveform, move a training window, compare recorded experiments and inspect temporal explanations. The [article notes](DOCUMENTATION.md#llm-time-series-benchmark-article) cover the benchmark scope and scores.
+- The twelfth project opens [Context Budget Guide](projects/context-budget-guide.html#article). Use **Launch Live Website** to [open the guide](https://context-calculator-webapp.vercel.app/) or jump to the [live calculator](https://context-calculator-webapp.vercel.app/#tools). The [article notes](DOCUMENTATION.md#context-budget-guide) cover the interactive examples.
+- The thirteenth project opens [TimeLess](projects/unhack.html#article). Try the 30-minute limit, replay an hour of app usage and explore a 26-hour week. [Editing and testing notes](DOCUMENTATION.md#timeless-article) cover the local voice preview and the prototype’s limits.
+- The fourteenth project opens [NutriQuest](projects/nutriquest.html#article), a Python and Pygame article with a [playable example](projects/nutriquest.html#play). A single temporary player connects character customization, meal tracking, a timed challenge and a JSON snapshot. See the [feature notes](DOCUMENTATION.md#nutriquest) and [editing guide](EDIT.md#editing-nutriquest).
+- The fifteenth project opens [Talk Mail](projects/talk-mail.html#article). Listen to a sample conversation, edit a reply in the practice inbox and compare two meeting records. The [article notes](DOCUMENTATION.md#talk-mail-article) describe the offline audio and local examples.
 - Each project has a **Dark mode** switch below the banner on the right. It shares the homepage preference. See [theme behavior](DOCUMENTATION.md#project-theme-switch).
 - Skills: Categorized technical skill cards for languages, frameworks, web development, databases, tools, and concepts.
 - Certifications & Workshops: Included as part of achievement and community-related mentions.
@@ -57,6 +58,8 @@ assets/
     COVID-95.png
     pneumonia/        # Paired Grad-CAM JPEGs for two groups
     icu/              # 18 aggregate charts from the MIMIC-III analysis
+    icu-12h/          # seven aggregate figures from hear_cluster_mimic
+    heart-cluster/    # 26 PCA and t-SNE plots and the K-Means overlap diagram
   resume/
     (placeholder path for Vignesh_Balaji_Resume.pdf)
   audio/
@@ -74,7 +77,8 @@ assets/
     pneumonia-longitudinal.png
     heart-disease.png
     icu-survival.png
-    heart-cluster.png
+    icu-survival-12h.png  # shared card and article banner placeholder
+    heart-cluster.png  # unused placeholder
     project4lonely.png
     ucla-temporal.png
     llm-time-series.png
@@ -83,6 +87,12 @@ assets/
     nutriquest.png
     talk-mail.png
 projects/
+  glossary/
+    README.md           # editing guide and regression checks
+    catalog.js          # research areas, project slugs and tags
+    glossary.js         # tables, article links, search and filters
+    glossary.css        # Projects section and dialog themes
+    particle-atom.js    # Canvas animation and motion controls
   project-article.css
   project-article.js
   chest-xray-pipeline.html
@@ -104,8 +114,12 @@ projects/
   icu-survival.html
   icu-survival.css
   icu-survival.js
+  icu-survival-12h.html
+  icu-survival-12h.css
+  icu-survival-12h.js
   heart-cluster.html
   heart-cluster.css
+  heart-cluster.js
   project4lonely.html
   project4lonely.css
   project4lonely.js
@@ -156,7 +170,7 @@ Key layout tools include:
 - Utility classes for surface styling and reveal animation.
 - Media queries to ensure responsive behavior on tablets and phones.
 
-The design maintains a dark cinematic palette with subtle red/blue accent tones.
+The homepage loads [glossary.css](projects/glossary/glossary.css) after the shared rules. It scopes the Projects section, disclosure rows and native dialog to the existing dark and light themes.
 
 ## 8. JavaScript architecture
 
@@ -168,6 +182,8 @@ It handles:
 - reveal animations when sections enter the viewport
 - mouse previews, click and tap toggles, and keyboard controls for the About cards
 - hero image load error detection with console debugging
+- a project catalog matched against active cards, with shareable collection links and a searchable dialog
+- a Canvas atom with pause, visibility and reduced-motion controls
 
 This architecture keeps the site interactive without relying on external dependencies.
 
@@ -191,19 +207,14 @@ If the file is missing, the button still appears, but the download will need a r
 
 ## 11. Color palette explanation
 
-Primary dark: `#0F0E0E`
-Accent red: `#541212`
-Accent blue: `#468A9A`
-Text: `#EEEEEE`
-
-The palette is used to maintain a black/grey dominant aesthetic.
-Accent colors are used sparingly for buttons, labels, and subtle highlights.
+The shared dark palette uses black, white and muted lavender (`#B9A7D8`). Light mode uses warm ivory (`#FBF7F0`) and slate (`#2D3748`). Projects adds plum surfaces and lavender accents in dark mode, with mint and lavender gradients in light mode.
 
 ## 12. Responsive design explanation
 
 The site is responsive across desktop, tablet, and mobile viewports.
 The About cards share one row above `960px` and stack in one column at `960px` and below.
 Other sections use breakpoints at 1100px, 900px, 680px, and 520px.
+The project cards stack at 1100px. At 760px the glossary uses stacked groups. At 680px the atom sits below the section title.
 Cards stack vertically on smaller screens, navigation becomes mobile-friendly,
 and hero image behavior changes to preserve the subject.
 
@@ -216,6 +227,10 @@ Animations are designed to be smooth and premium:
 - mobile menu transition
 
 Reveal animations are triggered only once per section for a polished experience.
+
+### Projects motion and navigation
+
+The Projects section fades into place with a fixed anchor below the sticky header. Its cards retain their staggered entrance. The [atom](projects/glossary/particle-atom.js) draws three particle paths, moving electrons and a nucleus in a 9.6-second cycle. It pauses outside the viewport, in hidden tabs and while the project dialog is open.
 
 ### About card interaction
 
@@ -233,6 +248,8 @@ Accessibility features include:
 - smooth scrolling with anchor links
 
 In About, Tab moves focus between the cards. A visible outline and a keyboard hint identify the focused card. Enter or Space flips it, and Escape brings back the front. Visitors who prefer reduced motion see the change immediately.
+
+In Projects, Enter or Space activates the atom and the disclosure headings. Reduced motion starts the atom paused. The native dialog contains focus, announces the result count and closes with Escape.
 
 ## 15. GitHub workflow
 
@@ -259,12 +276,11 @@ Static HTML/CSS/JS sites require no build command.
 - The resume PDF is a placeholder path, not an actual file.
 - Contact email is placeholder text and should be updated.
 - There is no backend form or server-side processing.
-- The site is static and does not include search or filtering features.
+- Search and filtering cover the featured project catalog. They run locally in the browser.
 
 ## 18. Future upgrade ideas
 
 - Add an interactive contact form.
-- Add project modal details or case study pages.
 - Include performance optimizations and lazy-loaded assets.
 - Convert to a component-based React app later.
 

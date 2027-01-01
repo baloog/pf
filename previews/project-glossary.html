@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Project Glossary | Vignesh Balaji Ravichandran</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      --paper: #000;
+      --ink: #fff;
+      --muted: #b9a7d8;
+      --accent: #cf9bff;
+      --rule: #b782fa29;
+      --field: #100a16;
+      --panel: #0e0a12;
+      --mist: #962bef14;
+      --glow: #2a073d80;
+      --first: 35.25%;
+      color-scheme: dark;
+      accent-color: var(--accent);
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 68% 0, var(--glow), transparent 46%), var(--paper);
+      font: 400 clamp(1rem, .8rem + .54vw, 1.3125rem)/1.524 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body.light-mode {
+      --paper: #fbf7f0;
+      --ink: #2d3748;
+      --muted: #4a5568;
+      --accent: #693496;
+      --rule: #5536782b;
+      --field: #fffdf9;
+      --panel: #fffdf9;
+      --mist: #9160d310;
+      --glow: #d2c4e980;
+      color-scheme: light;
+    }
+    main { padding: clamp(1rem, 3vw, 2rem); }
+    h1, h2, h3, h4, p, ul { margin: 0; }
+    h1, h2 { font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -.035em; line-height: 1.2; }
+    h3, h4, th, strong { font: inherit; font-weight: 600; }
+    ul { list-style: none; padding: 0; }
+    button, input, select { color: inherit; font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    a:hover, a:focus-visible, button:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button { background: transparent; border: 0; padding: 0; cursor: pointer; }
+    details, dialog {
+      background: linear-gradient(145deg, var(--mist), transparent 45%), var(--panel);
+      border: 1px solid var(--rule);
+      border-radius: 24px;
+      box-shadow: 0 16px 42px #5f1cc009;
+    }
+    details { --inset: clamp(1rem, 2vw, 1.7rem); }
+    details + details { margin-top: .85rem; }
+    summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .3rem 1rem;
+      padding: 1rem var(--inset);
+      border-radius: inherit;
+      list-style: none;
+      cursor: pointer;
+    }
+    summary :is(h1, h2) { text-wrap: balance; }
+    .subtitle, .summary {
+      color: var(--muted);
+      font-size: clamp(.9375rem, .8rem + .35vw, 1.125rem);
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+    .subtitle { grid-column: 1 / -1; }
+    details[open] > summary { padding-bottom: .3rem; }
+    details[open] .subtitle { display: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover, summary:focus-visible { color: var(--accent); }
+    summary::after {
+      content: "";
+      grid-area: 1 / 2;
+      width: .6rem;
+      height: .6rem;
+      margin: 0 .3rem .25rem 0;
+      border: solid var(--accent);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    details[open] > summary::after { transform: translateY(.25rem) rotate(225deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      summary::after { transition: transform .18s ease; }
+    }
+    .section-body { padding: 0 var(--inset) .65em; }
+    .summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5em 1em;
+      margin-bottom: 1.2em;
+    }
+    .summary > a { color: var(--accent); font-weight: 600; }
+    .summary > a::after { content: " →"; }
+    #stats a { color: var(--accent); font-weight: 500; }
+    table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left; }
+    th, td { vertical-align: top; padding: .57em 1em .55em 0; }
+    thead th, .facet h3 { color: var(--accent); border-bottom: 1px solid var(--rule); padding: 0 1em .6em 0; }
+    thead th:first-child { width: var(--first); }
+    tbody tr + tr > * { border-top: 1px solid var(--rule); }
+    tbody th { letter-spacing: -.02em; }
+    .topic a, .facet a { display: block; width: fit-content; }
+    /* Each column is an independent list. Align its rows with the other columns on wide screens. */
+    .facets { display: grid; grid-template-columns: var(--first) var(--first) 1fr; }
+    .facet { display: grid; grid-template-rows: subgrid; grid-row: 1 / span var(--rows); }
+    .facet > div { padding: .57em .8em .57em 0; }
+    .facet > div + div { border-top: 1px solid var(--rule); }
+    footer { margin-top: 2em; display: flex; justify-content: space-between; align-items: center; gap: 1em; font-size: .85em; color: var(--muted); }
+    footer a, footer button, #clear { text-decoration: underline; text-underline-offset: .2em; }
+    #clear, .entry::after, .list-section h3 { color: var(--accent); }
+
+    /* Project lists and filters only appear after a reader follows a heading. */
+    html:has(dialog[open]) { overflow: hidden; }
+    dialog {
+      color: var(--ink);
+      width: min(50rem, 94vw);
+      max-width: none;
+      max-height: 88dvh;
+      padding: 0;
+      font-size: 1rem;
+      box-shadow: 0 25px 100px #0005;
+    }
+    dialog::backdrop { background: rgb(0 0 0 / .58); }
+    .dialog-head, .tools { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+    .dialog-head { position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--rule); padding: 1rem 1.5rem; }
+    .dialog-head h2 { font-size: 1.36rem; line-height: 1.3; }
+    .dialog-head button { min-width: 40px; min-height: 40px; font-size: 1.8rem; line-height: 1; border: 1px solid var(--rule); border-radius: 50%; color: var(--accent); }
+    .dialog-head button:hover { text-decoration: none; background: var(--mist); }
+    .dialog-body { padding: 1.3rem 1.5rem 1.6rem; }
+    #filters { display: grid; grid-template-columns: 1.25fr 1fr .95fr; gap: .85rem; }
+    #filters[hidden] { display: none; }
+    #filters label { min-width: 0; font-size: .87rem; font-weight: 600; }
+    #filters label:first-child { grid-column: 1/-1; }
+    input[type="search"], select {
+      display: block;
+      width: 100%;
+      font-size: 1rem;
+      font-weight: 400;
+      background: var(--field);
+      border: 1px solid color-mix(in srgb, var(--muted) 29%, transparent);
+      border-radius: 12px;
+      padding: 0 .65rem;
+      height: 44px;
+      text-overflow: ellipsis;
+      margin-top: 4px;
+    }
+    input::placeholder { color: var(--muted); opacity: .86; }
+    input[type="search"]:hover, select:hover { border-color: var(--accent); }
+    .tools, .list-section p { color: var(--muted); }
+    .tools { font-size: .9rem; flex-wrap: wrap; margin: 1rem 0; }
+    .tools label { margin-left: auto; cursor: pointer; }
+    .tools input { vertical-align: middle; margin: 0 .45em 0 0; }
+    .list-section { margin-top: 1.25rem; }
+    .list-section h3 { font-size: .94rem; margin-bottom: .35rem; }
+    .list-section p { margin: 0 0 .7rem; font-size: .93rem; }
+    .entry { border-top: 1px solid var(--rule); padding: .7rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .entry::after { content: "→"; text-decoration: none; }
+    .entry:hover { background: var(--mist); }
+    .entry, button, input, select { scroll-margin-top: 6rem; }
+    @media (max-width: 1200px) {
+      .facet > div, th, td { padding-block: .75em; }
+    }
+    @media (max-width: 760px) {
+      h1, h2 { line-height: 1.35; }
+      .summary { margin-bottom: 1rem; }
+      table, tbody, tr, th, td { display: block; }
+      thead { display: block; }
+      thead tr { display: flex; flex-wrap: wrap; gap: 0 1em; }
+      thead th, thead th:first-child { width: auto; border: none; padding: 0; font-size: .9em; }
+      thead a { display: inline-flex; align-items: center; min-height: 44px; }
+      tbody th { padding: .8em 0 .25em; }
+      tbody td { padding: 0 0 .75em 1.3em; }
+      tbody tr + tr > * { border-top: 0; }
+      tbody tr { border-top: 1px solid var(--rule); }
+      .topic a, .facet a, tbody th a { display: flex; align-items: center; min-height: 44px; }
+      .facets, .facet { display: block; }
+      .facet + .facet { margin-top: 1.4rem; }
+      .facet > div { padding: .12rem 0; }
+      .facet > div:empty { display: none; }
+      #filters { grid-template-columns: 1fr; gap: .55rem; }
+      .dialog-head, .dialog-body { padding: 1rem; }
+      .dialog-head h2 { font-size: 1.18rem; }
+      .tools { gap: .6rem; }
+      .tools label { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <details>
+      <summary>
+        <h1>Research Domains &amp; Specializations</h1>
+        <span class="subtitle"></span>
+      </summary>
+      <div class="section-body">
+        <p class="summary">
+          <span id="stats"></span>
+          <a href="#all" aria-haspopup="dialog">View all projects</a>
+        </p>
+        <table aria-label="Research domains and academic specializations">
+          <thead>
+            <tr>
+              <th scope="col"><a href="#domains">Research Domain</a></th>
+              <th scope="col"><a href="#specializations">Academic Specializations</a></th>
+            </tr>
+          </thead>
+          <tbody id="structure"></tbody>
+        </table>
+      </div>
+    </details>
+    <details>
+      <summary>
+        <h2 id="explore">Project Explorer</h2>
+        <span class="subtitle"></span>
+      </summary>
+      <div class="section-body">
+        <p class="summary">
+          <span>Discover projects by research domain, technical method, and project type using interactive filters.</span>
+          <a href="#filters-all" aria-haspopup="dialog">Open filters</a>
+        </p>
+        <div class="facets" id="facets"></div>
+      </div>
+    </details>
+    <footer>
+      <a href="../index.html#projects">Back to portfolio</a>
+      <button id="theme" type="button">Light mode</button>
+    </footer>
+    <noscript><a href="../index.html#projects">View all 15 projects in the portfolio</a></noscript>
+  </main>
+  <dialog id="picker" aria-labelledby="heading">
+    <header class="dialog-head">
+      <h2 id="heading"></h2>
+      <button id="close" type="button" aria-label="Close project list" autofocus>×</button>
+    </header>
+    <div class="dialog-body">
+      <form id="filters" role="search" aria-label="Filter projects">
+        <label>Search<input id="search" type="search" placeholder="Project, topic or tool" autocomplete="off"></label>
+        <label>Research Domain<select id="domain"><option value="">All domains</option></select></label>
+        <label>Technical Method<select id="method"><option value="">All methods</option></select></label>
+        <label>Project Type<select id="type"><option value="">All types</option></select></label>
+      </form>
+      <div class="tools">
+        <span role="status" id="result"></span>
+        <button type="button" id="clear" hidden>Clear filters</button>
+        <label><input type="checkbox" id="definitions">Show definitions</label>
+      </div>
+      <div id="groups"></div>
+    </div>
+  </dialog>
+  <script>
+    const $ = id => document.getElementById(id);
+    const deep = 'Deep Learning', supervised = 'Supervised Learning', unsupervised = 'Unsupervised Learning',
+      explain = 'Explainable AI', series = 'Time-Series Analysis', gen = 'Generative AI',
+      voice = 'Speech Processing', prompts = 'Prompt Engineering', game = 'Gamification';
+    const study = 'Research Study', bench = 'Experimental Benchmark', web = 'Web Application',
+      mobile = 'Mobile Application', hack = 'Hackathon Prototype';
+    const project = (slug, title, methods, types, terms) => ({ slug, title, methods, types, terms });
+    const area = (name, definition, projects) => ({ name, definition, projects });
+    const domains = [
+      {
+        name: 'Medical Imaging & Computer Vision',
+        areas: [
+          area('Image Classification & Explainability', 'A model assigns a label to a scan. A heatmap shows which regions influenced that choice.', [
+            project('chest-xray-pipeline', 'Explainable Chest X-Ray Classification', [deep,supervised,explain], [study], 'chest x-ray disease identification segmentation lung masking grad-cam resnet pytorch python opencv')
+          ]),
+          area('Longitudinal Imaging', 'Comparing scans taken at different visits helps researchers study how findings change over time.', [
+            project('thoracic-progression', 'Tracking Thoracic Disease Across Visits', [deep,supervised,explain], [study], 'chest x-rays progression eight findings reports nlp mimic-cxr resnet pytorch python grad-cam'),
+            project('pneumonia-longitudinal', 'Pneumonia Progression on Repeat X-Rays', [deep,supervised,explain], [study], 'chest x-ray grad-cam pneumonia progression probability resnet 5856 5,856 pytorch python')
+          ]),
+          area('Comparative Model Evaluation', 'A shared benchmark compares how well models detect disease and track changes across exams.', [
+            project('thoracic-unified', 'Unified Thoracic Disease Benchmark', [deep,supervised], [bench], 'chest x-ray classification longitudinal progression mimic-cxr python pytorch resnet radiology reports 18,547')
+          ])
+        ]
+      },
+      {
+        name: 'Clinical Data Science',
+        areas: [
+          area('Clinical Prediction', 'Models learn from records with known diagnoses and are evaluated on separate patient records.', [
+            project('heart-disease', 'Heart Disease Prediction System', [supervised], [study,web], 'cleveland uci python flask scikit-learn random forest xgboost data leakage classification')
+          ]),
+          area('Patient Phenotyping', 'Patients are grouped by shared clinical traits. The study then compares diagnoses across those groups.', [
+            project('heart-cluster', 'Heart Disease Clustering Without Diagnosis Labels', [unsupervised,supervised], [study], 'hidden patient groups cleveland heart disease clustering python k-means dbscan pca t-sne gaussian mixture hierarchical 297 random forest logistic regression')
+          ]),
+          area('Critical Care & Patient Outcomes', 'These studies compare patterns in early vital signs with observed mortality across groups of ICU stays.', [
+            project('icu-survival-12h', 'ICU Patient Clustering · First 12 Hours', [unsupervised,supervised,series], [study], 'early vital signs clustering icu patients survival patterns three vital signs mimic-iii k-means 52,088 52088 python 12h logistic regression random forest'),
+            project('icu-survival', 'ICU Vital Sign Trends · First 24 Hours', [unsupervised,series], [study], 'predicting patient survival seven vital signs heart mimic-iii k-means 61,532 61532 python 24h deterioration trajectories')
+          ])
+        ]
+      },
+      {
+        name: 'Behavioral Analytics & Forecasting',
+        areas: [
+          area('Digital Phenotyping & Mental Health', 'Smartphone activity, wearable measurements and daily ratings offer different ways to study loneliness.', [
+            project('project4lonely', 'Loneliness Classification From Phones & Wearables', [supervised,explain], [study], 'loneliness prediction ucla oura ring sleep smartphone python xgboost shap multimodal'),
+            project('ucla-temporal', 'Predicting UCLA Loneliness Scores From Daily Ratings', [supervised,series], [study], 'temporal prediction behavioral feature engineering self reports ema xgboost regression python')
+          ]),
+          area('Time-Series Modeling & Forecasting', 'A time series records observations in order. Models can classify a sequence or estimate what comes next.', [
+            project('llm-time-series', 'LLM Time Series Benchmark', [deep,supervised,series,explain], [bench], 'python pytorch lstm transformer language model inspired electricity forecasting weather shap attention')
+          ])
+        ]
+      },
+      {
+        name: 'Applied AI & Software Engineering',
+        areas: [
+          area('Human–AI Interaction', 'These tools help people work with AI through written prompts and spoken instructions.', [
+            project('context-budget-guide', 'Context Budget Guide · Token Calculator', [prompts], [web], 'ai context window optimization platform html css javascript vercel chatgpt claude'),
+            project('talk-mail', 'Talk Mail · Voice Email Assistant', [voice,gen,prompts], [web,hack], 'mail hack node.js javascript web speech api openai email meetings express full stack')
+          ]),
+          area('Behavior Change & Gamification', 'Feedback, reminders and game rewards help people reflect on habits or practice new skills.', [
+            project('unhack', 'TimeLess · Screen-Time Coach', [gen,voice], [mobile,hack], 'social media time monitor android flutter kotlin supabase gemini elevenlabs voice reminders'),
+            project('nutriquest', 'NutriQuest · Nutrition Game & Meal Tracker', [game], ['Game'], 'python pygame gamified nutrition education meal tracking software development')
+          ])
+        ]
+      }
+    ];
+    const specialties = domains.flatMap(d => d.areas);
+    const all = specialties.flatMap(a => a.projects);
+    const methodList = [deep, supervised, unsupervised, explain, series, gen, voice, prompts, game];
+    const typeList = [study, bench, web, mobile, 'Game', hack];
+    const filters = [
+      { id: 'domain', label: 'Research Domain', values: domains.map(d => d.name) },
+      { id: 'method', label: 'Technical Method', values: methodList },
+      { id: 'type', label: 'Project Type', values: typeList }
+    ];
+    const views = new Map([
+      ['all', { title: 'All projects' }],
+      ['filters-all', { title: $('explore').textContent, focus: 'search' }],
+      ['specializations', { title: 'Academic Specializations', definitions: true }]
+    ]);
+    const article = p => '../projects/' + p.slug + '.html#article';
+    const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    function link(text, href, title) {
+      return '<a href="' + href + '"' + (title ? ' title="' + title + '"' : '') +
+        (href.startsWith('#') ? ' aria-haspopup="dialog"' : '') + '>' + text + '</a>';
+    }
+    function matches(p, d, key, value) {
+      return key === 'domain' ? d.name === value : p[key + 's'].includes(value);
+    }
+    // A single match opens its article. Collections have shareable links to the project list.
+    function collection(key, name, projects, label = name) {
+      if (projects.length === 1) return link(label, article(projects[0]), 'Open ' + projects[0].title);
+      const hash = key + '-' + slug(name);
+      views.set(hash, { key, name });
+      return link(label, '#' + hash, 'View ' + projects.length + ' projects');
+    }
+    $('stats').innerHTML = 'Explore ' + link(all.length + ' projects', '#all') +
+      ' across ' + link(domains.length + ' research domains', '#domains') +
+      ' and ' + link(specialties.length + ' academic specializations', '#specializations') + '.';
+
+    // Keep the entire collapsed heading clickable. Show the linked subtitle when expanded.
+    document.querySelectorAll('details').forEach(section => {
+      section.querySelector('.subtitle').textContent = section.querySelector('.summary > span').textContent;
+    });
+    $('structure').innerHTML = domains.map((d, index) => {
+      const label = String(index + 1).padStart(2, '0') + ' — ' + d.name;
+      const heading = collection('domain', d.name, d.areas.flatMap(a => a.projects), label);
+      const topics = d.areas.map(a => '<li>' + collection('area', a.name, a.projects) + '</li>').join('');
+      return '<tr><th scope="row">' + heading + '</th><td><ul class="topic">' + topics + '</ul></td></tr>';
+    }).join('');
+
+    const rows = Math.max(...filters.map(f => f.values.length));
+    $('facets').style.setProperty('--rows', rows + 1);
+    $('facets').innerHTML = filters.map(({ id, label, values }) => {
+      views.set(id + 's', { title: label, focus: id });
+      const links = values.map(value => {
+        $(id).add(new Option(value, value));
+        const projects = domains.flatMap(d => d.areas.flatMap(a => a.projects.filter(p => matches(p, d, id, value))));
+        return '<div>' + collection(id, value, projects) + '</div>';
+      });
+      return '<section class="facet"><h3>' + link(label, '#' + id + 's') + '</h3>' +
+        links.join('') + '<div aria-hidden="true"></div>'.repeat(rows - links.length) + '</section>';
+    }).join('');
+
+    const picker = $('picker');
+    const normalize = s => s.toLowerCase().replace(/[,.-]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    function render() {
+      const view = views.get(location.hash.slice(1));
+      if (!view) return;
+      const areaName = view.key === 'area' ? view.name : '';
+      const search = normalize($('search').value).split(' ').filter(Boolean);
+      const active = filters.filter(f => $(f.id).value);
+      const show = $('definitions').checked;
+      let count = 0;
+      const sections = domains.flatMap(d => d.areas.map(a => {
+        if (areaName && a.name !== areaName) return '';
+        const list = a.projects.filter(p => {
+          if (!active.every(f => matches(p, d, f.id, $(f.id).value))) return false;
+          if (!search.length) return true;
+          const text = [p.title, p.slug, d.name, a.name, p.terms, ...p.methods, ...p.types].join(' ');
+          const words = normalize(text + ' ' + text.replace(/[-–]/g, ' ')).split(' ');
+          return search.every(q => words.some(word => word.startsWith(q)));
+        });
+        if (!list.length) return '';
+        count += list.length;
+        const heading = areaName ? '' : '<h3>' + collection('area', a.name, a.projects) + '</h3>';
+        const definition = show ? '<p>' + a.definition + '</p>' : '';
+        const entries = list.map(p => '<li><a class="entry" href="' + article(p) + '">' + p.title + '</a></li>').join('');
+        return '<section class="list-section">' + heading + definition + '<ul>' + entries + '</ul></section>';
+      }));
+      $('groups').innerHTML = sections.join('') || '<p>No matching projects. Try another combination or clear the filters.</p>';
+      $('heading').textContent = areaName || (active.length === 1 ? $(active[0].id).value : view.title || 'Projects');
+      $('result').textContent = count === 1 ? '1 project' : count + ' projects';
+      $('clear').hidden = !active.length && !search.length;
+    }
+    function openView() {
+      const view = views.get(location.hash.slice(1));
+      if (!view) {
+        if (picker.open) picker.close();
+        return;
+      }
+      $('filters').reset();
+      $('filters').hidden = view.key === 'area';
+      if (view.key && view.key !== 'area') $(view.key).value = view.name;
+      $('definitions').checked = Boolean(view.definitions);
+      render();
+      if (!picker.open) picker.showModal();
+      picker.scrollTop = 0;
+      $(view.focus || 'close').focus({ preventScroll: true });
+    }
+    function dismiss() {
+      const url = new URL(location.href);
+      url.hash = '';
+      history.replaceState(null, '', url);
+      picker.close();
+    }
+    $('filters').addEventListener('input', render);
+    $('filters').addEventListener('submit', e => e.preventDefault());
+    $('clear').onclick = () => { $('filters').reset(); render(); $('search').focus(); };
+    $('definitions').onchange = render;
+    $('close').onclick = dismiss;
+    picker.oncancel = e => { e.preventDefault(); dismiss(); };
+    picker.onclick = e => {
+      if (e.target !== picker) return;
+      const rect = picker.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dismiss();
+    };
+    $('theme').onclick = () => {
+      const light = document.body.classList.toggle('light-mode');
+      $('theme').textContent = light ? 'Dark mode' : 'Light mode';
+    };
+    window.addEventListener('hashchange', openView);
+    openView();
+  </script>
+</body>
+</html>
