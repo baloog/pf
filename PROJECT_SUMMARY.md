@@ -75,10 +75,10 @@ EDIT.md               # ACTIVE how-to guide — practical editing instructions f
 ## Site sections (in `index.html`, in order)
 `home` (hero) → `about` → `education` → `experience` → `projects` → `skills` → `achievements` → `community` → `resume` → `contact`
 
-- **About** uses three illustrated flip cards for education and skills, work experience, and the coding journey. The original paragraphs live in `.about-card__back`. The grid stacks at `960px` and below.
+- **About** uses three illustrated flip cards for education and skills, work experience, and the coding journey. Each paragraph lives in `.about-card__back`. The grid stacks at `960px` and below.
 - **Education**: Quinnipiac University, SCSVMV University (timeline cards).
-- **Experience** starts with AI Research Assistant (Volunteer) at Quinnipiac University, August 2024 – June 2026, followed by Goaira, Amazon, and two Ijona roles. The last two entries are Java IoT Developer at Infogro Technologies, Chennai (March 2018 – April 2020) and Android Application Developer at Green Technologies, Chennai (December 2016 – January 2018). Quinnipiac uses a placeholder image with a `QU` fallback. Infogro and Green Technologies use `IG` and `GT` text badges. The Compass Group entry remains commented out.
-- **Skills**: categorized cards — Languages, Frameworks & Libraries, Web Development, Databases, Tools, Concepts.
+- **Experience** summarizes 8+ years across seven roles, including the volunteer AI Research Assistant position at Quinnipiac University, Goaira, Amazon, both Ijona roles, Big Data Developer at Infogro Technologies, and Android Application Developer at Green Technologies. Each date range ends with a duration that counts both the first and last months. Quinnipiac uses a placeholder image with a `QU` fallback. Infogro and Green Technologies use `IG` and `GT` text badges. The Compass Group entry remains commented out.
+- **Skills** groups technical strengths into Languages, Frameworks & Libraries, Web & Mobile Development, Databases & Data Engineering, Tools, and Concepts.
 - **Achievements**: Professional awards, Academic/technical awards, Sports & leadership.
 - **Community**: Public health support, Student support, Social impact.
 - **Contact**: GitHub, LinkedIn, Email, Resume download.

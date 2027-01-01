@@ -19,7 +19,7 @@
       label: 'Who is Vignesh?',
       keywords: ['who', 'about', 'yourself', 'background', 'introduce'],
       answer:
-        "I'm a Master's student in Computer Science at Quinnipiac University (4.0 GPA), originally from India. I work across full-stack development, machine learning, and healthcare AI — computer vision, data science, and web systems. <a href=\"#about\">Read the full summary &rarr;</a>",
+        "I'm originally from India and studied computer science at Quinnipiac University (4.0 GPA). I have 8+ years of combined experience building mobile and web apps, developing data pipelines, analyzing voice data, and researching AI for medical imaging. <a href=\"#about\">Read the full summary &rarr;</a>",
       related: ['education', 'experience'],
       verified: true
     },
@@ -35,9 +35,9 @@
     {
       id: 'experience',
       label: 'Tell me about your experience',
-      keywords: ['experience', 'work', 'job', 'career', 'roles', 'company', 'research assistant', 'ai research', 'infogro', 'iot', 'raspberry pi', 'arduino', 'robotic', 'green technologies', 'android developer', 'android application developer'],
+      keywords: ['experience', 'work', 'job', 'career', 'roles', 'company', 'how many years', 'how long', 'internship', 'research assistant', 'ai research', 'goaira', 'amazon', 'ijona', 'wordpress developer', 'wordpress intern', 'infogro', 'big data', 'etl', 'apache spark', 'pyspark', 'hadoop', 'hiveql', 'airflow', 'sqoop', 'green technologies', 'android developer', 'android application developer'],
       answer:
-        "From August 2024 to June 2026, I volunteered as an AI Research Assistant at Quinnipiac University, working with professors on medical imaging and disease progression. My earlier roles covered full-stack development at Goaira Technologies, machine learning data analysis at Amazon, and WordPress development at Ijona Technologies. As a Java IoT Developer at Infogro Technologies, I used Raspberry Pi and Arduino for robotics projects. I started as an Android Application Developer at Green Technologies in Chennai, where I built and tested Java apps and maintained release documentation. <a href=\"#experience\">See the full experience timeline &rarr;</a>",
+        "I have 8 years and 10 months of combined experience across seven roles. I started as an Android Application Developer at Green Technologies. As a Big Data Developer at Infogro Technologies, I optimized SQL queries and built ETL pipelines with Spark and Hive. At Ijona, I went from WordPress intern to developer. I then analyzed voice data at Amazon, built full-stack applications at Goaira, and volunteered as an AI Research Assistant at Quinnipiac University. <a href=\"#experience\">See dates and durations for each role &rarr;</a>",
       related: ['projects', 'skills'],
       verified: true
     },
@@ -205,7 +205,7 @@
       label: 'What are your technical skills?',
       keywords: ['skill', 'skills', 'stack', 'languages', 'tools', 'frameworks'],
       answer:
-        "Skills span six areas: Languages, Frameworks & Libraries, Web Development, Databases, Tools, and Concepts — Python-based ML/DL work (PyTorch-style pipelines, Grad-CAM, XGBoost) alongside full-stack web development (REST APIs, WordPress, Flask). <a href=\"#skills\">See the full skills breakdown &rarr;</a>",
+        "I use Python, PyTorch, and OpenCV for machine learning and medical imaging. My data engineering work includes SQL, Spark, Hive, and Airflow. I’ve also built Android apps in Java and web applications with WordPress, Flask, and REST APIs. <a href=\"#skills\">See the full skills breakdown &rarr;</a>",
       related: ['projects', 'experience'],
       verified: true
     },

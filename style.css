@@ -1010,7 +1010,7 @@ body.light-mode .about-card {
 }
 .btn--guide:focus-visible { outline: 3px solid var(--text); outline-offset: 5px; }
 .project-card__live-link,
-.project-card__live-link + .project-card__link {
+.project-card__actions:has(.project-card__live-link) .project-card__link {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -1090,6 +1090,12 @@ body.light-mode .about-card {
 }
 
 /* Timeline layout for Professional Experience */
+.experience-summary {
+  margin: 0;
+  color: var(--text-muted);
+  text-wrap: balance;
+}
+
 .timeline-container {
   position: relative;
   max-width: var(--max-width);
@@ -1245,6 +1251,10 @@ body.light-mode .about-card {
   color: var(--text-muted);
   margin-bottom: 8px;
   font-size: 0.92rem;
+}
+
+.timeline-meta span {
+  white-space: nowrap;
 }
 
 .timeline-company {

@@ -32,6 +32,14 @@ project('nutriquest', 'NutriQuest · Nutrition Game & Meal Tracker',
 
 The glossary reads only matching live cards. Commenting out a card removes it from the derived counts and results. For permanent removal, delete its catalog entry too. Empty groups and unused filter values disappear. A new card needs a matching catalog entry to appear in the explorer. The archived TB classifier remains excluded.
 
+## Mark a project as a Top Pick
+
+In [index.html](../../index.html#projects), wrap the existing GitHub link and the following image in a `<div class="project-card__repository">` at the end of `.project-card__actions`. Keep the link first so the stars sit at the lower right and wrap with the link on narrow screens. To unmark a project, remove the image and unwrap the GitHub link.
+
+```html
+<img class="project-card__top-pick" src="assets/logos/top-picks-stars.svg" width="80" height="24" alt="Top pick" />
+```
+
 ## Reader behavior
 
 Both sections start closed and toggle independently. The collapsed subtitles use the expanded text. The first sentence includes linked counts when open. A single match opens the article at `#article`. Multiple matches open a native dialog. Each column of Project Explorer lists independent choices.

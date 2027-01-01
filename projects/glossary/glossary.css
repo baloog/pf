@@ -93,6 +93,18 @@ body.light-mode #projects {
   overflow-wrap: anywhere;
 }
 #projects .project-card:hover { border-color: var(--pg-border); }
+#projects .project-card__actions:has(.project-card__top-pick) { margin-top: auto; }
+#projects .project-card__repository {
+  display: flex;
+  flex: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#projects .project-card__top-pick {
+  width: clamp(56px, 6vw, 72px);
+  height: auto;
+}
 #projects .project-card h3 {
   margin: 0;
   font-size: clamp(1.15rem, 1.6vw, 1.28rem);
